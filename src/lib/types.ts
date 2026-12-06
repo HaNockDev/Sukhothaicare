@@ -1,0 +1,158 @@
+// Data model mirrors the MongoDB schema agreed on for the SukhothaiCare backend.
+// Kept local-first in IndexedDB (via Dexie) so the app works fully offline;
+// the same shape is what gets POSTed to the sync endpoint once online.
+
+export type RiskLevel = "critical_red" | "high_yellow" | "low_white";
+export type ReviewStatus = "draft" | "submitted" | "pending_review" | "approved" | "rejected";
+export type AccessType =
+  | "main_road"
+  | "narrow_alley_no_vehicle"
+  | "foot_access_only"
+  | "boat_required"
+  | "other";
+export type HouseStructure = "single_story_ground" | "two_story" | "stilt_house";
+export type GoBagStatus = "ready" | "incomplete" | "none_urgent";
+export type SurveyorRole =
+  | "student_cofacilitator"
+  | "registered_adm"
+  | "local_leader"
+  | "asm_apr"
+  | "other";
+export type MoodCategory =
+  | "high_stress"
+  | "depression_risk"
+  | "suicide_risk"
+  | "burnout_unresponsive"
+  | "normal";
+
+export interface VulnerableMember {
+  memberId: string; // uuid, local key within the household
+  name: string;
+  caregiverName: string;
+  caregiverPhone: string;
+  memberContact: string; // phone or LINE ID of the vulnerable person themself
+  hospitalName: string;
+  insuranceType: string;
+
+  riskLevel: RiskLevel | null;
+  riskCriteria: string[]; // e.g. ["bedridden", "disabled"]
+
+  evacNeeds: {
+    types: string[]; // ambulance / boat / oxygen / diet / clothes / medication / other
+    medicationNote: string;
+    otherNote: string;
+  };
+
+  mood: {
+    category: MoodCategory | null;
+    consentGiven: boolean;
+    assessedAt: string | null;
+  };
+
+  healthDataConsent: boolean; // PDPA — required before risk/mood fields are stored
+}
+
+export interface Household {
+  householdUuid: string; // created client-side, never collides across offline devices
+  displayCode: string | null; // server assigns a human-readable code after sync
+
+  surveyor: {
+    name: string;
+    role: SurveyorRole | null;
+    roleOtherText: string;
+    address: string;
+    phone: string;
+    lineId: string;
+  };
+
+  location: { lat: number | null; lng: number | null };
+  addressText: string;
+  access: {
+    accessType: AccessType | null;
+    landmark: string;
+    notes: string;
+  };
+
+  houseStructure: HouseStructure | null;
+  goBagStatus: GoBagStatus | null;
+
+  photos: { assetId: string; caption: string; takenAt: string }[];
+  photoNote: string;
+
+  members: VulnerableMember[];
+
+  review: {
+    status: ReviewStatus;
+    reviewedBy: string | null;
+    reviewedAt: string | null;
+    rejectReason: string | null;
+    // per-section approval, matches the ApproveDetail screen
+    sectionStatus: Record<"location" | "house" | string, "approved" | "pending" | "rejected">;
+  };
+
+  syncMeta: {
+    deviceId: string;
+    createdOfflineAt: string;
+    syncedAt: string | null;
+    lastModifiedAt: string;
+  };
+}
+
+export interface AuditLogEntry {
+  id?: number;
+  householdUuid: string;
+  memberId: string | null;
+  fieldPath: string;
+  oldValue: unknown;
+  newValue: unknown;
+  changedBy: string;
+  changedAt: string;
+  source: "survey_app_offline" | "review_portal" | "admin_correction";
+}
+
+export function emptyMember(): VulnerableMember {
+  return {
+    memberId: crypto.randomUUID(),
+    name: "",
+    caregiverName: "",
+    caregiverPhone: "",
+    memberContact: "",
+    hospitalName: "",
+    insuranceType: "",
+    riskLevel: null,
+    riskCriteria: [],
+    evacNeeds: { types: [], medicationNote: "", otherNote: "" },
+    mood: { category: null, consentGiven: false, assessedAt: null },
+    healthDataConsent: false,
+  };
+}
+
+export function emptyHousehold(): Household {
+  const now = new Date().toISOString();
+  return {
+    householdUuid: crypto.randomUUID(),
+    displayCode: null,
+    surveyor: { name: "", role: null, roleOtherText: "", address: "", phone: "", lineId: "" },
+    location: { lat: null, lng: null },
+    addressText: "",
+    access: { accessType: null, landmark: "", notes: "" },
+    houseStructure: null,
+    goBagStatus: null,
+    photos: [],
+    photoNote: "",
+    members: [emptyMember()],
+    review: {
+      status: "draft",
+      reviewedBy: null,
+      reviewedAt: null,
+      rejectReason: null,
+      sectionStatus: {},
+    },
+    syncMeta: {
+      deviceId: "local-device",
+      createdOfflineAt: now,
+      syncedAt: null,
+      lastModifiedAt: now,
+    },
+  };
+}

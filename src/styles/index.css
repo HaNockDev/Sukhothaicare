@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply font-sans text-ink-900;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* hide scrollbars on the mobile-style scroll columns, keep them scrollable */
+.no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+.no-scrollbar { scrollbar-width: none; }
