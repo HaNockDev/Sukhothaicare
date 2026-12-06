@@ -107,9 +107,11 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 
 ### ตรรกะฝั่ง backend (upsert)
 
+0. ถ้า `households` array ของ request นี้มีมากกว่า **50 รายการ** → ปฏิเสธทั้ง
+   request ด้วย `413` (ดูรายละเอียดใน §10 ข้อ 4) — ไม่ process บางส่วนแล้วทิ้งที่เหลือ
 1. หา document ใน `households` ด้วย `householdUuid`
-2. **ไม่พบ** → insert ใหม่ + generate `displayCode` (เช่น `STK-2026-00042`, running
-   per อำเภอ/ปี ตามรูปแบบที่แพลตฟอร์มเดิมใช้) + set `syncMeta.syncedAt = now()`
+2. **ไม่พบ** → insert ใหม่ + generate `displayCode` **รันต่อตำบล/หมู่บ้าน** เช่น
+   `BAN-MUANG-0042` (ดูรูปแบบเต็มใน §10 ข้อ 1) + set `syncMeta.syncedAt = now()`
 3. **พบแล้ว** → เทียบ `syncMeta.lastModifiedAt` ที่ส่งมา กับที่เก็บไว้
    - ถ้าใหม่กว่า → merge เฉพาะฟิลด์ที่เปลี่ยน, เขียน `household_audit_log` 1
      entry ต่อฟิลด์ที่เปลี่ยน (field path, old value, new value, changedBy,
@@ -125,8 +127,8 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 ```json
 {
   "results": [
-    { "householdUuid": "b3b1b8d2-....", "status": "created", "displayCode": "STK-2026-00042" },
-    { "householdUuid": "c91a....", "status": "updated", "displayCode": "STK-2026-00017" },
+    { "householdUuid": "b3b1b8d2-....", "status": "created", "displayCode": "BAN-MUANG-0042" },
+    { "householdUuid": "c91a....", "status": "updated", "displayCode": "WANG-TONG-0017" },
     { "householdUuid": "d02f....", "status": "skipped_stale" }
   ]
 }
@@ -205,7 +207,7 @@ Endpoint นี้คือจุดเชื่อมกับแผนที�
       "type": "Feature",
       "geometry": { "type": "Point", "coordinates": [99.8265, 17.0068] },
       "properties": {
-        "displayCode": "STK-2026-00042",
+        "displayCode": "BAN-MUANG-0042",
         "memberCount": 2,
         "highestRiskLevel": "critical_red",
         "houseStructure": "stilt_house"
@@ -265,13 +267,23 @@ HTTP status ที่แนะนำ: `400` validation, `401` ไม่ได้
 
 ---
 
-## 10. สิ่งที่ backend ต้องตัดสินใจเพิ่ม (ไม่ได้ฟิกซ์ในเอกสารนี้)
+## 10. ข้อตัดสินใจที่ยืนยันแล้ว
 
-1. **รูปแบบ `displayCode`** — เลขรันต่ออำเภอ/ปี หรือรูปแบบอื่นที่ตรงกับเลขที่
-   แพลตฟอร์มเดิมใช้อ้างอิงครัวเรือนอยู่แล้ว (ถ้ามี)
-2. **Object storage สำหรับรูปถ่าย** — ใช้ของเดิมที่แพลตฟอร์มมีอยู่ หรือ provider
-   ใหม่ รวมถึง pre-signed upload flow
-3. **Auth role mapping** — `surveyor`/`reviewer` ผูกกับระบบ login เดิมอย่างไร
-   (เพิ่ม role ใหม่ในตารางผู้ใช้เดิม หรือระบบสิทธิ์แยก)
-4. **Rate limit / batch size cap** ของ `POST /sync` สำหรับอุปกรณ์ที่ออฟไลน์นาน
-   แล้ว sync ย้อนหลังจำนวนมากพร้อมกัน
+(เดิมเป็นหัวข้อ "สิ่งที่ต้องตัดสินใจเพิ่ม" — ได้รับการยืนยันจากเจ้าของโปรเจกต์
+แล้วตามด้านล่าง ให้ทีม backend ยึดตามนี้)
+
+1. **รูปแบบ `displayCode`** — **รันต่อตำบล/หมู่บ้าน** เช่น `BAN-MUANG-0007`
+   (ไม่ใช่รันต่ออำเภอ/ปีตามตัวอย่างเดิมในเอกสารนี้ — ตัวอย่าง `STK-2026-00042`
+   ที่เห็นใน §3/§7 ด้านบนเป็นแค่ placeholder รูปแบบ ให้ทีม backend แทนด้วย
+   รูปแบบตำบล/หมู่บ้านจริงตอน implement) ต้องมีตารางอ้างอิงรหัสตำบล/หมู่บ้าน
+   ที่ตรงกับที่แพลตฟอร์มเดิมใช้อยู่ เพื่อให้รันเลขต่อท้ายไม่ชนกัน
+2. **Object storage สำหรับรูปถ่าย** — **ใช้ object storage เดิมที่แพลตฟอร์มมีอยู่
+   แล้ว** ไม่ต้องตั้งใหม่ ทีม backend ออกแบบ pre-signed upload flow ให้ endpoint
+   `POST /households/sync` ใช้ provider เดิมนี้
+3. **Auth role mapping** — **เพิ่ม role ใหม่ 2 ตัว (`surveyor`, `reviewer`) เข้า
+   ในตารางผู้ใช้/ระบบสิทธิ์เดิม** ไม่ทำระบบสิทธิ์แยก
+4. **Rate limit / batch size cap** — `POST /households/sync` **รับได้สูงสุด
+   50 ครัวเรือนต่อ 1 request** ถ้าอุปกรณ์มีมากกว่านั้นค้างอยู่ (ออฟไลน์นานผิดปกติ)
+   ฝั่งแอปต้องแบ่งส่งเป็นหลาย request เอง (pagination ฝั่ง client) — backend
+   ตอบกลับ `413 Payload Too Large` พร้อม `{ "error": { "code": "BATCH_TOO_LARGE", "limit": 50 } }`
+   ถ้า request เกินจำนวนนี้ ไม่ใช่ process แค่ 50 รายการแรกแล้วเงียบ ๆ ทิ้งที่เหลือ
