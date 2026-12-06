@@ -6,6 +6,12 @@ platform (sukhothaicare.in.th), plus a review/approval flow for สสจ. staff
 Built responsive from the ground up: phone for field survey, tablet/iPad for
 review.
 
+> **Backend team:** the API this app needs from the existing SukhothaiCare
+> backend is fully specified in [`docs/API.md`](docs/API.md) — sync endpoint,
+> approval endpoints, audit log, and the public map GeoJSON feed. Nothing in
+> this repo implements a server; this is a client-only PWA by design (see
+> "Open items" below).
+
 ## Quick start
 
 ```bash
@@ -131,8 +137,10 @@ See `Step2Pin.tsx`.
 
 ## Open items for whoever picks this up next
 
-1. **Backend API** — a sync endpoint (`POST /api/households/sync`, idempotent
-   on `householdUuid`) and auth for the สสจ. review role. Not built here.
+1. **Backend API** — fully specified in [`docs/API.md`](docs/API.md): sync
+   endpoint, per-section/whole approval endpoints, audit log, and the public
+   map GeoJSON feed. Not implemented here — meant to be added to the existing
+   backend.
 2. **Map integration with the live platform** — confirm whether approved
    households should render as individual pins, a heatmap layer, or both on
    the existing sukhothaicare.in.th map, and whether that's a new layer on
