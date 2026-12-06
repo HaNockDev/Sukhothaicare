@@ -10,7 +10,11 @@ review.
 > backend is fully specified in [`docs/API.md`](docs/API.md) — sync endpoint,
 > approval endpoints, audit log, and the public map GeoJSON feed. Nothing in
 > this repo implements a server; this is a client-only PWA by design (see
-> "Open items" below).
+> "Open items" below). A **test/reference backend** implementing that exact
+> spec (Node + Express + MongoDB) lives at
+> [HaNockDev/sukhothaicare-backend](https://github.com/HaNockDev/sukhothaicare-backend)
+> for end-to-end testing before the real backend team picks this up — see
+> `src/lib/api.ts` here and that repo's README for how to point this app at it.
 
 ## Quick start
 

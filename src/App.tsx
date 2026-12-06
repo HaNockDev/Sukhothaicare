@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
+import { trySyncPendingHouseholds } from "./lib/db";
 import Main from "./screens/Main";
 import Step1Surveyor from "./screens/household/Step1Surveyor";
 import Step2Pin from "./screens/household/Step2Pin";
@@ -23,6 +25,15 @@ import ApproveDetail from "./screens/approve/ApproveDetail";
  */
 export default function App() {
   const fontScale = useDraftStore((s) => s.fontScale);
+
+  useEffect(() => {
+    // Best-effort background sync: on load and whenever the device comes
+    // back online. See lib/db.ts#trySyncPendingHouseholds — no-ops silently
+    // if VITE_API_BASE_URL isn't configured (pure offline mode).
+    trySyncPendingHouseholds();
+    window.addEventListener("online", trySyncPendingHouseholds);
+    return () => window.removeEventListener("online", trySyncPendingHouseholds);
+  }, []);
 
   return (
     <div className="h-screen w-screen bg-white overflow-hidden" style={{ fontSize: `${fontScale * 100}%` }}>

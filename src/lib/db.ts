@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Household, AuditLogEntry } from "./types";
+import { apiConfigured, syncHouseholds } from "./api";
 
 // Local-first storage. This is the "offline" half of the offline-first design:
 // every write lands here first and is queued for sync; nothing waits on a network call.
@@ -27,12 +28,31 @@ export async function saveHousehold(h: Household) {
   await db.households.put(h);
 }
 
-// Stub for the real sync call: POST unsynced, approved-or-not households to the
-// backend's /api/households/sync endpoint (see README). Swap this out once the
-// API exists; the rest of the app only depends on saveHousehold/db.households.
-export async function trySyncPendingHouseholds(): Promise<{ attempted: number; synced: number }> {
-  if (!navigator.onLine) return { attempted: 0, synced: 0 };
+// Pushes unsynced households to the test backend (see docs/API.md §3 and
+// sukhothaicare-backend/README.md). No-ops cleanly when VITE_API_BASE_URL
+// isn't configured, or when offline — the app stays fully usable either way,
+// this is strictly additive.
+export async function trySyncPendingHouseholds(): Promise<{ attempted: number; synced: number; error?: string }> {
+  if (!navigator.onLine || !apiConfigured) return { attempted: 0, synced: 0 };
   const pending = await db.households.filter((h) => h.syncMeta.syncedAt === null).toArray();
-  // TODO: replace with real fetch() to the backend once the API is live.
-  return { attempted: pending.length, synced: 0 };
+  if (pending.length === 0) return { attempted: 0, synced: 0 };
+
+  const result = await syncHouseholds(pending);
+  if (!result.ok) return { attempted: pending.length, synced: 0, error: result.error };
+
+  let synced = 0;
+  for (const r of result.data.results) {
+    if (r.status === "created" || r.status === "updated") {
+      const h = pending.find((p) => p.householdUuid === r.householdUuid);
+      if (h) {
+        await db.households.put({
+          ...h,
+          displayCode: r.displayCode ?? h.displayCode,
+          syncMeta: { ...h.syncMeta, syncedAt: new Date().toISOString() },
+        });
+        synced++;
+      }
+    }
+  }
+  return { attempted: pending.length, synced };
 }

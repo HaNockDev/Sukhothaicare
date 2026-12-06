@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, logChange, saveHousehold } from "../../lib/db";
+import { patchSection, patchStatus } from "../../lib/api";
 import { WizardHeader } from "../../components/WizardHeader";
 import { RiskDot } from "../../components/StatusPill";
+
+const REVIEWER_NAME = "สสจ. reviewer"; // TODO: wire to the signed-in reviewer's identity
 
 type SectionKey = "location" | "house" | string; // "member:<memberId>"
 type SectionStatus = "approved" | "pending" | "rejected";
@@ -78,9 +81,13 @@ export default function ApproveDetail() {
       fieldPath: `review.sectionStatus.${key}`,
       oldValue: oldStatus,
       newValue: status,
-      changedBy: "สสจ. reviewer", // TODO: wire to the signed-in reviewer's identity
+      changedBy: REVIEWER_NAME,
       source: "review_portal",
     });
+    // Best-effort push to the test backend — see docs/API.md §5. Silently
+    // no-ops if VITE_API_BASE_URL isn't configured or the request fails;
+    // the local write above is already the source of truth either way.
+    patchSection(household.householdUuid, key, status, REVIEWER_NAME);
   };
 
   const sectionStatus = (key: string): SectionStatus => (household.review.sectionStatus[key] as SectionStatus) ?? "pending";
@@ -99,9 +106,10 @@ export default function ApproveDetail() {
       fieldPath: "review.status",
       oldValue: household.review.status,
       newValue: status,
-      changedBy: "สสจ. reviewer",
+      changedBy: REVIEWER_NAME,
       source: "review_portal",
     });
+    patchStatus(household.householdUuid, status, REVIEWER_NAME, status === "rejected" ? rejectReason : undefined);
     navigate("/approve");
   };
 
