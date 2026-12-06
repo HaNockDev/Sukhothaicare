@@ -74,6 +74,7 @@ already handles the breakpoint), or follow the `tablet:` pattern used in
 | Screen | Route | Notes |
 |---|---|---|
 | Main (household list) | `/` | Master-detail on tablet; FAB starts new survey |
+| Heatmap | `/heatmap` | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น" — toggles between this device's local data and the backend's public approved-only GeoJSON feed |
 | Step1 Surveyor | `/survey/surveyor` | อสม. identity |
 | Step2 Pin | `/survey/pin` | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below) |
 | Step3 House type | `/survey/house-type` | |

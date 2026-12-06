@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "../../lib/db";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
+import { BottomNav } from "../../components/BottomNav";
 
 /**
  * สสจ. review queue. Mobile: full-width list, tap a row to open ApproveDetail.
@@ -44,20 +45,7 @@ export default function ApproveList() {
         </div>
       </div>
 
-      <div className="tablet:hidden flex-shrink-0 bg-white border-t border-ink-100 px-6 py-2 pb-5 flex items-center justify-around">
-        <button onClick={() => navigate("/")} className="flex flex-col items-center gap-0.5 text-ink-400">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V10z" />
-          </svg>
-          <span className="text-[9.5px] font-semibold">หน้าแรก</span>
-        </button>
-        <div className="flex flex-col items-center gap-0.5 text-primary">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
-          </svg>
-          <span className="text-[9.5px] font-semibold">ตรวจสอบ</span>
-        </div>
-      </div>
+      <BottomNav active="approve" />
     </div>
   );
 }

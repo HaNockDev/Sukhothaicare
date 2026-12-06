@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
 import { trySyncPendingHouseholds } from "./lib/db";
 import Main from "./screens/Main";
+import Heatmap from "./screens/Heatmap";
 import Step1Surveyor from "./screens/household/Step1Surveyor";
 import Step2Pin from "./screens/household/Step2Pin";
 import Step3HouseType from "./screens/household/Step3HouseType";
@@ -40,6 +41,7 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route path="/" element={<Main />} />
+          <Route path="/heatmap" element={<Heatmap />} />
 
           <Route path="/survey/surveyor" element={<Step1Surveyor />} />
           <Route path="/survey/pin" element={<Step2Pin />} />
