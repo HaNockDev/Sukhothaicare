@@ -71,32 +71,34 @@ export default function Login() {
 
   return (
     <div className="h-full overflow-y-auto bg-white">
-      {/* Hero: deep-blue gradient with slow, layered, animated wave bands */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-12 pb-28">
-        {/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop */}
+      {/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-36">
+        {/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop —
+            a deeper, sharper S-bend per tile than a gentle sine (bigger amplitude, steeper
+            control points) so the curve itself reads as an "S", not just a ripple */}
         <svg
           className="lw-wave absolute left-0 w-[200%] opacity-[0.18]"
-          style={{ bottom: "-10px", height: "160px", animationDuration: "22s" }}
-          viewBox="0 0 880 160"
+          style={{ bottom: "-16px", height: "220px", animationDuration: "22s" }}
+          viewBox="0 0 880 220"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 70 C 70 110 150 30 220 70 C 290 110 370 30 440 70 L440 160 L0 160 Z
-               M440 70 C 510 110 590 30 660 70 C 730 110 810 30 880 70 L880 160 L440 160 Z"
+            d="M0 110 C 60 200 160 20 220 110 C 280 200 380 20 440 110 L440 220 L0 220 Z
+               M440 110 C 500 200 600 20 660 110 C 720 200 820 20 880 110 L880 220 L440 220 Z"
             fill="#FFFFFF"
           />
         </svg>
         <svg
           className="lw-wave absolute left-0 w-[200%] opacity-[0.14]"
-          style={{ bottom: "-6px", height: "120px", animationDuration: "16s", animationDirection: "reverse" }}
-          viewBox="0 0 880 120"
+          style={{ bottom: "-10px", height: "170px", animationDuration: "16s", animationDirection: "reverse" }}
+          viewBox="0 0 880 170"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 50 C 80 10 140 90 220 50 C 300 10 360 90 440 50 L440 120 L0 120 Z
-               M440 50 C 520 10 580 90 660 50 C 740 10 800 90 880 50 L880 120 L440 120 Z"
+            d="M0 80 C 70 -10 150 170 220 80 C 290 -10 370 170 440 80 L440 170 L0 170 Z
+               M440 80 C 510 -10 590 170 660 80 C 730 -10 810 170 880 80 L880 170 L440 170 Z"
             fill="#FFFFFF"
           />
         </svg>
@@ -105,7 +107,7 @@ export default function Login() {
           <img
             src={loginLogo}
             alt="Sukhothaicare"
-            className="w-44 h-44 tablet:w-52 tablet:h-52 object-contain drop-shadow-xl"
+            className="w-[clamp(150px,40vw,260px)] h-[clamp(150px,40vw,260px)] object-contain drop-shadow-xl"
           />
           <div className="text-[14px] text-white/80 font-semibold tracking-wide mt-1">Sukhothaicare</div>
           <div className="text-[24px] tablet:text-[27px] font-bold text-white tracking-tight drop-shadow-sm mt-0.5 text-center leading-tight">
@@ -113,17 +115,18 @@ export default function Login() {
           </div>
         </div>
 
-        {/* final wave cut into the white sheet below, per the reference layout — also drifting, slowest of the three */}
+        {/* final wave cut into the white sheet below, per the reference layout — a bold, deep
+            S-sweep (not a shallow ripple), still drifting slowly, slowest of the three */}
         <svg
           className="lw-wave absolute left-0 w-[200%]"
-          style={{ bottom: "-1px", height: "80px", animationDuration: "30s" }}
-          viewBox="0 0 880 80"
+          style={{ bottom: "-1px", height: "130px", animationDuration: "30s" }}
+          viewBox="0 0 880 130"
           preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 36 C 110 72 260 4 440 34 L440 80 L0 80 Z
-               M440 36 C 550 72 700 4 880 34 L880 80 L440 80 Z"
+            d="M0 55 C 90 130 160 -20 220 55 C 280 130 350 -20 440 55 L440 130 L0 130 Z
+               M440 55 C 530 130 600 -20 660 55 C 720 130 790 -20 880 55 L880 130 L440 130 Z"
             fill="#FFFFFF"
           />
         </svg>
