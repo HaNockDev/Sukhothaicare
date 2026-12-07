@@ -29,3 +29,23 @@ body {
 /* hide scrollbars on the mobile-style scroll columns, keep them scrollable */
 .no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
 .no-scrollbar { scrollbar-width: none; }
+
+/*
+ * Slow sideways drift for the Login hero's wave bands (Login.tsx): each
+ * wave SVG is drawn twice side-by-side at 200% width so a -50% translate
+ * loops seamlessly, then this one keyframe is reused at different
+ * durations/directions per band for a subtle parallax "moving water"
+ * effect. Disabled for anyone who's asked for less motion.
+ */
+@keyframes lw-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.lw-wave {
+  animation-name: lw-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-wave { animation: none; }
+}
