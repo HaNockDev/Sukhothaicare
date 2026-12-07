@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PhoneInput, TextInput } from "../components/FormPrimitives";
-import loginLogo from "../assets/login-logo.jpg";
+import loginLogo from "../assets/login-logo.png";
 import { login } from "../lib/auth";
 
 /**
@@ -15,9 +15,12 @@ import { login } from "../lib/auth";
  * The hero/wave layout and the pill-shaped fields and button are modeled
  * on a reference mobile login screen the user sent (gradient hero, wave
  * divider, rounded-full inputs and button). The logo itself is the exact
- * image the user supplied — not redrawn or modified — per their explicit
- * "use the logo I gave you, don't change it" instruction; it's shown
- * large and borderless (no badge/frame) per their follow-up. The hero
+ * artwork the user supplied — not redrawn — per their explicit "use the
+ * logo I gave you, don't change it" instruction; the only edit is
+ * removing its baked-in white card background (login-logo.png is a
+ * cutout of the original login-logo.jpg) so it sits directly on the
+ * gradient instead of floating inside a white box, per their follow-up
+ * ask for it bigger and without a frame. The hero
  * background is a few overlapping wave bands in the blue tones from
  * their second reference image, each drifting sideways on its own slow
  * CSS loop (`@keyframes lw-drift`, defined once in index.css) for a
