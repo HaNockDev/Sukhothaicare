@@ -43,6 +43,7 @@ export default function Register() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [lineId, setLineId] = useState("");
   const [addressText, setAddressText] = useState("");
   const [provinceCode, setProvinceCode] = useState<string | null>(null);
@@ -58,6 +59,10 @@ export default function Register() {
       setError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล เบอร์โทร และเลือกประเภทผู้สำรวจให้ครบ");
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("กรุณากรอกอีเมลให้ถูกต้อง (ใช้สำหรับกู้คืนรหัสผ่านหากลืม)");
+      return;
+    }
     const p: SurveyorProfile = {
       userId: crypto.randomUUID(),
       prefix,
@@ -65,6 +70,7 @@ export default function Register() {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       phone,
+      email: email.trim(),
       lineId,
       addressText,
       provinceCode,
@@ -95,6 +101,7 @@ export default function Register() {
     setFirstName("");
     setLastName("");
     setPhone("");
+    setEmail("");
     setLineId("");
     setAddressText("");
     setProvinceCode(null);
@@ -139,6 +146,7 @@ export default function Register() {
           <div className="text-[11px] font-semibold text-ink-400 uppercase tracking-wide px-1 mb-1.5">ข้อมูลติดต่อ</div>
           <div className="bg-white rounded-xl shadow-card overflow-hidden mb-5">
             <Row label="เบอร์โทรศัพท์" value={profile.phone || "—"} />
+            <Row label="อีเมล" value={profile.email || "—"} />
             <Row label="LINE ID" value={profile.lineId || "—"} />
             <Row label="ที่อยู่" value={addressLabel(profile)} last />
           </div>
@@ -263,6 +271,10 @@ export default function Register() {
 
           <Section title="เบอร์โทรศัพท์" required>
             <PhoneInput value={phone} onChange={setPhone} />
+          </Section>
+
+          <Section title="อีเมล" required hint="ใช้สำหรับส่งรหัสกู้คืนบัญชี กรณีลืมรหัสผ่าน">
+            <TextInput value={email} onChange={setEmail} placeholder="name@example.com" />
           </Section>
 
           <Section title="LINE ID">

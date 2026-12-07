@@ -24,6 +24,11 @@ export interface SurveyorProfile {
   firstName: string;
   lastName: string;
   phone: string;
+  // Required at registration specifically so "ลืมรหัสผ่าน" has somewhere to
+  // send a recovery code to — see Register.tsx. The real backend's
+  // forgot-password flow emails a fresh one-time code/link here rather than
+  // asking the surveyor to store a code themselves at sign-up time.
+  email: string;
   lineId: string;
   // Address split the same way household records are (see
   // ThaiAddressPicker / Step2Pin): free-text house number/moo/street, then
