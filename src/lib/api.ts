@@ -78,8 +78,14 @@ export async function syncHouseholds(households: Household[]) {
 }
 
 export async function fetchHouseholds(params: { status?: string; updatedSince?: string } = {}) {
+  // No `role` tag here on purpose (see the comment up top: it's a
+  // client-side hint only, never actually sent). The backend itself scopes
+  // this per the signed-in token's real accessRole — a surveyor gets back
+  // only their own device's households (via X-Device-Id), a reviewer gets
+  // everything — so this is safe to call from either kind of account, and
+  // pullHouseholdReviewUpdates() in lib/db.ts relies on exactly that.
   const qs = new URLSearchParams(params as Record<string, string>).toString();
-  return call<Household[]>(`/households${qs ? `?${qs}` : ""}`, { role: "reviewer" });
+  return call<Household[]>(`/households${qs ? `?${qs}` : ""}`);
 }
 
 export async function patchSection(householdUuid: string, sectionKey: string, status: string, reviewerName: string) {

@@ -23,8 +23,15 @@ export function ThaiAddressPicker({
   const districts = listDistricts(provinceCode);
   const subdistricts = listSubdistricts(provinceCode, districtCode);
 
+  // Native <select> text-size: the OPEN dropdown list is drawn by the
+  // OS/browser's own picker UI on most mobile browsers, which does not
+  // pick up the app's CSS `zoom`-based font-size control (store.ts's
+  // fontScale) — so this has to actually be legible on its own rather
+  // than relying on the A+/A- control to enlarge it. 16px also avoids
+  // iOS Safari's "zoom in on focus" behavior, which anything under 16px
+  // triggers on a form field.
   const selectClass =
-    "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3 bg-white disabled:bg-ink-50 disabled:text-ink-400";
+    "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-base text-ink-900 tablet:py-3 bg-white disabled:bg-ink-50 disabled:text-ink-400";
 
   return (
     <div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">

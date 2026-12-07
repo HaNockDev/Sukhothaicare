@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { db, trySyncPendingHouseholds } from "../lib/db";
+import { db, trySyncPendingHouseholds, pullHouseholdReviewUpdates } from "../lib/db";
 import { useDraftStore } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
@@ -97,6 +97,11 @@ export default function Main() {
       return;
     }
     const result = await trySyncPendingHouseholds();
+    // Also pull: a household this device already pushed can have been
+    // approved/rejected by a reviewer elsewhere since — without this, the
+    // "รอ sync" badge never clears even though the push itself succeeded
+    // and there's nothing actually still pending. See lib/db.ts.
+    await pullHouseholdReviewUpdates();
     setSyncing(false);
     if (result.error) setSyncError(result.error);
   };

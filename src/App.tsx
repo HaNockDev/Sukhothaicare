@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
-import { trySyncPendingHouseholds } from "./lib/db";
+import { trySyncPendingHouseholds, pullHouseholdReviewUpdates } from "./lib/db";
 import { hasSession, refreshProfile } from "./lib/auth";
 import Main from "./screens/Main";
 import Heatmap from "./screens/Heatmap";
@@ -38,8 +38,15 @@ export default function App() {
     // Best-effort background sync: on load and whenever the device comes
     // back online. See lib/db.ts#trySyncPendingHouseholds — no-ops silently
     // if VITE_API_BASE_URL isn't configured (pure offline mode).
-    trySyncPendingHouseholds();
-    window.addEventListener("online", trySyncPendingHouseholds);
+    // pullHouseholdReviewUpdates runs right after: it's the other half —
+    // trySyncPendingHouseholds only pushes, so without this a household a
+    // reviewer approved/rejected from another device stays stuck showing
+    // "รอ sync" forever on the surveyor's own phone. See lib/db.ts.
+    const syncThenPull = () => {
+      trySyncPendingHouseholds().finally(() => pullHouseholdReviewUpdates());
+    };
+    syncThenPull();
+    window.addEventListener("online", syncThenPull);
 
     // Best-effort: re-fetch the signed-in user so a profile field added
     // after someone last logged in (accessRole, when the admin panel
@@ -54,7 +61,7 @@ export default function App() {
       });
     }
 
-    return () => window.removeEventListener("online", trySyncPendingHouseholds);
+    return () => window.removeEventListener("online", syncThenPull);
   }, []);
 
   return (
@@ -104,6 +111,16 @@ export default function App() {
             <Route path="/survey/member/3/risk" element={<Member3Risk />} />
             <Route path="/survey/member/4/evac" element={<Member4Evac />} />
             <Route path="/survey/member/5/mood" element={<Member5Mood />} />
+
+            {/* NOT reviewer-only: this is also every surveyor's only way to
+                view/edit a household's own data after the initial survey
+                (Main.tsx's household rows link here, on both mobile and
+                tablet) — ApproveDetail.tsx itself hides the approve/reject
+                controls from a non-reviewer, it just isn't the whole
+                screen. Making this reviewer-only blocked surveyors from
+                reaching their own households at all, which broke the
+                "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep. */}
+            <Route path="/approve/:id" element={<ApproveDetail />} />
           </Route>
 
           {/* Reviewer-only: approving/rejecting a submitted household (or a
@@ -114,10 +131,12 @@ export default function App() {
               from a plain surveyor account, so this is defense-in-depth,
               not the only place this is enforced (the backend's own
               requireRole("reviewer") on these endpoints is the real
-              boundary). */}
+              boundary). The approve *queue* (/approve, listing every
+              pending household) stays reviewer-only — a surveyor reaches
+              one specific household only through their own home list,
+              never this shared queue. */}
           <Route element={<RequireReviewer />}>
             <Route path="/approve" element={<ApproveList />} />
-            <Route path="/approve/:id" element={<ApproveDetail />} />
             <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
         </Routes>

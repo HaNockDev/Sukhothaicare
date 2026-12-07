@@ -8,7 +8,7 @@ import { RiskDot } from "../../components/StatusPill";
 import { InsetList, InsetListRow } from "../../components/ios/InsetList";
 import { HouseIcon } from "../../components/HouseIcon";
 import { useDraftStore } from "../../lib/store";
-import { getProfile } from "../../lib/authProfile";
+import { getProfile, isReviewer } from "../../lib/authProfile";
 import {
   memberFullName,
   surveyorFullName,
@@ -31,11 +31,16 @@ import {
  * to *members* (not re-introducing per-section approval for the address/
  * house-type/go-bag cards, which stay informational-only here).
  *
- * This screen is only reachable by a reviewer account — /approve and
- * /approve/:id are gated behind RequireReviewer in App.tsx, same guard as
- * the admin registration-approval panel — a plain surveyor account no
- * longer even sees the "ตรวจสอบ" tab (BottomNav/TabletSidebar), let alone
- * this screen. The identity attached to each decision is the real
+ * This screen itself is reachable by *any* signed-in, approved account —
+ * it's also every surveyor's only way to view/edit a household's own data
+ * after the initial survey (Main.tsx's household rows link here, on both
+ * mobile and tablet; see App.tsx's route comment). What's reviewer-only is
+ * the approve/reject UI inside it (`canDecide`, gated by isReviewer()) and
+ * the shared /approve queue list — a plain surveyor doesn't even see the
+ * "ตรวจสอบ" tab (BottomNav/TabletSidebar) that leads to that queue, but can
+ * still open one specific household (their own) from their home list and
+ * sees the same cards read-only, with "แก้ไข" links instead of approve/
+ * reject buttons. The identity attached to each decision is the real
  * signed-in reviewer (getProfile()), not a hardcoded placeholder.
  */
 export default function ApproveDetail() {
@@ -53,6 +58,12 @@ export default function ApproveDetail() {
   }
 
   const reviewerName = surveyorFullName(getProfile() ?? { firstName: "", lastName: "" }) || "ผู้ตรวจสอบ";
+  // This screen is reachable by every surveyor (it's their only way to
+  // view/edit a household's own data after the initial survey — see
+  // App.tsx), not just reviewers — but the approve/reject controls below
+  // stay reviewer-only; a surveyor sees the same cards read-only, plus
+  // the "แก้ไข"/edit-via-tap links, which is the part they actually need.
+  const canDecide = isReviewer(getProfile());
 
   const editAt = (route: string, memberIndex?: number) => {
     loadDraft(household);
@@ -117,7 +128,7 @@ export default function ApproveDetail() {
     <div className="h-full flex flex-col bg-ink-50">
       <WizardHeader
         title={householdTitle}
-        subtitle={`${household.members.length} คนในครัวเรือน · ตรวจสอบและอนุมัติ`}
+        subtitle={`${household.members.length} คนในครัวเรือน · ${canDecide ? "ตรวจสอบและอนุมัติ" : "ดู/แก้ไขข้อมูล"}`}
         backTo="/approve"
       />
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
@@ -196,22 +207,24 @@ export default function ApproveDetail() {
                         {decision === "approved" ? "อนุมัติแล้ว" : decision === "rejected" ? "ตีกลับแล้ว" : "รอตัดสินใจ"}
                       </span>
                     </button>
-                    <div className="flex gap-2">
-                      <button
-                        disabled={busyMemberId === m.memberId}
-                        onClick={() => decideMember(m.memberId, "rejected")}
-                        className="flex-1 bg-white border border-danger text-danger rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
-                      >
-                        ตีกลับ
-                      </button>
-                      <button
-                        disabled={busyMemberId === m.memberId}
-                        onClick={() => decideMember(m.memberId, "approved")}
-                        className="flex-1 bg-success text-white rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
-                      >
-                        อนุมัติ
-                      </button>
-                    </div>
+                    {canDecide && (
+                      <div className="flex gap-2">
+                        <button
+                          disabled={busyMemberId === m.memberId}
+                          onClick={() => decideMember(m.memberId, "rejected")}
+                          className="flex-1 bg-white border border-danger text-danger rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
+                        >
+                          ตีกลับ
+                        </button>
+                        <button
+                          disabled={busyMemberId === m.memberId}
+                          onClick={() => decideMember(m.memberId, "approved")}
+                          className="flex-1 bg-success text-white rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
+                        >
+                          อนุมัติ
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -224,16 +237,21 @@ export default function ApproveDetail() {
             </button>
           </div>
 
-          <div>
-            <textarea
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
-              rows={2}
-              className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
-            />
-            {error && <div className="text-[11.5px] text-danger mt-2">{error}</div>}
-          </div>
+          {/* Reject-reason box and any error feed only make sense next to
+              the approve/reject buttons above — a surveyor viewing their
+              own household read-only gets neither. */}
+          {canDecide && (
+            <div>
+              <textarea
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
+                rows={2}
+                className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
+              />
+              {error && <div className="text-[11.5px] text-danger mt-2">{error}</div>}
+            </div>
+          )}
         </div>
       </div>
     </div>
