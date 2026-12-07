@@ -1,18 +1,24 @@
 import type { Household } from "./types";
+import { getAccessToken, refreshAccessToken } from "./auth";
 
-// Talks to the test backend (sukhothaicare-backend repo), implementing the
-// spec in docs/API.md. Every function here is best-effort: it never throws
-// past its own boundary — the app is offline-first, so a failed network call
+// Talks to the backend (sukhothaicare-backend repo), implementing the spec
+// in docs/API.md. Every function here is best-effort: it never throws past
+// its own boundary — the app is offline-first, so a failed network call
 // just means "stays local, try again next sync" rather than a crash.
 //
+// Auth is now the real session from lib/auth.ts (JWT access token, 20 min)
+// instead of the old fixed VITE_TEST_SURVEYOR_TOKEN/VITE_TEST_REVIEWER_TOKEN
+// — those stopped working once the backend switched households.ts over to
+// requireAuth (see sukhothaicare-backend README's "Auth" section). The
+// `role` option below is now purely a client-side hint for which endpoints
+// a surveyor-level session is expected to be allowed to call — the backend
+// decides the actual permission from the token's own accessRole, not from
+// anything this client sends.
+//
 // Configure via .env.local (see sukhothaicare-backend/README.md):
-//   VITE_API_BASE_URL=http://localhost:4000/api/v1/vulnerable-households
-//   VITE_TEST_SURVEYOR_TOKEN=test-surveyor-token
-//   VITE_TEST_REVIEWER_TOKEN=test-reviewer-token
+//   VITE_API_BASE_URL=https://sukhothaicare-backend.onrender.com/api/v1/vulnerable-households
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
-const SURVEYOR_TOKEN = import.meta.env.VITE_TEST_SURVEYOR_TOKEN as string | undefined;
-const REVIEWER_TOKEN = import.meta.env.VITE_TEST_REVIEWER_TOKEN as string | undefined;
 
 export const apiConfigured = Boolean(BASE_URL);
 
@@ -26,23 +32,35 @@ function deviceId(): string {
   return id;
 }
 
+async function doFetch(path: string, opts: { method?: string; body?: unknown; userId?: string }, token: string | null) {
+  return fetch(`${BASE_URL}${path}`, {
+    method: opts.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "X-Device-Id": deviceId(),
+      "X-User-Id": opts.userId ?? "unknown",
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+}
+
 async function call<T>(
   path: string,
   opts: { method?: string; role?: "surveyor" | "reviewer"; body?: unknown; userId?: string } = {}
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   if (!BASE_URL) return { ok: false, error: "VITE_API_BASE_URL is not set — running fully offline/local" };
-  const token = opts.role === "reviewer" ? REVIEWER_TOKEN : SURVEYOR_TOKEN;
   try {
-    const res = await fetch(`${BASE_URL}${path}`, {
-      method: opts.method ?? "GET",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        "X-Device-Id": deviceId(),
-        "X-User-Id": opts.userId ?? "unknown",
-      },
-      body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
+    let res = await doFetch(path, opts, getAccessToken());
+    // Access token is only good for 20 minutes (see backend's lib/jwt.ts) —
+    // a 401 here almost always just means it expired mid-session, not that
+    // the surveyor was never logged in. Get a fresh one and retry once
+    // before giving up, so a sync in progress doesn't fail on something
+    // this transparent to the person doing the survey.
+    if (res.status === 401) {
+      const fresh = await refreshAccessToken();
+      if (fresh) res = await doFetch(path, opts, fresh);
+    }
     const data = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: data?.error?.message ?? `HTTP ${res.status}` };
     return { ok: true, data };

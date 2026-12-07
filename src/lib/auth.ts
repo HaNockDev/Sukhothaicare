@@ -1,0 +1,222 @@
+import type { SurveyorRole } from "./types";
+import type { NamePrefix } from "./namePrefixes";
+import { saveProfile, clearProfile, type SurveyorProfile, type ProfileStatus } from "./authProfile";
+
+// Real backend auth (sukhothaicare-backend's /auth/* routes — see its
+// README "Auth" section). This replaces the local-only register/login
+// that used to live in authProfile.ts: that file now only caches the
+// profile fields for display (Register.tsx's "my account" view,
+// currentUser.ts), it no longer decides who's logged in or approved.
+//
+// Session = a short-lived JWT access token (sent as `Authorization: Bearer
+// <token>` on every API call, see api.ts) + a long-lived opaque refresh
+// token used to get a new access token once the old one expires. Both are
+// device-local (localStorage) — there is no server-side "remember me"
+// beyond the refresh token's own 90-day expiry.
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const TOKENS_KEY = "sukhothaicare:tokens";
+
+interface StoredTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+interface ApiUser {
+  _id: string;
+  prefix: NamePrefix;
+  prefixOtherText: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  lineId: string;
+  addressText: string;
+  provinceCode: string | null;
+  districtCode: string | null;
+  subdistrictCode: string | null;
+  postalCode: string;
+  role: SurveyorRole;
+  roleOtherText: string;
+  status: ProfileStatus;
+  rejectReason: string | null;
+  submittedAt: string;
+}
+
+function apiUserToProfile(u: ApiUser): SurveyorProfile {
+  return {
+    userId: u._id,
+    prefix: u.prefix,
+    prefixOtherText: u.prefixOtherText,
+    firstName: u.firstName,
+    lastName: u.lastName,
+    phone: u.phone,
+    email: u.email,
+    lineId: u.lineId,
+    addressText: u.addressText,
+    provinceCode: u.provinceCode,
+    districtCode: u.districtCode,
+    subdistrictCode: u.subdistrictCode,
+    postalCode: u.postalCode,
+    role: u.role,
+    roleOtherText: u.roleOtherText,
+    status: u.status,
+    rejectReason: u.rejectReason ?? undefined,
+    submittedAt: u.submittedAt,
+  };
+}
+
+function getTokens(): StoredTokens | null {
+  const raw = localStorage.getItem(TOKENS_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredTokens;
+  } catch {
+    return null;
+  }
+}
+
+function saveTokens(t: StoredTokens) {
+  localStorage.setItem(TOKENS_KEY, JSON.stringify(t));
+}
+
+function clearTokens() {
+  localStorage.removeItem(TOKENS_KEY);
+}
+
+export function getAccessToken(): string | null {
+  return getTokens()?.accessToken ?? null;
+}
+
+export function hasSession(): boolean {
+  return getTokens() !== null;
+}
+
+type ApiError = { code: string; message: string; field?: string };
+
+async function post<T>(
+  path: string,
+  body: unknown,
+  accessToken?: string
+): Promise<{ ok: true; data: T } | { ok: false; error: ApiError }> {
+  if (!BASE_URL) {
+    return { ok: false, error: { code: "NO_BACKEND", message: "VITE_API_BASE_URL ยังไม่ได้ตั้งค่า" } };
+  }
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
+      };
+    }
+    return { ok: true, data: data as T };
+  } catch (e) {
+    return {
+      ok: false,
+      error: { code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" },
+    };
+  }
+}
+
+export interface RegisterInput {
+  prefix: NamePrefix;
+  prefixOtherText: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  password: string;
+  lineId: string;
+  addressText: string;
+  provinceCode: string | null;
+  districtCode: string | null;
+  subdistrictCode: string | null;
+  postalCode: string;
+  role: SurveyorRole;
+  roleOtherText: string;
+}
+
+export async function register(input: RegisterInput): Promise<{ ok: true } | { ok: false; error: ApiError }> {
+  const res = await post<{ user: ApiUser }>("/auth/register", input);
+  if (!res.ok) return res;
+  saveProfile(apiUserToProfile(res.data.user));
+  return { ok: true };
+}
+
+export type LoginResult =
+  | { ok: true; approved: true }
+  | { ok: true; approved: false; status: "pending_approval" | "rejected" }
+  | { ok: false; error: ApiError };
+
+export async function login(phone: string, password: string): Promise<LoginResult> {
+  const res = await post<{ user: ApiUser; accessToken?: string; refreshToken?: string }>("/auth/login", {
+    phone,
+    password,
+  });
+  if (!res.ok) return res;
+  saveProfile(apiUserToProfile(res.data.user));
+  if (res.data.accessToken && res.data.refreshToken) {
+    saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+    return { ok: true, approved: true };
+  }
+  return { ok: true, approved: false, status: res.data.user.status as "pending_approval" | "rejected" };
+}
+
+/** Best-effort — called on explicit "ออกจากระบบ". Clears local session either way. */
+export async function logout(): Promise<void> {
+  const tokens = getTokens();
+  if (tokens) {
+    await post("/auth/logout", { refreshToken: tokens.refreshToken }).catch(() => undefined);
+  }
+  clearTokens();
+  clearProfile();
+}
+
+/**
+ * Exchanges the refresh token for a new access+refresh pair. Called by
+ * api.ts when a request comes back 401 (access token expired — it's only
+ * good for 20 minutes). Rotates the stored refresh token too, per the
+ * backend's reuse-detection design (see sukhothaicare-backend README) — an
+ * old refresh token is only ever valid once.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  const tokens = getTokens();
+  if (!tokens) return null;
+  const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
+    refreshToken: tokens.refreshToken,
+  });
+  if (!res.ok) {
+    // Refresh token is dead (expired, revoked, or reused) — the session is
+    // over; clear it so the app falls back to /login instead of looping.
+    clearTokens();
+    return null;
+  }
+  saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+  return res.data.accessToken;
+}
+
+export async function forgotPassword(phone: string): Promise<void> {
+  // Always succeeds from the caller's point of view — the backend
+  // deliberately returns the same generic response whether or not the
+  // phone has an account, so this never leaks who's registered.
+  await post("/auth/forgot-password", { phone }).catch(() => undefined);
+}
+
+export async function resetPassword(
+  phone: string,
+  code: string,
+  newPassword: string
+): Promise<{ ok: true } | { ok: false; error: ApiError }> {
+  const res = await post("/auth/reset-password", { phone, code, newPassword });
+  if (!res.ok) return res;
+  return { ok: true };
+}

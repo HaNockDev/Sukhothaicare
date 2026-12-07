@@ -19,6 +19,7 @@ import ApproveList from "./screens/approve/ApproveList";
 import ApproveDetail from "./screens/approve/ApproveDetail";
 import Register from "./screens/Register";
 import Login from "./screens/Login";
+import ForgotPassword from "./screens/ForgotPassword";
 import { RequireApprovedSurveyor } from "./components/RequireApprovedSurveyor";
 
 /**
@@ -64,6 +65,7 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/register" element={<Register />} />
 
           {/* Everything else needs a logged-in, approved surveyor — see

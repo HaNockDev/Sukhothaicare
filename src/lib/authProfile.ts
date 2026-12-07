@@ -2,18 +2,13 @@ import type { SurveyorRole } from "./types";
 import type { NamePrefix } from "./namePrefixes";
 
 /**
- * Local stand-in for real account/auth infrastructure. There's no backend
- * user-registration or admin-approval API yet (sukhothaicare-backend only
- * has household sync/review endpoints), so this stores the surveyor's own
- * profile on-device and models the same "register, then wait for admin
- * approval" flow the real system should have — the Register screen is
- * built against this shape so swapping it for a real API later only means
- * changing this file, not the screens that read it.
- *
- * The "approve this demo registration" controls on the pending screen are
- * a deliberately-labeled local stand-in for the admin panel this app
- * doesn't have, so the rest of the app (which assumes a logged-in,
- * approved surveyor) stays fully usable without one.
+ * On-device cache of the signed-in surveyor's profile, as last returned by
+ * the real backend (sukhothaicare-backend's /auth/register, /auth/login,
+ * /auth/me — see lib/auth.ts). This file no longer decides who's logged in
+ * or approved — that's the access/refresh token pair in lib/auth.ts. This
+ * is just "what the profile screen shows without waiting on a network
+ * round-trip", refreshed every time auth.ts gets a fresh copy from the
+ * server.
  */
 export type ProfileStatus = "pending_approval" | "approved" | "rejected";
 
@@ -47,13 +42,6 @@ export interface SurveyorProfile {
 }
 
 const KEY = "sukhothaicare:surveyorProfile";
-// Separate from the profile itself: a registered+approved surveyor can still
-// be "logged out" (session cleared) and has to go through /login again,
-// without losing their registration. Keeps "have I registered/been
-// approved" and "am I currently signed in on this device" as two different
-// questions, which is what makes a real Login screen meaningful instead of
-// just re-showing the registration form every time.
-const SESSION_KEY = "sukhothaicare:loggedIn";
 
 export function getProfile(): SurveyorProfile | null {
   const raw = localStorage.getItem(KEY);
@@ -71,21 +59,8 @@ export function saveProfile(p: SurveyorProfile) {
 
 export function clearProfile() {
   localStorage.removeItem(KEY);
-  localStorage.removeItem(SESSION_KEY);
 }
 
 export function isApproved(p: SurveyorProfile | null): p is SurveyorProfile & { status: "approved" } {
   return p?.status === "approved";
-}
-
-export function isLoggedIn(): boolean {
-  return localStorage.getItem(SESSION_KEY) === "1";
-}
-
-export function login() {
-  localStorage.setItem(SESSION_KEY, "1");
-}
-
-export function logout() {
-  localStorage.removeItem(SESSION_KEY);
 }

@@ -5,12 +5,14 @@ import { ThaiAddressPicker } from "../components/ThaiAddressPicker";
 import { SURVEYOR_ROLES } from "../lib/roles";
 import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
 import { findSubdistrict } from "../lib/thaiAddress";
-import { getProfile, saveProfile, clearProfile, login, logout, type SurveyorProfile } from "../lib/authProfile";
+import { getProfile, clearProfile, type SurveyorProfile } from "../lib/authProfile";
+import { register, logout } from "../lib/auth";
 import type { SurveyorRole } from "../lib/types";
 
 /**
  * Register / account-status screen. One route (/register), three views
- * depending on local state (lib/authProfile.ts):
+ * depending on the cached profile (lib/authProfile.ts, last synced from
+ * the real backend by lib/auth.ts):
  *   1. no profile yet            -> registration form
  *   2. profile, pending_approval -> "รอการอนุมัติ" status screen
  *   3. profile, approved         -> read-only profile ("my account"),
@@ -19,9 +21,9 @@ import type { SurveyorRole } from "../lib/types";
  *
  * This is separate from /login (Login.tsx): registering/being-approved and
  * being-logged-in are two different things (see RequireApprovedSurveyor).
- * "เข้าสู่แอป" here starts the session (login()) and enters the app;
- * "ออกจากระบบ" ends the session only, keeping the profile so the same
- * phone number can log back in from /login later.
+ * "เข้าสู่แอป" here just enters the app (a session already exists if this
+ * view is showing); "ออกจากระบบ" ends the session only, keeping the
+ * profile so the same phone number can log back in from /login later.
  *
  * Views 1 and 2 (form + pending/rejected status) both get a back button to
  * /login: someone who opened Register by mistake, or wants to stop mid-way
@@ -29,10 +31,11 @@ import type { SurveyorRole } from "../lib/types";
  * or "close the browser tab". The approved view doesn't need one — it
  * already has "ออกจากระบบ".
  *
- * There's no backend admin-approval system yet, so the pending screen's
- * "จำลองผลการอนุมัติ" controls are a clearly-labeled stand-in for what an
- * admin would do in a real admin panel — they exist so the rest of the app
- * (which assumes an approved surveyor) stays usable end-to-end without one.
+ * Approval itself now happens on the real backend (an admin/reviewer
+ * account calling POST /admin/surveyors/:id/approve — see
+ * sukhothaicare-backend's README), not in this app, so the pending screen
+ * has no "approve it yourself" control anymore — just a way to check again
+ * via /login once the surveyor is told they've been approved.
  */
 export default function Register() {
   const navigate = useNavigate();
@@ -44,6 +47,8 @@ export default function Register() {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirm, setPasswordConfirm] = useState("");
   const [lineId, setLineId] = useState("");
   const [addressText, setAddressText] = useState("");
   const [provinceCode, setProvinceCode] = useState<string | null>(null);
@@ -53,8 +58,9 @@ export default function Register() {
   const [role, setRole] = useState<SurveyorRole | null>(null);
   const [roleOtherText, setRoleOtherText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
     if (!prefix || !firstName.trim() || !lastName.trim() || !phone || !role) {
       setError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล เบอร์โทร และเลือกประเภทผู้สำรวจให้ครบ");
       return;
@@ -63,14 +69,24 @@ export default function Register() {
       setError("กรุณากรอกอีเมลให้ถูกต้อง (ใช้สำหรับกู้คืนรหัสผ่านหากลืม)");
       return;
     }
-    const p: SurveyorProfile = {
-      userId: crypto.randomUUID(),
+    if (password.length < 8) {
+      setError("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+      return;
+    }
+    if (password !== passwordConfirm) {
+      setError("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    const result = await register({
       prefix,
       prefixOtherText,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       phone,
       email: email.trim(),
+      password,
       lineId,
       addressText,
       provinceCode,
@@ -79,21 +95,17 @@ export default function Register() {
       postalCode,
       role,
       roleOtherText,
-      status: "pending_approval",
-      submittedAt: new Date().toISOString(),
-    };
-    saveProfile(p);
-    setProfile(p);
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error.message || "ลงทะเบียนไม่สำเร็จ กรุณาลองใหม่");
+      return;
+    }
+    setProfile(getProfile());
   };
 
-  const decide = (status: "approved" | "rejected") => {
-    if (!profile) return;
-    const updated: SurveyorProfile = { ...profile, status, rejectReason: status === "rejected" ? "ข้อมูลไม่ครบถ้วน (ตัวอย่าง)" : undefined };
-    saveProfile(updated);
-    setProfile(updated);
-  };
-
-  const startOver = () => {
+  const startOver = async () => {
+    await logout();
     clearProfile();
     setProfile(null);
     setPrefix(null);
@@ -102,6 +114,8 @@ export default function Register() {
     setLastName("");
     setPhone("");
     setEmail("");
+    setPassword("");
+    setPasswordConfirm("");
     setLineId("");
     setAddressText("");
     setProvinceCode(null);
@@ -152,17 +166,14 @@ export default function Register() {
           </div>
 
           <button
-            onClick={() => {
-              login();
-              navigate("/");
-            }}
+            onClick={() => navigate("/")}
             className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold mb-2.5"
           >
             เข้าสู่แอป
           </button>
           <button
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               navigate("/login");
             }}
             className="w-full bg-white border border-ink-200 text-ink-700 rounded-xl py-3 text-[13.5px] font-bold mb-2.5"
@@ -170,7 +181,7 @@ export default function Register() {
             ออกจากระบบ
           </button>
           <button onClick={startOver} className="w-full text-danger text-[12.5px] font-semibold py-1">
-            ลบบัญชีนี้ (ลงทะเบียนใหม่)
+            ล้างข้อมูลในเครื่องนี้ (ไม่ลบบัญชีจริง)
           </button>
         </div>
       </div>
@@ -216,25 +227,12 @@ export default function Register() {
           )}
 
           {pending && (
-            <div className="w-full max-w-xs bg-white rounded-xl shadow-card p-3.5 mb-2">
-              <div className="text-[10.5px] font-semibold text-ink-400 uppercase tracking-wide mb-2">
-                จำลองการอนุมัติ (ยังไม่มีระบบแอดมินจริง)
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => decide("rejected")}
-                  className="flex-1 bg-white border border-danger text-danger rounded-lg py-2 text-[12px] font-bold"
-                >
-                  ปฏิเสธ
-                </button>
-                <button
-                  onClick={() => decide("approved")}
-                  className="flex-1 bg-success text-white rounded-lg py-2 text-[12px] font-bold"
-                >
-                  อนุมัติ
-                </button>
-              </div>
-            </div>
+            <button
+              onClick={() => navigate("/login")}
+              className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-2"
+            >
+              ตรวจสอบสถานะอีกครั้ง (เข้าสู่ระบบ)
+            </button>
           )}
         </div>
       </div>
@@ -277,6 +275,14 @@ export default function Register() {
             <TextInput value={email} onChange={setEmail} placeholder="name@example.com" />
           </Section>
 
+          <Section title="รหัสผ่าน" required hint="อย่างน้อย 8 ตัวอักษร">
+            <TextInput value={password} onChange={setPassword} placeholder="รหัสผ่าน" type="password" />
+          </Section>
+
+          <Section title="ยืนยันรหัสผ่าน" required>
+            <TextInput value={passwordConfirm} onChange={setPasswordConfirm} placeholder="กรอกรหัสผ่านอีกครั้ง" type="password" />
+          </Section>
+
           <Section title="LINE ID">
             <TextInput value={lineId} onChange={setLineId} placeholder="ถ้ามี" />
           </Section>
@@ -312,8 +318,12 @@ export default function Register() {
       </div>
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
         <div className="tablet:max-w-xl tablet:mx-auto">
-          <button onClick={submit} className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold">
-            ส่งคำขอลงทะเบียน
+          <button
+            onClick={submit}
+            disabled={busy}
+            className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold disabled:opacity-60"
+          >
+            {busy ? "กำลังส่งคำขอ..." : "ส่งคำขอลงทะเบียน"}
           </button>
         </div>
       </div>
