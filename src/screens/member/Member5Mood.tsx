@@ -27,8 +27,8 @@ export default function Member5Mood() {
       title="การคัดกรองสุขภาพจิต"
       subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 5/5`}
       backTo="/survey/member/4/evac"
-      nextTo="/survey/photo"
-      nextLabel="ถัดไป: ถ่ายรูป"
+      nextTo="/survey/caregivers"
+      nextLabel="ถัดไป: ผู้ดูแล"
       progress={{ current: 5, total: 5 }}
       extra={<MemberTabs />}
     >

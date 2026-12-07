@@ -177,6 +177,17 @@ export default function Login() {
               ลงทะเบียน
             </button>
           </div>
+
+          {/* Item 1: credits the research project this app was built for,
+              on the one screen every user — even one who never registers —
+              definitely sees. */}
+          <div className="text-center text-[10.5px] text-ink-400 leading-relaxed mt-8 px-2">
+            โครงการวิจัยการพัฒนาระบบและกลไกความร่วมมือเพื่อบริหารจัดการภัยพิบัติในพื้นที่เสี่ยงภัย
+            <br />
+            กรณีศึกษา จังหวัดสุโขทัย
+            <br />
+            มหาวิทยาลัยราชภัฏพิบูลสงคราม
+          </div>
         </div>
       </div>
     </div>

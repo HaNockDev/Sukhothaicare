@@ -45,14 +45,19 @@ const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
 
 /**
  * Shared bottom navigation (mobile only — tablet uses the master-detail side
- * panes already built into Main/ApproveList instead). The "admin" tab
- * (approve/reject new อสม./อปพร. registrations) only shows for a reviewer
- * account — RequireReviewer blocks the route itself too, this just keeps
- * a surveyor from seeing a tab that would bounce them straight back out.
+ * panes already built into Main/ApproveList instead). "admin" (approve/
+ * reject new อสม./อปพร. registrations) and "approve" (approve/reject a
+ * submitted household) both only show for a reviewer account — a plain
+ * surveyor can add/edit/delete their own survey data but was never meant
+ * to approve anything (item 5's explicit feedback). RequireReviewer
+ * blocks both routes themselves too, this just keeps a surveyor from
+ * seeing tabs that would bounce them straight back out.
  */
 export function BottomNav({ active }: { active: Tab }) {
   const navigate = useNavigate();
-  const visibleTabs = isReviewer(getProfile()) ? TABS : TABS.filter((t) => t.key !== "admin");
+  const visibleTabs = isReviewer(getProfile())
+    ? TABS
+    : TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
   return (
     <div className="tablet:hidden flex-shrink-0 bg-white border-t border-ink-100 px-6 py-2 pb-5 flex items-center justify-around">
       {visibleTabs.map((t) => {

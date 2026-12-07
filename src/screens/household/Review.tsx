@@ -3,7 +3,7 @@ import { WizardHeader } from "../../components/WizardHeader";
 import { useDraftStore } from "../../lib/store";
 import { saveHousehold, logChange } from "../../lib/db";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
-import { memberFullName, surveyorFullName } from "../../lib/types";
+import { memberFullName, surveyorFullName, householdCaregiverNames } from "../../lib/types";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -83,6 +83,10 @@ export default function Review() {
               <ReviewRow label="ยินยอม PDPA" value={m.healthDataConsent ? "ยินยอมแล้ว" : "ยังไม่ยินยอม"} />
             </Card>
           ))}
+
+          <Card title="ผู้ดูแลครัวเรือน" onEdit={() => navigate("/survey/caregivers")}>
+            <ReviewRow label="ผู้ดูแล" value={householdCaregiverNames(draft)} />
+          </Card>
 
           <div className="flex items-center gap-2 text-[11.5px] text-ink-400 justify-center py-2">
             <StatusPill status="draft" /> จะเปลี่ยนเป็น "รอ sync" หลังกดบันทึก

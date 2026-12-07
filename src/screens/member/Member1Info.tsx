@@ -1,5 +1,5 @@
 import { WizardShell } from "../../components/WizardShell";
-import { Section, TextInput, PhoneInput, CheckboxRow } from "../../components/FormPrimitives";
+import { Section, TextInput, CheckboxRow } from "../../components/FormPrimitives";
 import { MemberTabs } from "../../components/MemberTabs";
 import { useDraftStore } from "../../lib/store";
 
@@ -27,15 +27,10 @@ export default function Member1Info() {
         </Section>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Section title="ชื่อผู้ดูแล">
-          <TextInput value={m.caregiverName} onChange={(v) => updateActiveMember((x) => ({ ...x, caregiverName: v }))} />
-        </Section>
-        <Section title="เบอร์โทรผู้ดูแล">
-          <PhoneInput value={m.caregiverPhone} onChange={(v) => updateActiveMember((x) => ({ ...x, caregiverPhone: v }))} />
-        </Section>
-      </div>
-
+      {/* "ผู้ดูแล" (caregiver) used to be typed here per member — it's now a
+          household-level choice made once everyone's entered (see
+          StepCaregivers.tsx, after the member steps), since a caregiver is
+          usually one of the people already listed in this same household. */}
       <Section title="ช่องทางติดต่อผู้เปราะบางเอง" hint="เบอร์โทร หรือ LINE ID (ถ้ามี)">
         <TextInput value={m.memberContact} onChange={(v) => updateActiveMember((x) => ({ ...x, memberContact: v }))} />
       </Section>

@@ -5,6 +5,7 @@ import { StatusPill, RiskDot } from "../../components/StatusPill";
 import { AppShell } from "../../components/AppShell";
 import { LargeTitleBar } from "../../components/ios/LargeTitleBar";
 import { InsetList, InsetListRow } from "../../components/ios/InsetList";
+import { HouseIcon } from "../../components/HouseIcon";
 import { householdTitle, householdSubtitle, householdRiskLevel } from "../../lib/types";
 
 /**
@@ -37,7 +38,12 @@ export default function ApproveList() {
                   onClick={() => navigate(`/approve/${h.householdUuid}`)}
                   last={i === households.length - 1}
                   chevron
-                  leading={<RiskDot level={householdRiskLevel(h)} />}
+                  leading={
+                    <div className="flex items-center gap-1.5">
+                      <HouseIcon className="w-4 h-4 text-primary flex-shrink-0" />
+                      <RiskDot level={householdRiskLevel(h)} />
+                    </div>
+                  }
                   title={householdTitle(h)}
                   subtitle={householdSubtitle(h)}
                   trailing={<StatusPill status={h.review.status} />}

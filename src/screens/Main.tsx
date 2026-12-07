@@ -8,8 +8,10 @@ import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName }
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { AppShell } from "../components/AppShell";
 import { OnlineStatusPill } from "../components/OnlineStatusPill";
-import { LargeTitleBar } from "../components/ios/LargeTitleBar";
+import { RoleBadge } from "../components/RoleBadge";
+import { HouseIcon } from "../components/HouseIcon";
 import { SegmentedControl } from "../components/ios/SegmentedControl";
+import appLogo from "../assets/login-logo-framed.jpg";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced";
 
@@ -114,24 +116,36 @@ export default function Main() {
   return (
     <AppShell active="home">
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
-        <LargeTitleBar
-          title="Sukhothaicare"
-          subtitle="กลุ่มเปราะบาง"
-          trailing={
-            <div className="flex items-center gap-1.5">
-              <OnlineStatusPill />
-              <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
-                <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold">
-                  &minus;
-                </button>
-                <span className="text-[9px] text-ink-500 font-semibold px-0.5">A {Math.round(fontScale * 100)}%</span>
-                <button onClick={() => bumpFont(0.1)} className="w-[18px] h-[18px] text-ink-500 text-xs font-bold">
-                  A+
-                </button>
+        {/* Item 2: custom app bar (replaces the generic LargeTitleBar here) —
+            a real logo, "Sukhothaicare" now small/secondary with the
+            actual app purpose ("ระบบเก็บข้อมูลกลุ่มเปราะบาง") large, and the
+            online pill / role badge / font control realigned into one row
+            instead of being squeezed into LargeTitleBar's single trailing
+            slot. */}
+        <div className="flex-shrink-0 bg-white/90 backdrop-blur border-b border-ink-100 px-4 pt-3 pb-3 tablet:px-8">
+          <div className="flex items-center justify-end gap-1.5 mb-2.5">
+            <RoleBadge />
+            <OnlineStatusPill />
+            <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
+              <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold">
+                &minus;
+              </button>
+              <span className="text-[9px] text-ink-500 font-semibold px-0.5">A {Math.round(fontScale * 100)}%</span>
+              <button onClick={() => bumpFont(0.1)} className="w-[18px] h-[18px] text-ink-500 text-xs font-bold">
+                A+
+              </button>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src={appLogo} alt="" className="w-10 h-10 rounded-xl object-cover flex-shrink-0 shadow-card" />
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-semibold text-ink-400 tracking-wide truncate">Sukhothaicare</div>
+              <div className="text-[19px] font-bold text-ink-900 tracking-tight truncate leading-tight">
+                ระบบเก็บข้อมูลกลุ่มเปราะบาง
               </div>
             </div>
-          }
-        />
+          </div>
+        </div>
 
         {unsyncedCount > 0 && (
           <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2">
@@ -182,6 +196,13 @@ export default function Main() {
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
+                    {/* Item 4: a house glyph marks this as a household row,
+                        not a person row — the risk dot still carries the
+                        severity color, the house icon carries "this is a
+                        household." */}
+                    <div className="w-8 h-8 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <HouseIcon className="w-4 h-4 text-primary" />
+                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <RiskDot level={householdRiskLevel(h)} />
@@ -201,6 +222,9 @@ export default function Main() {
             {selected ? (
               <div className="max-w-xl">
                 <div className="flex items-center gap-2 mb-1">
+                  <div className="w-7 h-7 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0">
+                    <HouseIcon className="w-3.5 h-3.5 text-primary" />
+                  </div>
                   <RiskDot level={householdRiskLevel(selected)} />
                   <h2 className="text-lg font-bold text-ink-900">{householdTitle(selected)}</h2>
                   <StatusPill status={selected.review.status} />

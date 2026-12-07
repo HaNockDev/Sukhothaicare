@@ -18,11 +18,11 @@ export default function Step5Photo() {
   return (
     <WizardShell
       title="ถ่ายรูปประกอบ"
-      subtitle="ขั้นตอน 4 จาก 4 · ครัวเรือน"
-      backTo="/survey/member/5/mood"
+      subtitle="ขั้นตอน 5 จาก 5 · ครัวเรือน"
+      backTo="/survey/caregivers"
       nextTo="/survey/review"
       nextLabel="ถัดไป: ตรวจทาน"
-      progress={{ current: 4, total: 4 }}
+      progress={{ current: 5, total: 5 }}
     >
       <Section title="รูปถ่ายหน้าบ้าน / สภาพแวดล้อม" hint="ไม่บังคับ แต่ช่วยให้ทีมช่วยเหลือระบุตำแหน่งได้ง่ายขึ้น">
         <div className="grid grid-cols-3 gap-2 mb-2">

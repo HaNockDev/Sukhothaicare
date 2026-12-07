@@ -9,6 +9,7 @@ import Step2Pin from "./screens/household/Step2Pin";
 import Step3HouseType from "./screens/household/Step3HouseType";
 import Step4GoBag from "./screens/household/Step4GoBag";
 import Step5Photo from "./screens/household/Step5Photo";
+import StepCaregivers from "./screens/household/StepCaregivers";
 import Review from "./screens/household/Review";
 import Member1Info from "./screens/member/Member1Info";
 import Member2Medical from "./screens/member/Member2Medical";
@@ -94,6 +95,7 @@ export default function App() {
             <Route path="/survey/pin" element={<Step2Pin />} />
             <Route path="/survey/house-type" element={<Step3HouseType />} />
             <Route path="/survey/go-bag" element={<Step4GoBag />} />
+            <Route path="/survey/caregivers" element={<StepCaregivers />} />
             <Route path="/survey/photo" element={<Step5Photo />} />
             <Route path="/survey/review" element={<Review />} />
 
@@ -102,14 +104,20 @@ export default function App() {
             <Route path="/survey/member/3/risk" element={<Member3Risk />} />
             <Route path="/survey/member/4/evac" element={<Member4Evac />} />
             <Route path="/survey/member/5/mood" element={<Member5Mood />} />
-
-            <Route path="/approve" element={<ApproveList />} />
-            <Route path="/approve/:id" element={<ApproveDetail />} />
           </Route>
 
-          {/* Reviewer-only: approve/reject new อสม./อปพร. registrations —
-              see RequireReviewer for the exact access check. */}
+          {/* Reviewer-only: approving/rejecting a submitted household (or a
+              new อสม./อปพร. registration) is not a surveyor action — a
+              surveyor can only add/edit/delete their own survey data (item
+              5's explicit feedback). See RequireReviewer for the exact
+              access check; BottomNav/TabletSidebar also hide these tabs
+              from a plain surveyor account, so this is defense-in-depth,
+              not the only place this is enforced (the backend's own
+              requireRole("reviewer") on these endpoints is the real
+              boundary). */}
           <Route element={<RequireReviewer />}>
+            <Route path="/approve" element={<ApproveList />} />
+            <Route path="/approve/:id" element={<ApproveDetail />} />
             <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
         </Routes>

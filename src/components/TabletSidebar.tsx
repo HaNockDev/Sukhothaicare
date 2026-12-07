@@ -41,7 +41,11 @@ const ITEMS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = 
 export function TabletSidebar({ active }: { active: Tab }) {
   const navigate = useNavigate();
   const profile = getProfile();
-  const visibleItems = isReviewer(profile) ? ITEMS : ITEMS.filter((item) => item.key !== "admin");
+  // "admin" (approve/reject registrations) and "approve" (approve/reject a
+  // submitted household) are both reviewer-only — a surveyor can add/edit/
+  // delete their own survey data but was never meant to approve anything
+  // (item 5's explicit feedback). See BottomNav's own copy of this note.
+  const visibleItems = isReviewer(profile) ? ITEMS : ITEMS.filter((item) => item.key !== "admin" && item.key !== "approve");
 
   return (
     <div className="hidden tablet:flex flex-col w-[240px] flex-shrink-0 bg-ink-50 border-r border-ink-100 h-full">

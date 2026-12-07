@@ -29,8 +29,6 @@ export interface VulnerableMember {
   memberId: string; // uuid, local key within the household
   firstName: string;
   lastName: string;
-  caregiverName: string;
-  caregiverPhone: string;
   memberContact: string; // phone or LINE ID of the vulnerable person themself
   hospitalName: string;
   insuranceType: string;
@@ -99,13 +97,27 @@ export interface Household {
 
   members: VulnerableMember[];
 
+  // "ผู้ดูแล" (caregiver) used to be a free-text name/phone pair typed
+  // separately for each member — a household's caregiver is usually one of
+  // the people already being surveyed in it, so this is now a
+  // household-level list of references into `members` (by memberId)
+  // instead of a duplicated, un-validated name per person. Picked on its
+  // own step (StepCaregivers.tsx) once every member has been entered.
+  caregiverMemberIds: string[];
+
   review: {
     status: ReviewStatus;
     reviewedBy: string | null;
     reviewedAt: string | null;
     rejectReason: string | null;
-    // per-section approval, matches the ApproveDetail screen
-    sectionStatus: Record<"location" | "house" | string, "approved" | "pending" | "rejected">;
+    // Per-section approval. ApproveDetail.tsx uses this to approve/reject
+    // each vulnerable member individually (key = memberSectionKey(memberId),
+    // i.e. "member:<memberId>" — matches the backend's own convention,
+    // which also used "location"/"house" keys under an earlier, now-
+    // reverted per-section design) rather than only as a whole-household
+    // decision — `status` above is then derived from these (see
+    // householdDerivedReviewStatus below).
+    sectionStatus: Record<string, "approved" | "pending" | "rejected">;
   };
 
   syncMeta: {
@@ -166,13 +178,55 @@ export function householdRiskLevel(h: Pick<Household, "members">): RiskLevel | n
   return null;
 }
 
+/** Display text for a household's chosen caregiver(s) — resolved by
+ * memberId against its own member list, since caregivers are no longer a
+ * free-text field of their own (see Household.caregiverMemberIds). */
+export function householdCaregiverNames(h: Pick<Household, "members" | "caregiverMemberIds">): string {
+  const names = h.caregiverMemberIds
+    .map((id) => h.members.find((m) => m.memberId === id))
+    .filter((m): m is VulnerableMember => Boolean(m))
+    .map((m) => memberFullName(m) || "(ไม่ระบุชื่อ)");
+  return names.length ? names.join(", ") : "ยังไม่ได้เลือกผู้ดูแล";
+}
+
+/**
+ * A household's overall review.status is now derived from each member's
+ * own sectionStatus (sectionKey = memberId) rather than set directly —
+ * ApproveDetail.tsx approves/rejects members one at a time, so "has this
+ * household been dealt with" has to be computed from all of them:
+ *   - any member rejected          -> household "rejected"
+ *   - every member approved        -> household "approved"
+ *   - anything else (mixed/unset)  -> household "pending_review"
+ * An empty household (no members yet) is left as "pending_review" too —
+ * there's nothing to approve, so it shouldn't silently read as approved.
+ */
+/** The backend's review.sectionStatus map keys a member's own decision as
+ * "member:<memberId>" (not the bare memberId) — it reuses the same map
+ * that used to also hold "location"/"house" keys for the old per-section
+ * design, and `member:` disambiguates a memberId from those. Both
+ * householdDerivedReviewStatus and ApproveDetail.tsx's patchSection calls
+ * must use this exact key or they'll silently talk past the backend's own
+ * copy of the same map. */
+export function memberSectionKey(memberId: string): string {
+  return `member:${memberId}`;
+}
+
+export function householdDerivedReviewStatus(
+  members: Pick<VulnerableMember, "memberId">[],
+  sectionStatus: Record<string, "approved" | "pending" | "rejected">
+): "approved" | "rejected" | "pending_review" {
+  if (members.length === 0) return "pending_review";
+  const statuses = members.map((m) => sectionStatus[memberSectionKey(m.memberId)] ?? "pending");
+  if (statuses.some((s) => s === "rejected")) return "rejected";
+  if (statuses.every((s) => s === "approved")) return "approved";
+  return "pending_review";
+}
+
 export function emptyMember(): VulnerableMember {
   return {
     memberId: crypto.randomUUID(),
     firstName: "",
     lastName: "",
-    caregiverName: "",
-    caregiverPhone: "",
     memberContact: "",
     hospitalName: "",
     insuranceType: "",
@@ -211,6 +265,7 @@ export function emptyHousehold(): Household {
     photos: [],
     photoNote: "",
     members: [emptyMember()],
+    caregiverMemberIds: [],
     review: {
       status: "draft",
       reviewedBy: null,

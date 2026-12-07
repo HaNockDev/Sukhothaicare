@@ -2,39 +2,49 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, logChange, saveHousehold } from "../../lib/db";
-import { patchStatus } from "../../lib/api";
+import { patchSection, patchStatus } from "../../lib/api";
 import { WizardHeader } from "../../components/WizardHeader";
 import { RiskDot } from "../../components/StatusPill";
 import { InsetList, InsetListRow } from "../../components/ios/InsetList";
+import { HouseIcon } from "../../components/HouseIcon";
 import { useDraftStore } from "../../lib/store";
-import { memberFullName, surveyorFullName } from "../../lib/types";
-
-const REVIEWER_NAME = "สสจ. reviewer"; // TODO: wire to the signed-in reviewer's identity
+import { getProfile } from "../../lib/authProfile";
+import {
+  memberFullName,
+  surveyorFullName,
+  householdCaregiverNames,
+  householdDerivedReviewStatus,
+  memberSectionKey,
+} from "../../lib/types";
 
 /**
- * Item 9 rework: this used to let each section — location, house, and every
- * individual member — be approved or rejected on its own, which read as
- * "approving a person" rather than "approving a household". The feedback
- * was explicit that a household should be reviewed and decided on as one
- * unit, with members as information you look at inside it, not separate
- * approval targets. So this screen is now read-only cards (household info,
- * then one card per member) plus a single ตีกลับ/อนุมัติ decision for the
- * whole household at the bottom — the per-section approve/reject state
- * (`review.sectionStatus`) and its API calls are gone.
+ * Item 5 rework: approving/rejecting is per *member* again, not the whole
+ * household in one shot — a household's own review.status is now derived
+ * from each member's own decision (review.sectionStatus, keyed by
+ * "member:<memberId>" — see lib/types.ts's memberSectionKey and
+ * householdDerivedReviewStatus): any member
+ * rejected makes the household "rejected", every member approved makes it
+ * "approved", anything in between (including nobody decided yet) keeps it
+ * "pending_review" in the queue. Earlier feedback asked for one
+ * whole-household decision instead of per-section approval; this is a
+ * deliberate reversal of that per later feedback, now scoped specifically
+ * to *members* (not re-introducing per-section approval for the address/
+ * house-type/go-bag cards, which stay informational-only here).
  *
- * Each card also gets a "แก้ไข" button, answering "การเข้าไปแก้ไขและเพิ่ม
- * สมาชิกทำยังไง": it loads this saved household back into the same survey
- * wizard draft (loadDraft) and jumps straight to the relevant step, so
- * editing or adding a member reuses the existing survey screens — including
- * MemberTabs' "+ เพิ่มคน" — instead of a separate edit UI. Saving from the
- * wizard's Review step upserts the same householdUuid, so it updates this
- * record rather than creating a new one.
+ * This screen is only reachable by a reviewer account — /approve and
+ * /approve/:id are gated behind RequireReviewer in App.tsx, same guard as
+ * the admin registration-approval panel — a plain surveyor account no
+ * longer even sees the "ตรวจสอบ" tab (BottomNav/TabletSidebar), let alone
+ * this screen. The identity attached to each decision is the real
+ * signed-in reviewer (getProfile()), not a hardcoded placeholder.
  */
 export default function ApproveDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const household = useLiveQuery(() => db.households.get(id!), [id]);
   const [rejectReason, setRejectReason] = useState("");
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const loadDraft = useDraftStore((s) => s.loadDraft);
   const setActiveMemberIndex = useDraftStore((s) => s.setActiveMemberIndex);
 
@@ -42,36 +52,87 @@ export default function ApproveDetail() {
     return <div className="p-6 text-[12.5px] text-ink-400">ไม่พบข้อมูลครัวเรือนนี้</div>;
   }
 
+  const reviewerName = surveyorFullName(getProfile() ?? { firstName: "", lastName: "" }) || "ผู้ตรวจสอบ";
+
   const editAt = (route: string, memberIndex?: number) => {
     loadDraft(household);
     if (memberIndex !== undefined) setActiveMemberIndex(memberIndex);
     navigate(route);
   };
 
-  const finalize = async (status: "approved" | "rejected") => {
-    const updated = { ...household, review: { ...household.review, status, reviewedAt: new Date().toISOString(), rejectReason: status === "rejected" ? rejectReason : null } };
+  const decideMember = async (memberId: string, status: "approved" | "rejected") => {
+    const key = memberSectionKey(memberId);
+    const oldSectionStatus = household.review.sectionStatus[key] ?? "pending";
+    const nextSectionStatus = { ...household.review.sectionStatus, [key]: status };
+    const derivedStatus = householdDerivedReviewStatus(household.members, nextSectionStatus);
+    const reasonForThisReject = status === "rejected" ? rejectReason.trim() || null : null;
+
+    setBusyMemberId(memberId);
+    setError(null);
+
+    const updated = {
+      ...household,
+      review: {
+        ...household.review,
+        sectionStatus: nextSectionStatus,
+        status: derivedStatus,
+        reviewedBy: reviewerName,
+        reviewedAt: new Date().toISOString(),
+        // Single household-level field, so with several members rejected
+        // for different reasons only the most recent reason is kept here
+        // — each member's own reason still lands in the audit log below.
+        rejectReason: reasonForThisReject ?? (derivedStatus === "rejected" ? household.review.rejectReason : null),
+      },
+    };
     await saveHousehold(updated);
     await logChange({
       householdUuid: household.householdUuid,
-      memberId: null,
-      fieldPath: "review.status",
-      oldValue: household.review.status,
+      memberId,
+      fieldPath: `review.sectionStatus.${key}`,
+      oldValue: oldSectionStatus,
       newValue: status,
-      changedBy: REVIEWER_NAME,
+      changedBy: reviewerName,
       source: "review_portal",
     });
-    patchStatus(household.householdUuid, status, REVIEWER_NAME, status === "rejected" ? rejectReason : undefined);
-    navigate("/approve");
+
+    const sectionResult = await patchSection(household.householdUuid, key, status, reviewerName);
+    if (!sectionResult.ok) {
+      setError(`บันทึกการตัดสินใจสมาชิกคนนี้ไปเซิร์ฟเวอร์ไม่สำเร็จ: ${sectionResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
+    }
+    if (derivedStatus !== "pending_review") {
+      const statusResult = await patchStatus(household.householdUuid, derivedStatus, reviewerName, reasonForThisReject ?? undefined);
+      if (!statusResult.ok) {
+        setError(`บันทึกสถานะครัวเรือนไปเซิร์ฟเวอร์ไม่สำเร็จ: ${statusResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
+      }
+    }
+
+    setBusyMemberId(null);
+    if (status === "rejected") setRejectReason("");
+    if (derivedStatus !== "pending_review") navigate("/approve");
   };
 
   const householdTitle = `ครัวเรือนของ ${surveyorFullName(household.surveyor) || "(ไม่ระบุผู้สำรวจ)"}`;
 
   return (
     <div className="h-full flex flex-col bg-ink-50">
-      <WizardHeader title={householdTitle} subtitle={`${household.members.length} คนในครัวเรือน · ตรวจสอบและอนุมัติ`} backTo="/approve" />
+      <WizardHeader
+        title={householdTitle}
+        subtitle={`${household.members.length} คนในครัวเรือน · ตรวจสอบและอนุมัติ`}
+        backTo="/approve"
+      />
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
-          <InsetList caption="ตำแหน่ง / ทางเข้าบ้าน">
+          <div className="flex items-center gap-2 bg-white rounded-xl shadow-card px-3.5 py-3">
+            <div className="w-9 h-9 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0">
+              <HouseIcon className="w-[18px] h-[18px] text-primary" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-bold text-ink-900 truncate">{household.addressText || "ยังไม่ระบุที่อยู่"}</div>
+              <div className="text-[11.5px] text-ink-400 truncate">{household.members.length} คนกลุ่มเปราะบางในครัวเรือน</div>
+            </div>
+          </div>
+
+          <InsetList caption="ที่อยู่">
             <InsetListRow
               chevron
               last
@@ -81,57 +142,98 @@ export default function ApproveDetail() {
             />
           </InsetList>
 
-          <InsetList caption="ลักษณะบ้าน / ถุงยังชีพ">
+          <InsetList caption="ลักษณะบ้าน">
             <InsetListRow
               chevron
               last
               onClick={() => editAt("/survey/house-type")}
               title={household.houseStructure || "ยังไม่ระบุลักษณะบ้าน"}
-              subtitle={`Go-Bag: ${household.goBagStatus || "—"}`}
             />
           </InsetList>
 
-          <InsetList caption={`สมาชิกในครัวเรือน (${household.members.length})`}>
-            {household.members.map((m, i) => (
-              <InsetListRow
-                key={m.memberId}
-                chevron
-                last={i === household.members.length - 1}
-                onClick={() => editAt("/survey/member/1/info", i)}
-                leading={<RiskDot level={m.riskLevel} />}
-                title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`}
-                subtitle={`สิทธิ: ${m.insuranceType || "—"}`}
-              />
-            ))}
+          <InsetList caption="ถุงยังชีพ">
+            <InsetListRow
+              chevron
+              last
+              onClick={() => editAt("/survey/go-bag")}
+              title={household.goBagStatus || "ยังไม่ระบุสถานะถุงยังชีพ"}
+            />
           </InsetList>
 
-          <button
-            onClick={() => editAt("/survey/member/1/info", household.members.length ? household.members.length - 1 : 0)}
-            className="text-[12px] font-semibold text-primary border border-dashed border-primary rounded-xl py-2.5"
-          >
-            + แก้ไข/เพิ่มสมาชิกในครัวเรือนนี้
-          </button>
-        </div>
+          <InsetList caption="ผู้ดูแลครัวเรือน">
+            <InsetListRow chevron last onClick={() => editAt("/survey/caregivers")} title={householdCaregiverNames(household)} />
+          </InsetList>
 
-        <div className="mt-4 tablet:max-w-xl tablet:mx-auto">
-          <textarea
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            placeholder="เหตุผลการตีกลับ (ถ้ามี)"
-            rows={2}
-            className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
-          />
-        </div>
-      </div>
+          <div>
+            <div className="text-[11px] font-semibold text-ink-400 uppercase tracking-wide px-1 mb-1.5">
+              สมาชิกกลุ่มเปราะบางในครัวเรือน ({household.members.length})
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {household.members.map((m, i) => {
+                const decision = household.review.sectionStatus[memberSectionKey(m.memberId)] ?? "pending";
+                return (
+                  <div key={m.memberId} className="bg-white rounded-xl shadow-card p-3.5">
+                    <button
+                      onClick={() => editAt("/survey/member/1/info", i)}
+                      className="w-full flex items-center gap-2.5 text-left mb-2.5"
+                    >
+                      <RiskDot level={m.riskLevel} />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13px] font-semibold text-ink-900 truncate">
+                          สมาชิกคนที่ {i + 1}: {memberFullName(m) || "(ไม่ระบุชื่อ)"}
+                        </div>
+                        <div className="text-[11px] text-ink-400 truncate">สิทธิ: {m.insuranceType || "—"}</div>
+                      </div>
+                      <span
+                        className={`flex-shrink-0 text-[10.5px] font-bold rounded-full px-2 py-0.5 ${
+                          decision === "approved"
+                            ? "bg-success-bg text-success"
+                            : decision === "rejected"
+                              ? "bg-danger-bg text-danger"
+                              : "bg-pending-bg text-pending-text"
+                        }`}
+                      >
+                        {decision === "approved" ? "อนุมัติแล้ว" : decision === "rejected" ? "ตีกลับแล้ว" : "รอตัดสินใจ"}
+                      </span>
+                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        disabled={busyMemberId === m.memberId}
+                        onClick={() => decideMember(m.memberId, "rejected")}
+                        className="flex-1 bg-white border border-danger text-danger rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
+                      >
+                        ตีกลับ
+                      </button>
+                      <button
+                        disabled={busyMemberId === m.memberId}
+                        onClick={() => decideMember(m.memberId, "approved")}
+                        className="flex-1 bg-success text-white rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
+                      >
+                        อนุมัติ
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              onClick={() => editAt("/survey/member/1/info", household.members.length ? household.members.length - 1 : 0)}
+              className="w-full mt-2.5 text-[12px] font-semibold text-primary border border-dashed border-primary rounded-xl py-2.5"
+            >
+              + แก้ไข/เพิ่มสมาชิกในครัวเรือนนี้
+            </button>
+          </div>
 
-      <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
-        <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
-          <button onClick={() => finalize("rejected")} className="flex-1 bg-white border border-danger text-danger rounded-xl py-3 text-[13px] font-bold">
-            ตีกลับทั้งฉบับ
-          </button>
-          <button onClick={() => finalize("approved")} className="flex-[2] bg-success text-white rounded-xl py-3 text-[13px] font-bold">
-            อนุมัติทั้งครัวเรือน
-          </button>
+          <div>
+            <textarea
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
+              rows={2}
+              className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
+            />
+            {error && <div className="text-[11.5px] text-danger mt-2">{error}</div>}
+          </div>
         </div>
       </div>
     </div>

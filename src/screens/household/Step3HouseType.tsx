@@ -15,11 +15,11 @@ export default function Step3HouseType() {
   return (
     <WizardShell
       title="ลักษณะบ้าน"
-      subtitle="ขั้นตอน 2 จาก 4 · ครัวเรือน"
+      subtitle="ขั้นตอน 2 จาก 5 · ครัวเรือน"
       backTo="/survey/pin"
       nextTo="/survey/go-bag"
       nextLabel="ถัดไป"
-      progress={{ current: 2, total: 4 }}
+      progress={{ current: 2, total: 5 }}
     >
       <Section title="ลักษณะโครงสร้างบ้าน" required hint="มีผลต่อความเสี่ยงเมื่อเกิดน้ำท่วม">
         <RadioCardGroup
