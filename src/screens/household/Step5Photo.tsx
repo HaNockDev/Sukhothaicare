@@ -18,7 +18,7 @@ export default function Step5Photo() {
   return (
     <WizardShell
       title="ถ่ายรูปประกอบ"
-      subtitle="ขั้นตอน 5 จาก 5 &middot; ครัวเรือน"
+      subtitle="ขั้นตอน 5 จาก 5 · ครัวเรือน"
       backTo="/survey/member/5/mood"
       nextTo="/survey/review"
       nextLabel="ถัดไป: ตรวจทาน"

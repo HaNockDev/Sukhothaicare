@@ -25,7 +25,7 @@ export default function Member5Mood() {
   return (
     <WizardShell
       title="การคัดกรองสุขภาพจิต"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} &middot; ขั้นตอน 5/5`}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 5/5`}
       backTo="/survey/member/4/evac"
       nextTo="/survey/photo"
       nextLabel="ถัดไป: ถ่ายรูป"

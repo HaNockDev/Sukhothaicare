@@ -56,7 +56,7 @@ export default function Step2Pin() {
   return (
     <WizardShell
       title="ตำแหน่งครัวเรือน"
-      subtitle="ขั้นตอน 2 จาก 5 &middot; ครัวเรือน"
+      subtitle="ขั้นตอน 2 จาก 5 · ครัวเรือน"
       backTo="/survey/surveyor"
       nextTo="/survey/house-type"
       nextLabel="ถัดไป"

@@ -5,9 +5,9 @@ import { useDraftStore } from "../../lib/store";
 import type { RiskLevel } from "../../lib/types";
 
 const LEVELS: { value: RiskLevel; label: string; dot: string; desc: string }[] = [
-  { value: "critical_red", label: "สีแดง &middot; เสี่ยงวิกฤต", dot: "bg-danger", desc: "ช่วยเหลือตัวเองไม่ได้เลย ต้องอพยพก่อนลำดับแรก" },
-  { value: "high_yellow", label: "สีเหลือง &middot; เสี่ยงสูง", dot: "bg-riskHigh", desc: "ช่วยเหลือตัวเองได้บางส่วน ต้องมีผู้ช่วยตอนอพยพ" },
-  { value: "low_white", label: "สีขาว &middot; เสี่ยงต่ำ", dot: "bg-white border border-ink-200", desc: "ช่วยเหลือตัวเองได้ ติดตามตามปกติ" },
+  { value: "critical_red", label: "สีแดง · เสี่ยงวิกฤต", dot: "bg-danger", desc: "ช่วยเหลือตัวเองไม่ได้เลย ต้องอพยพก่อนลำดับแรก" },
+  { value: "high_yellow", label: "สีเหลือง · เสี่ยงสูง", dot: "bg-riskHigh", desc: "ช่วยเหลือตัวเองได้บางส่วน ต้องมีผู้ช่วยตอนอพยพ" },
+  { value: "low_white", label: "สีขาว · เสี่ยงต่ำ", dot: "bg-white border border-ink-200", desc: "ช่วยเหลือตัวเองได้ ติดตามตามปกติ" },
 ];
 
 const CRITERIA_BY_LEVEL: Record<RiskLevel, string[]> = {
@@ -30,7 +30,7 @@ export default function Member3Risk() {
   return (
     <WizardShell
       title="ระดับความเสี่ยง"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} &middot; ขั้นตอน 3/5`}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 3/5`}
       backTo="/survey/member/2/medical"
       nextTo="/survey/member/4/evac"
       nextLabel="ถัดไป"

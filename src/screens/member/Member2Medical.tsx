@@ -19,7 +19,7 @@ export default function Member2Medical() {
   return (
     <WizardShell
       title="ข้อมูลสุขภาพ/สิทธิรักษา"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} &middot; ขั้นตอน 2/5`}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 2/5`}
       backTo="/survey/member/1/info"
       nextTo="/survey/member/3/risk"
       nextLabel="ถัดไป"

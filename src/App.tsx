@@ -17,6 +17,8 @@ import Member4Evac from "./screens/member/Member4Evac";
 import Member5Mood from "./screens/member/Member5Mood";
 import ApproveList from "./screens/approve/ApproveList";
 import ApproveDetail from "./screens/approve/ApproveDetail";
+import Register from "./screens/Register";
+import { RequireApprovedSurveyor } from "./components/RequireApprovedSurveyor";
 
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.
@@ -60,24 +62,31 @@ export default function App() {
     >
       <HashRouter>
         <Routes>
-          <Route path="/" element={<Main />} />
-          <Route path="/heatmap" element={<Heatmap />} />
+          <Route path="/register" element={<Register />} />
 
-          <Route path="/survey/surveyor" element={<Step1Surveyor />} />
-          <Route path="/survey/pin" element={<Step2Pin />} />
-          <Route path="/survey/house-type" element={<Step3HouseType />} />
-          <Route path="/survey/go-bag" element={<Step4GoBag />} />
-          <Route path="/survey/photo" element={<Step5Photo />} />
-          <Route path="/survey/review" element={<Review />} />
+          {/* Everything else needs an approved surveyor profile — see
+              RequireApprovedSurveyor, which redirects to /register
+              otherwise. */}
+          <Route element={<RequireApprovedSurveyor />}>
+            <Route path="/" element={<Main />} />
+            <Route path="/heatmap" element={<Heatmap />} />
 
-          <Route path="/survey/member/1/info" element={<Member1Info />} />
-          <Route path="/survey/member/2/medical" element={<Member2Medical />} />
-          <Route path="/survey/member/3/risk" element={<Member3Risk />} />
-          <Route path="/survey/member/4/evac" element={<Member4Evac />} />
-          <Route path="/survey/member/5/mood" element={<Member5Mood />} />
+            <Route path="/survey/surveyor" element={<Step1Surveyor />} />
+            <Route path="/survey/pin" element={<Step2Pin />} />
+            <Route path="/survey/house-type" element={<Step3HouseType />} />
+            <Route path="/survey/go-bag" element={<Step4GoBag />} />
+            <Route path="/survey/photo" element={<Step5Photo />} />
+            <Route path="/survey/review" element={<Review />} />
 
-          <Route path="/approve" element={<ApproveList />} />
-          <Route path="/approve/:id" element={<ApproveDetail />} />
+            <Route path="/survey/member/1/info" element={<Member1Info />} />
+            <Route path="/survey/member/2/medical" element={<Member2Medical />} />
+            <Route path="/survey/member/3/risk" element={<Member3Risk />} />
+            <Route path="/survey/member/4/evac" element={<Member4Evac />} />
+            <Route path="/survey/member/5/mood" element={<Member5Mood />} />
+
+            <Route path="/approve" element={<ApproveList />} />
+            <Route path="/approve/:id" element={<ApproveDetail />} />
+          </Route>
         </Routes>
       </HashRouter>
     </div>

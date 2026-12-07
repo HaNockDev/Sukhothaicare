@@ -28,7 +28,7 @@ export default function Member4Evac() {
   return (
     <WizardShell
       title="ความต้องการพิเศษเวลาอพยพ"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} &middot; ขั้นตอน 4/5`}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 4/5`}
       backTo="/survey/member/3/risk"
       nextTo="/survey/member/5/mood"
       nextLabel="ถัดไป"

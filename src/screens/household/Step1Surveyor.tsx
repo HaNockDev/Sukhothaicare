@@ -4,29 +4,24 @@ import { Section, TextInput } from "../../components/FormPrimitives";
 import { RadioCardGroup } from "../../components/FormPrimitives";
 import { PhoneInput } from "../../components/FormPrimitives";
 import { useDraftStore } from "../../lib/store";
-import type { SurveyorRole } from "../../lib/types";
+import { SURVEYOR_ROLES as ROLES } from "../../lib/roles";
 import { getCurrentSurveyor } from "../../lib/currentUser";
-
-const ROLES: { value: SurveyorRole; label: string }[] = [
-  { value: "asm_apr", label: "อสม. / อปพร." },
-  { value: "registered_adm", label: "อสม. ที่ขึ้นทะเบียนแล้ว" },
-  { value: "local_leader", label: "ผู้นำชุมชน" },
-  { value: "student_cofacilitator", label: "นักศึกษา/ผู้ช่วยลงพื้นที่" },
-  { value: "other", label: "อื่น ๆ" },
-];
 
 export default function Step1Surveyor() {
   const { draft, setDraft } = useDraftStore();
   const s = draft.surveyor;
 
   // Item 1: the surveyor's name shouldn't be typed in on every household — it
-  // comes from the logged-in, admin-approved อสม. account. There's no real
-  // login yet, so this fills from the mock "session" (lib/currentUser.ts);
-  // once real auth exists, only that module needs to change. Only backfills
-  // when empty, so it never clobbers a draft someone already started.
+  // comes from the logged-in, admin-approved อสม. account (registered and
+  // approved via /register, see lib/authProfile.ts). Only backfills when
+  // empty, so it never clobbers a draft someone already started. App.tsx
+  // only lets an approved surveyor reach this screen at all, so
+  // getCurrentSurveyor() should never actually be null here — but it's
+  // typed as possibly-null and this guards it anyway rather than asserting.
   useEffect(() => {
     if (!s.userId) {
       const current = getCurrentSurveyor();
+      if (!current) return;
       setDraft((h) => ({
         ...h,
         surveyor: {
@@ -47,7 +42,7 @@ export default function Step1Surveyor() {
   return (
     <WizardShell
       title="ข้อมูลผู้สำรวจ"
-      subtitle="ขั้นตอน 1 จาก 5 &middot; ครัวเรือน"
+      subtitle="ขั้นตอน 1 จาก 5 · ครัวเรือน"
       backTo="/"
       nextTo="/survey/pin"
       nextLabel="ถัดไป"

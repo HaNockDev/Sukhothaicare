@@ -15,7 +15,7 @@ export default function Step3HouseType() {
   return (
     <WizardShell
       title="ลักษณะบ้าน"
-      subtitle="ขั้นตอน 3 จาก 5 &middot; ครัวเรือน"
+      subtitle="ขั้นตอน 3 จาก 5 · ครัวเรือน"
       backTo="/survey/pin"
       nextTo="/survey/go-bag"
       nextLabel="ถัดไป"

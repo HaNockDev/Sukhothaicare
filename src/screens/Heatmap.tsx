@@ -6,7 +6,9 @@ import "leaflet.heat";
 import { db } from "../lib/db";
 import { apiConfigured } from "../lib/api";
 import type { RiskLevel } from "../lib/types";
-import { BottomNav } from "../components/BottomNav";
+import { AppShell } from "../components/AppShell";
+import { LargeTitleBar } from "../components/ios/LargeTitleBar";
+import { SegmentedControl } from "../components/ios/SegmentedControl";
 
 const SUKHOTHAI_CENTER: [number, number] = [17.0068, 99.8265];
 
@@ -116,48 +118,37 @@ export default function Heatmap() {
   }, [activePoints]);
 
   return (
-    <div className="h-full flex flex-col bg-ink-50">
-      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 py-3 tablet:px-8">
-        <div className="text-sm font-bold text-ink-900">แผนที่ความหนาแน่นกลุ่มเปราะบาง</div>
-        <div className="text-[11px] text-ink-400">
-          {activePoints.length} ครัวเรือน &middot; น้ำหนักจุดตามระดับความเสี่ยง + จำนวนสมาชิก
+    <AppShell active="heatmap">
+      <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
+        <LargeTitleBar
+          title="แผนที่ความหนาแน่น"
+          subtitle={`${activePoints.length} ครัวเรือน · น้ำหนักจุดตามระดับความเสี่ยง + จำนวนสมาชิก`}
+        />
+
+        <div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
+          <SegmentedControl
+            options={[
+              { value: "local" as const, label: "ข้อมูลในเครื่องนี้" },
+              { value: "server" as const, label: "เฉพาะที่อนุมัติแล้ว", disabled: !apiConfigured },
+            ]}
+            value={showServerApproved ? "server" : "local"}
+            onChange={(v) => setShowServerApproved(v === "server")}
+          />
+        </div>
+
+        {!apiConfigured && (
+          <div className="flex-shrink-0 mx-4 mb-2 tablet:mx-8 text-[11px] text-ink-400">
+            ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
+          </div>
+        )}
+        {showServerApproved && serverError && (
+          <div className="flex-shrink-0 mx-4 mb-2 tablet:mx-8 text-[11px] text-danger">{serverError}</div>
+        )}
+
+        <div className="flex-1 min-h-0 relative">
+          <div ref={mapElRef} className="absolute inset-0" />
         </div>
       </div>
-
-      <div className="flex-shrink-0 flex gap-2 px-4 py-2.5 tablet:px-8">
-        <button
-          onClick={() => setShowServerApproved(false)}
-          className={`text-[12px] font-semibold rounded-full px-3 py-1.5 ${
-            !showServerApproved ? "bg-primary text-white" : "bg-white text-ink-700 border border-ink-200"
-          }`}
-        >
-          ข้อมูลในเครื่องนี้ (ทั้งหมด)
-        </button>
-        <button
-          onClick={() => setShowServerApproved(true)}
-          disabled={!apiConfigured}
-          className={`text-[12px] font-semibold rounded-full px-3 py-1.5 ${
-            showServerApproved ? "bg-primary text-white" : "bg-white text-ink-700 border border-ink-200"
-          } ${!apiConfigured ? "opacity-40" : ""}`}
-        >
-          เฉพาะที่อนุมัติแล้ว (จากเซิร์ฟเวอร์)
-        </button>
-      </div>
-
-      {!apiConfigured && (
-        <div className="flex-shrink-0 mx-4 mb-2 tablet:mx-8 text-[11px] text-ink-400">
-          ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
-        </div>
-      )}
-      {showServerApproved && serverError && (
-        <div className="flex-shrink-0 mx-4 mb-2 tablet:mx-8 text-[11px] text-danger">{serverError}</div>
-      )}
-
-      <div className="flex-1 min-h-0 relative">
-        <div ref={mapElRef} className="absolute inset-0" />
-      </div>
-
-      <BottomNav active="heatmap" />
-    </div>
+    </AppShell>
   );
 }

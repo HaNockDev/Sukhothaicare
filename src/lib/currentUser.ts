@@ -1,17 +1,17 @@
 import type { SurveyorRole } from "./types";
+import { getProfile, isApproved } from "./authProfile";
 
 /**
- * Stand-in for a real login/session. The feedback was clear that the
- * surveyor's name shouldn't be typed in on every household — it should come
- * from the อสม. account they're logged in with, which an admin has already
- * approved during registration. This app doesn't have real auth yet (no
- * login screen, no backend user/session API), so until that's built, the
- * "logged-in surveyor" is this one hardcoded profile.
+ * The Register screen now owns real account state (lib/authProfile.ts):
+ * sign up → pending → admin-approved, stored on-device until there's a
+ * real backend for it. This module just adapts that shape to what the
+ * survey screens want — they only ever call `getCurrentSurveyor()` and
+ * don't need to know that it's reading localStorage today.
  *
- * When real login ships, replace this module's export with whatever reads
- * the actual session (e.g. from a JWT or a /me API call) — nothing else in
- * the app should need to change, since callers only ever import
- * `getCurrentSurveyor()`.
+ * App.tsx gates every survey/approve route behind having an approved
+ * profile (redirects to /register otherwise), so in practice this should
+ * never return null where it's called from — but the type stays honest
+ * about it instead of asserting.
  */
 export interface CurrentSurveyor {
   userId: string;
@@ -23,16 +23,16 @@ export interface CurrentSurveyor {
   address: string;
 }
 
-const MOCK_LOGGED_IN_SURVEYOR: CurrentSurveyor = {
-  userId: "mock-user-001",
-  firstName: "สมศรี",
-  lastName: "ใจดี",
-  defaultRole: "asm_apr",
-  phone: "0812345678",
-  lineId: "",
-  address: "",
-};
-
-export function getCurrentSurveyor(): CurrentSurveyor {
-  return MOCK_LOGGED_IN_SURVEYOR;
+export function getCurrentSurveyor(): CurrentSurveyor | null {
+  const profile = getProfile();
+  if (!isApproved(profile)) return null;
+  return {
+    userId: profile.userId,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    defaultRole: profile.role,
+    phone: profile.phone,
+    lineId: profile.lineId,
+    address: profile.address,
+  };
 }

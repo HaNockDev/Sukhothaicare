@@ -10,7 +10,7 @@ export default function Member1Info() {
   return (
     <WizardShell
       title="ข้อมูลผู้เปราะบาง"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} &middot; ขั้นตอน 1/5`}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 1/5`}
       backTo="/survey/go-bag"
       nextTo="/survey/member/2/medical"
       nextLabel="ถัดไป"

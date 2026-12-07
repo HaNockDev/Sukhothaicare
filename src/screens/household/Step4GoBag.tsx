@@ -15,7 +15,7 @@ export default function Step4GoBag() {
   return (
     <WizardShell
       title="ถุงยังชีพฉุกเฉิน"
-      subtitle="ขั้นตอน 4 จาก 5 &middot; ครัวเรือน"
+      subtitle="ขั้นตอน 4 จาก 5 · ครัวเรือน"
       backTo="/survey/house-type"
       nextTo="/survey/member/1/info"
       nextLabel="ถัดไป: ข้อมูลสมาชิก"

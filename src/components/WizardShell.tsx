@@ -57,7 +57,7 @@ export function WizardShell({
             <path d="M20 6L9 17l-5-5" />
           </svg>
           <span className="text-[11.5px] text-success">
-            บันทึกในเครื่องแล้ว &middot; ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
+            บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
           </span>
         </div>
       )}

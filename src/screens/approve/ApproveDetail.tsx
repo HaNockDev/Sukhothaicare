@@ -5,6 +5,7 @@ import { db, logChange, saveHousehold } from "../../lib/db";
 import { patchStatus } from "../../lib/api";
 import { WizardHeader } from "../../components/WizardHeader";
 import { RiskDot } from "../../components/StatusPill";
+import { InsetList, InsetListRow } from "../../components/ios/InsetList";
 import { useDraftStore } from "../../lib/store";
 import { memberFullName, surveyorFullName } from "../../lib/types";
 
@@ -29,28 +30,6 @@ const REVIEWER_NAME = "สสจ. reviewer"; // TODO: wire to the signed-in revi
  * wizard's Review step upserts the same householdUuid, so it updates this
  * record rather than creating a new one.
  */
-function InfoCard({
-  title,
-  onEdit,
-  children,
-}: {
-  title: string;
-  onEdit: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="bg-white rounded-xl p-3.5 shadow-card">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[12.5px] font-bold text-ink-900">{title}</span>
-        <button onClick={onEdit} className="text-[11.5px] font-semibold text-primary">
-          แก้ไข
-        </button>
-      </div>
-      <div>{children}</div>
-    </div>
-  );
-}
-
 export default function ApproveDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -89,31 +68,42 @@ export default function ApproveDetail() {
 
   return (
     <div className="h-full flex flex-col bg-ink-50">
-      <WizardHeader title={householdTitle} subtitle={`${household.members.length} คนในครัวเรือน &middot; ตรวจสอบและอนุมัติ`} backTo="/approve" />
+      <WizardHeader title={householdTitle} subtitle={`${household.members.length} คนในครัวเรือน · ตรวจสอบและอนุมัติ`} backTo="/approve" />
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
-        <div className="flex flex-col gap-3 tablet:max-w-3xl tablet:mx-auto tablet:grid tablet:grid-cols-2 tablet:gap-3 tablet:items-start">
-          <InfoCard title="ตำแหน่ง / ทางเข้าบ้าน" onEdit={() => editAt("/survey/pin")}>
-            <div className="text-[12px] text-ink-700">{household.addressText || "—"}</div>
-            <div className="text-[11px] text-ink-400">{household.access.landmark}</div>
-          </InfoCard>
+        <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
+          <InsetList caption="ตำแหน่ง / ทางเข้าบ้าน">
+            <InsetListRow
+              chevron
+              last
+              onClick={() => editAt("/survey/pin")}
+              title={household.addressText || "ยังไม่ระบุที่อยู่"}
+              subtitle={household.access.landmark || "ไม่มีจุดสังเกต"}
+            />
+          </InsetList>
 
-          <InfoCard title="ลักษณะบ้าน / ถุงยังชีพ" onEdit={() => editAt("/survey/house-type")}>
-            <div className="text-[12px] text-ink-700">{household.houseStructure}</div>
-            <div className="text-[11px] text-ink-400">Go-Bag: {household.goBagStatus}</div>
-          </InfoCard>
+          <InsetList caption="ลักษณะบ้าน / ถุงยังชีพ">
+            <InsetListRow
+              chevron
+              last
+              onClick={() => editAt("/survey/house-type")}
+              title={household.houseStructure || "ยังไม่ระบุลักษณะบ้าน"}
+              subtitle={`Go-Bag: ${household.goBagStatus || "—"}`}
+            />
+          </InsetList>
 
-          {household.members.map((m, i) => (
-            <InfoCard
-              key={m.memberId}
-              title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`}
-              onEdit={() => editAt("/survey/member/1/info", i)}
-            >
-              <div className="flex items-center gap-1.5 text-[12px] text-ink-700">
-                <RiskDot level={m.riskLevel} /> {m.riskLevel ?? "—"}
-              </div>
-              <div className="text-[11px] text-ink-400">สิทธิ: {m.insuranceType || "—"}</div>
-            </InfoCard>
-          ))}
+          <InsetList caption={`สมาชิกในครัวเรือน (${household.members.length})`}>
+            {household.members.map((m, i) => (
+              <InsetListRow
+                key={m.memberId}
+                chevron
+                last={i === household.members.length - 1}
+                onClick={() => editAt("/survey/member/1/info", i)}
+                leading={<RiskDot level={m.riskLevel} />}
+                title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`}
+                subtitle={`สิทธิ: ${m.insuranceType || "—"}`}
+              />
+            ))}
+          </InsetList>
 
           <button
             onClick={() => editAt("/survey/member/1/info", household.members.length ? household.members.length - 1 : 0)}
@@ -123,7 +113,7 @@ export default function ApproveDetail() {
           </button>
         </div>
 
-        <div className="mt-3 tablet:max-w-3xl tablet:mx-auto">
+        <div className="mt-4 tablet:max-w-xl tablet:mx-auto">
           <textarea
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
@@ -135,7 +125,7 @@ export default function ApproveDetail() {
       </div>
 
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
-        <div className="flex gap-2.5 tablet:max-w-3xl tablet:mx-auto">
+        <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
           <button onClick={() => finalize("rejected")} className="flex-1 bg-white border border-danger text-danger rounded-xl py-3 text-[13px] font-bold">
             ตีกลับทั้งฉบับ
           </button>
