@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
+import { getProfile, isReviewer } from "../lib/authProfile";
 
-type Tab = "home" | "heatmap" | "approve";
+type Tab = "home" | "heatmap" | "approve" | "admin";
 
 const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
   {
@@ -23,17 +24,27 @@ const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
     label: "ตรวจสอบ",
     icon: <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />,
   },
+  {
+    key: "admin",
+    to: "/admin/users",
+    label: "ผู้ใช้งาน",
+    icon: <path d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-3.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-3.2-6.4" />,
+  },
 ];
 
 /**
  * Shared bottom navigation (mobile only — tablet uses the master-detail side
- * panes already built into Main/ApproveList instead).
+ * panes already built into Main/ApproveList instead). The "admin" tab
+ * (approve/reject new อสม./อปพร. registrations) only shows for a reviewer
+ * account — RequireReviewer blocks the route itself too, this just keeps
+ * a surveyor from seeing a tab that would bounce them straight back out.
  */
 export function BottomNav({ active }: { active: Tab }) {
   const navigate = useNavigate();
+  const visibleTabs = isReviewer(getProfile()) ? TABS : TABS.filter((t) => t.key !== "admin");
   return (
     <div className="tablet:hidden flex-shrink-0 bg-white border-t border-ink-100 px-6 py-2 pb-5 flex items-center justify-around">
-      {TABS.map((t) => {
+      {visibleTabs.map((t) => {
         const isActive = t.key === active;
         return (
           <button

@@ -41,6 +41,10 @@ interface ApiUser {
   postalCode: string;
   role: SurveyorRole;
   roleOtherText: string;
+  // "reviewer" accounts can see /admin/users (approve/reject other
+  // registrations); every self-registered account is "surveyor" — there's
+  // no self-service way to become a reviewer (see backend's admin.ts).
+  accessRole: "surveyor" | "reviewer";
   status: ProfileStatus;
   rejectReason: string | null;
   submittedAt: string;
@@ -63,6 +67,7 @@ function apiUserToProfile(u: ApiUser): SurveyorProfile {
     postalCode: u.postalCode,
     role: u.role,
     roleOtherText: u.roleOtherText,
+    accessRole: u.accessRole,
     status: u.status,
     rejectReason: u.rejectReason ?? undefined,
     submittedAt: u.submittedAt,

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { getProfile } from "../lib/authProfile";
+import { getProfile, isReviewer } from "../lib/authProfile";
 
-type Tab = "home" | "heatmap" | "approve";
+type Tab = "home" | "heatmap" | "approve" | "admin";
 
 const ITEMS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
   {
@@ -22,6 +22,12 @@ const ITEMS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = 
     label: "ตรวจสอบ",
     icon: <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />,
   },
+  {
+    key: "admin",
+    to: "/admin/users",
+    label: "ผู้ใช้งาน",
+    icon: <path d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-3.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-3.2-6.4" />,
+  },
 ];
 
 /**
@@ -35,6 +41,7 @@ const ITEMS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = 
 export function TabletSidebar({ active }: { active: Tab }) {
   const navigate = useNavigate();
   const profile = getProfile();
+  const visibleItems = isReviewer(profile) ? ITEMS : ITEMS.filter((item) => item.key !== "admin");
 
   return (
     <div className="hidden tablet:flex flex-col w-[240px] flex-shrink-0 bg-ink-50 border-r border-ink-100 h-full">
@@ -47,7 +54,7 @@ export function TabletSidebar({ active }: { active: Tab }) {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 flex flex-col gap-0.5">
-        {ITEMS.map((item) => {
+        {visibleItems.map((item) => {
           const isActive = item.key === active;
           return (
             <button

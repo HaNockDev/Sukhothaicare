@@ -36,6 +36,7 @@ export interface SurveyorProfile {
   postalCode: string;
   role: SurveyorRole;
   roleOtherText: string;
+  accessRole: "surveyor" | "reviewer";
   status: ProfileStatus;
   rejectReason?: string;
   submittedAt: string;
@@ -63,4 +64,8 @@ export function clearProfile() {
 
 export function isApproved(p: SurveyorProfile | null): p is SurveyorProfile & { status: "approved" } {
   return p?.status === "approved";
+}
+
+export function isReviewer(p: SurveyorProfile | null): boolean {
+  return p?.accessRole === "reviewer";
 }

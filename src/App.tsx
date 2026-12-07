@@ -21,6 +21,8 @@ import Register from "./screens/Register";
 import Login from "./screens/Login";
 import ForgotPassword from "./screens/ForgotPassword";
 import { RequireApprovedSurveyor } from "./components/RequireApprovedSurveyor";
+import { RequireReviewer } from "./components/RequireReviewer";
+import AdminUsers from "./screens/admin/AdminUsers";
 
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.
@@ -90,6 +92,12 @@ export default function App() {
 
             <Route path="/approve" element={<ApproveList />} />
             <Route path="/approve/:id" element={<ApproveDetail />} />
+          </Route>
+
+          {/* Reviewer-only: approve/reject new อสม./อปพร. registrations —
+              see RequireReviewer for the exact access check. */}
+          <Route element={<RequireReviewer />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
           </Route>
         </Routes>
       </HashRouter>

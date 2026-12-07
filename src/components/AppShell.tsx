@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { TabletSidebar } from "./TabletSidebar";
 import { BottomNav } from "./BottomNav";
 
-type Tab = "home" | "heatmap" | "approve";
+type Tab = "home" | "heatmap" | "approve" | "admin";
 
 /**
  * Picks the right navigation chrome for the device instead of one layout

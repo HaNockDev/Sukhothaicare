@@ -108,3 +108,46 @@ export async function patchStatus(
 export async function fetchAuditLog(householdUuid: string) {
   return call<unknown[]>(`/households/${householdUuid}/audit-log`, { role: "reviewer" });
 }
+
+// --- Admin: approving new surveyor/อสม. registrations (reviewer-only; see
+// sukhothaicare-backend's routes/admin.ts and lib/authProfile.ts's
+// isReviewer()) ---
+
+export interface AdminSurveyor {
+  userId: string;
+  prefix: string;
+  prefixOtherText: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  lineId: string;
+  role: string;
+  roleOtherText: string;
+  status: "pending_approval" | "approved" | "rejected";
+  rejectReason: string | null;
+  submittedAt: string;
+}
+
+export async function fetchSurveyors(status: "pending_approval" | "approved" | "rejected" = "pending_approval") {
+  return call<{ surveyors: AdminSurveyor[] }>(`/admin/surveyors?status=${status}`, { role: "reviewer" });
+}
+
+export async function approveSurveyor(userId: string) {
+  return call<{ surveyor: AdminSurveyor }>(`/admin/surveyors/${userId}/approve`, { method: "POST", role: "reviewer" });
+}
+
+export async function rejectSurveyor(userId: string, rejectReason?: string) {
+  return call<{ surveyor: AdminSurveyor }>(`/admin/surveyors/${userId}/reject`, {
+    method: "POST",
+    role: "reviewer",
+    body: { rejectReason },
+  });
+}
+
+export async function resetSurveyorPassword(userId: string) {
+  return call<{ surveyor: AdminSurveyor; temporaryPassword: string }>(`/admin/surveyors/${userId}/reset-password`, {
+    method: "POST",
+    role: "reviewer",
+  });
+}

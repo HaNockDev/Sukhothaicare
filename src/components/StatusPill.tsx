@@ -2,6 +2,7 @@ const MAP: Record<string, { bg: string; text: string; label: string }> = {
   draft: { bg: "bg-ink-100", text: "text-ink-500", label: "ฉบับร่าง" },
   submitted: { bg: "bg-pending-bg", text: "text-pending-text", label: "รอ sync" },
   pending_review: { bg: "bg-pending-bg", text: "text-pending-text", label: "รอตรวจสอบ" },
+  pending_approval: { bg: "bg-pending-bg", text: "text-pending-text", label: "รออนุมัติ" },
   approved: { bg: "bg-success-bg", text: "text-success", label: "อนุมัติแล้ว" },
   rejected: { bg: "bg-danger-bg", text: "text-danger", label: "ตีกลับ" },
 };
