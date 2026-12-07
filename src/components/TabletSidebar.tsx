@@ -40,7 +40,10 @@ export function TabletSidebar({ active }: { active: Tab }) {
     <div className="hidden tablet:flex flex-col w-[240px] flex-shrink-0 bg-ink-50 border-r border-ink-100 h-full">
       <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
         <div className="w-8 h-8 rounded-full bg-brand flex-shrink-0" />
-        <div className="text-[15px] font-bold text-ink-900 truncate">SukhothaiCare</div>
+        <div className="min-w-0">
+          <div className="text-[15px] font-bold text-ink-900 truncate leading-tight">Sukhothaicare</div>
+          <div className="text-[10.5px] text-ink-400 truncate leading-tight">กลุ่มเปราะบาง</div>
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 flex flex-col gap-0.5">

@@ -58,8 +58,8 @@ export default function Main() {
     <AppShell active="home">
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
         <LargeTitleBar
-          title="SukhothaiCare"
-          subtitle="สำรวจกลุ่มเปราะบาง · อสม."
+          title="Sukhothaicare"
+          subtitle="กลุ่มเปราะบาง"
           trailing={
             <div className="flex items-center gap-1.5">
               <OnlineStatusPill />

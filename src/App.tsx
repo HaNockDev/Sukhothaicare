@@ -18,6 +18,7 @@ import Member5Mood from "./screens/member/Member5Mood";
 import ApproveList from "./screens/approve/ApproveList";
 import ApproveDetail from "./screens/approve/ApproveDetail";
 import Register from "./screens/Register";
+import Login from "./screens/Login";
 import { RequireApprovedSurveyor } from "./components/RequireApprovedSurveyor";
 
 /**
@@ -62,11 +63,12 @@ export default function App() {
     >
       <HashRouter>
         <Routes>
+          <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Everything else needs an approved surveyor profile — see
-              RequireApprovedSurveyor, which redirects to /register
-              otherwise. */}
+          {/* Everything else needs a logged-in, approved surveyor — see
+              RequireApprovedSurveyor, which redirects to /login or
+              /register as appropriate. */}
           <Route element={<RequireApprovedSurveyor />}>
             <Route path="/" element={<Main />} />
             <Route path="/heatmap" element={<Heatmap />} />

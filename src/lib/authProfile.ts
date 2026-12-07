@@ -31,6 +31,13 @@ export interface SurveyorProfile {
 }
 
 const KEY = "sukhothaicare:surveyorProfile";
+// Separate from the profile itself: a registered+approved surveyor can still
+// be "logged out" (session cleared) and has to go through /login again,
+// without losing their registration. Keeps "have I registered/been
+// approved" and "am I currently signed in on this device" as two different
+// questions, which is what makes a real Login screen meaningful instead of
+// just re-showing the registration form every time.
+const SESSION_KEY = "sukhothaicare:loggedIn";
 
 export function getProfile(): SurveyorProfile | null {
   const raw = localStorage.getItem(KEY);
@@ -48,8 +55,21 @@ export function saveProfile(p: SurveyorProfile) {
 
 export function clearProfile() {
   localStorage.removeItem(KEY);
+  localStorage.removeItem(SESSION_KEY);
 }
 
 export function isApproved(p: SurveyorProfile | null): p is SurveyorProfile & { status: "approved" } {
   return p?.status === "approved";
+}
+
+export function isLoggedIn(): boolean {
+  return localStorage.getItem(SESSION_KEY) === "1";
+}
+
+export function login() {
+  localStorage.setItem(SESSION_KEY, "1");
+}
+
+export function logout() {
+  localStorage.removeItem(SESSION_KEY);
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Section, TextInput, PhoneInput, RadioCardGroup } from "../components/FormPrimitives";
 import { SURVEYOR_ROLES } from "../lib/roles";
-import { getProfile, saveProfile, clearProfile, type SurveyorProfile } from "../lib/authProfile";
+import { getProfile, saveProfile, clearProfile, login, logout, type SurveyorProfile } from "../lib/authProfile";
 import type { SurveyorRole } from "../lib/types";
 
 /**
@@ -13,6 +13,12 @@ import type { SurveyorRole } from "../lib/types";
  *   3. profile, approved         -> read-only profile ("my account"),
  *                                   reachable later from the sidebar/header
  *                                   even after the surveyor is let in
+ *
+ * This is separate from /login (Login.tsx): registering/being-approved and
+ * being-logged-in are two different things (see RequireApprovedSurveyor).
+ * "เข้าสู่แอป" here starts the session (login()) and enters the app;
+ * "ออกจากระบบ" ends the session only, keeping the profile so the same
+ * phone number can log back in from /login later.
  *
  * There's no backend admin-approval system yet, so the pending screen's
  * "จำลองผลการอนุมัติ" controls are a clearly-labeled stand-in for what an
@@ -101,11 +107,26 @@ export default function Register() {
             <Row label="ที่อยู่" value={profile.address || "—"} last />
           </div>
 
-          <button onClick={() => navigate("/")} className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold mb-2.5">
+          <button
+            onClick={() => {
+              login();
+              navigate("/");
+            }}
+            className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold mb-2.5"
+          >
             เข้าสู่แอป
           </button>
-          <button onClick={startOver} className="w-full bg-white border border-danger text-danger rounded-xl py-3 text-[13.5px] font-bold">
+          <button
+            onClick={() => {
+              logout();
+              navigate("/login");
+            }}
+            className="w-full bg-white border border-ink-200 text-ink-700 rounded-xl py-3 text-[13.5px] font-bold mb-2.5"
+          >
             ออกจากระบบ
+          </button>
+          <button onClick={startOver} className="w-full text-danger text-[12.5px] font-semibold py-1">
+            ลบบัญชีนี้ (ลงทะเบียนใหม่)
           </button>
         </div>
       </div>

@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "SukhothaiCare - สำรวจกลุ่มเปราะบาง",
-        short_name: "SukhothaiCare",
+        name: "Sukhothaicare - กลุ่มเปราะบาง",
+        short_name: "Sukhothaicare",
         description: "แอปสำรวจและบันทึกข้อมูลกลุ่มเปราะบาง สำหรับ อสม./อปพร. จังหวัดสุโขทัย (ทำงานได้แบบออฟไลน์)",
         theme_color: "#0A6CBF",
         background_color: "#F2F2F7",
