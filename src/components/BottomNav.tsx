@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { getProfile, isReviewer } from "../lib/authProfile";
 
-type Tab = "home" | "heatmap" | "approve" | "admin";
+type Tab = "home" | "heatmap" | "approve" | "admin" | "account";
 
 const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
   {
@@ -29,6 +29,17 @@ const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
     to: "/admin/users",
     label: "ผู้ใช้งาน",
     icon: <path d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-3.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-3.2-6.4" />,
+  },
+  {
+    // The only way to log out: TabletSidebar's bottom profile button
+    // already routes here (/register doubles as "my account" once
+    // approved — see Register.tsx), but mobile had no equivalent entry
+    // point into that screen at all, so there was no way to sign out from
+    // a phone.
+    key: "account",
+    to: "/register",
+    label: "บัญชี",
+    icon: <path d="M20 21a8 8 0 00-16 0M12 11a4 4 0 100-8 4 4 0 000 8z" />,
   },
 ];
 

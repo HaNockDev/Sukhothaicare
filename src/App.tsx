@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
 import { trySyncPendingHouseholds } from "./lib/db";
+import { hasSession, refreshProfile } from "./lib/auth";
 import Main from "./screens/Main";
 import Heatmap from "./screens/Heatmap";
 import Step1Surveyor from "./screens/household/Step1Surveyor";
@@ -39,6 +40,20 @@ export default function App() {
     // if VITE_API_BASE_URL isn't configured (pure offline mode).
     trySyncPendingHouseholds();
     window.addEventListener("online", trySyncPendingHouseholds);
+
+    // Best-effort: re-fetch the signed-in user so a profile field added
+    // after someone last logged in (accessRole, when the admin panel
+    // shipped) shows up without forcing them to log out and back in. The
+    // nav reads the cached profile directly rather than through React
+    // state, so a one-time reload (only when something actually changed)
+    // is what actually gets a newly-granted reviewer's admin tab to show
+    // up — see lib/auth.ts#refreshProfile.
+    if (hasSession()) {
+      refreshProfile().then((changed) => {
+        if (changed) window.location.reload();
+      });
+    }
+
     return () => window.removeEventListener("online", trySyncPendingHouseholds);
   }, []);
 

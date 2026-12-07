@@ -1,6 +1,6 @@
 import type { SurveyorRole } from "./types";
 import type { NamePrefix } from "./namePrefixes";
-import { saveProfile, clearProfile, type SurveyorProfile, type ProfileStatus } from "./authProfile";
+import { saveProfile, clearProfile, getProfile, type SurveyorProfile, type ProfileStatus } from "./authProfile";
 
 // Real backend auth (sukhothaicare-backend's /auth/* routes — see its
 // README "Auth" section). This replaces the local-only register/login
@@ -210,6 +210,43 @@ export async function refreshAccessToken(): Promise<string | null> {
   }
   saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
   return res.data.accessToken;
+}
+
+/**
+ * Re-fetches the signed-in user from GET /auth/me and overwrites the
+ * cached profile with it. Called (best-effort, fire-and-forget) on every
+ * app boot — the cached profile is otherwise only ever refreshed by
+ * logging in again, so anyone who stays signed in across a deploy that
+ * added a profile field (accessRole, when the admin panel shipped) would
+ * otherwise never see it without manually logging out and back in. Silent
+ * no-op if there's no session or the request fails; the stale cached
+ * profile is still better than nothing.
+ *
+ * Returns whether the cached profile actually changed, so a caller can
+ * decide to re-render (the nav reads getProfile() directly, not through
+ * React state, so a silent localStorage write alone wouldn't update it).
+ */
+export async function refreshProfile(): Promise<boolean> {
+  const token = getAccessToken();
+  if (!token || !BASE_URL) return false;
+  try {
+    let res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 401) {
+      const fresh = await refreshAccessToken();
+      if (!fresh) return false;
+      res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${fresh}` } });
+    }
+    if (!res.ok) return false;
+    const data = (await res.json().catch(() => null)) as { user: ApiUser } | null;
+    if (!data?.user) return false;
+    const before = JSON.stringify(getProfile());
+    const next = apiUserToProfile(data.user);
+    saveProfile(next);
+    return JSON.stringify(next) !== before;
+  } catch {
+    // offline or unreachable — keep the cached profile as-is
+    return false;
+  }
 }
 
 export async function forgotPassword(phone: string): Promise<void> {
