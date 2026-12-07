@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PhoneInput, TextInput } from "../components/FormPrimitives";
+import { PhoneInput, PasswordInput } from "../components/FormPrimitives";
 import loginLogo from "../assets/login-logo-framed.jpg";
 import { login } from "../lib/auth";
 
@@ -147,11 +147,10 @@ export default function Login() {
               placeholder="เบอร์โทรศัพท์"
               className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
             />
-            <TextInput
+            <PasswordInput
               value={password}
               onChange={setPassword}
               placeholder="รหัสผ่าน"
-              type="password"
               className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
             />
           </div>

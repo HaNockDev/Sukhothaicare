@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Section, TextInput, PhoneInput, RadioCardGroup, PillGroup } from "../components/FormPrimitives";
+import { Section, TextInput, PhoneInput, RadioCardGroup, PillGroup, PasswordInput } from "../components/FormPrimitives";
 import { ThaiAddressPicker } from "../components/ThaiAddressPicker";
 import { SURVEYOR_ROLES } from "../lib/roles";
 import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
@@ -276,11 +276,11 @@ export default function Register() {
           </Section>
 
           <Section title="รหัสผ่าน" required hint="อย่างน้อย 8 ตัวอักษร">
-            <TextInput value={password} onChange={setPassword} placeholder="รหัสผ่าน" type="password" />
+            <PasswordInput value={password} onChange={setPassword} placeholder="รหัสผ่าน" />
           </Section>
 
           <Section title="ยืนยันรหัสผ่าน" required>
-            <TextInput value={passwordConfirm} onChange={setPasswordConfirm} placeholder="กรอกรหัสผ่านอีกครั้ง" type="password" />
+            <PasswordInput value={passwordConfirm} onChange={setPasswordConfirm} placeholder="กรอกรหัสผ่านอีกครั้ง" />
           </Section>
 
           <Section title="LINE ID">

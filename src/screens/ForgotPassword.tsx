@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PhoneInput, TextInput } from "../components/FormPrimitives";
+import { PhoneInput, TextInput, PasswordInput } from "../components/FormPrimitives";
 import { forgotPassword, resetPassword } from "../lib/auth";
 
 /**
@@ -102,11 +102,11 @@ export default function ForgotPassword() {
             </div>
             <div className="flex flex-col gap-1.5 mb-3">
               <div className="text-[13px] font-bold text-ink-900">รหัสผ่านใหม่</div>
-              <TextInput value={newPassword} onChange={setNewPassword} placeholder="อย่างน้อย 8 ตัวอักษร" type="password" />
+              <PasswordInput value={newPassword} onChange={setNewPassword} placeholder="อย่างน้อย 8 ตัวอักษร" />
             </div>
             <div className="flex flex-col gap-1.5 mb-4">
               <div className="text-[13px] font-bold text-ink-900">ยืนยันรหัสผ่านใหม่</div>
-              <TextInput value={newPasswordConfirm} onChange={setNewPasswordConfirm} placeholder="กรอกอีกครั้ง" type="password" />
+              <PasswordInput value={newPasswordConfirm} onChange={setNewPasswordConfirm} placeholder="กรอกอีกครั้ง" />
             </div>
             <button
               onClick={submitReset}
