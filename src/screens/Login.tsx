@@ -68,8 +68,10 @@ export default function Login() {
         <div className="pointer-events-none absolute top-6 right-0 w-40 h-40 rounded-full bg-brand/20 blur-2xl" />
 
         <div className="relative flex flex-col items-center px-6">
-          <CareIllustration className="w-40 h-32 tablet:w-48 tablet:h-36 drop-shadow-lg" />
-          <div className="text-[26px] font-bold text-white tracking-tight drop-shadow-sm mt-2">Sukhothaicare</div>
+          <div className="w-28 h-28 tablet:w-32 tablet:h-32 rounded-[28px] bg-white/95 shadow-xl flex items-center justify-center p-3">
+            <CareIllustration className="w-full h-full" />
+          </div>
+          <div className="text-[26px] font-bold text-white tracking-tight drop-shadow-sm mt-3">Sukhothaicare</div>
           <div className="text-[13px] text-white/85 mt-0.5 font-medium">ระบบสำรวจกลุ่มเปราะบาง</div>
         </div>
 

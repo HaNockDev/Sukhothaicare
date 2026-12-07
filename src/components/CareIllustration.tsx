@@ -1,81 +1,58 @@
 /**
- * Original "soft 3D paper-cut" illustration for the Login hero: a little
- * house with a heart, and two simple rounded figures standing by it —
- * meant to read as "a community looking after its vulnerable households"
- * without depicting any specific real person. Built entirely from layered
- * SVG shapes (gradients + a flat drop shadow per shape to fake depth), no
- * external art or stock asset — every shape, color and composition here is
- * original, picked only to be warm/approachable rather than corporate.
- *
- * Palette is deliberately outside the app's primary/brand tokens (this is
- * a one-off illustration, not a reusable UI color) but the roof keeps the
- * brand gold family so the logo mark and this illustration still read as
- * the same identity.
+ * Original flat line-art illustration for the Login hero: a pair of cupped
+ * hands holding up a small family group (an elder with a cane, an adult,
+ * and a child) with a heart above them — meant to read as "the community
+ * looking after its vulnerable households" without depicting any specific
+ * real person, brand, or existing artwork. Every shape here is built from
+ * scratch with plain SVG primitives (circles, rounded rects, bezier paths)
+ * in a generic two-tone line-art style (ink-blue strokes, pale-blue fills,
+ * one coral accent for the heart) — the same compositional idea you'll see
+ * in countless generic "community care" icon sets, not a copy of any one
+ * of them.
  */
 export function CareIllustration({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 220 170" className={className} xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 160 160" className={className} xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="ci-roof" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E3B35A" />
-          <stop offset="1" stopColor="#B4832A" />
-        </linearGradient>
-        <linearGradient id="ci-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFFBF2" />
-          <stop offset="1" stopColor="#FCEFD2" />
-        </linearGradient>
         <linearGradient id="ci-heart" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FF9D85" />
           <stop offset="1" stopColor="#F2735A" />
         </linearGradient>
-        <linearGradient id="ci-shirt-a" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4FC3AD" />
-          <stop offset="1" stopColor="#2F9E8A" />
-        </linearGradient>
-        <linearGradient id="ci-shirt-b" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2C8FD6" />
-          <stop offset="1" stopColor="#0A6CBF" />
-        </linearGradient>
       </defs>
 
-      {/* ground shadow */}
-      <ellipse cx="110" cy="158" rx="78" ry="9" fill="#06243B" opacity="0.14" />
+      {/* cupped hands, meeting in the middle like a shallow bowl */}
+      <g fill="#EAF3FB" stroke="#0A6CBF" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M50 152C30 152 18 140 18 122 18 110 26 102 36 102 42 102 46 106 48 112 44 116 42 122 44 128 46 136 50 140 58 142L58 152Z" />
+        <path d="M110 152C130 152 142 140 142 122 142 110 134 102 124 102 118 102 114 106 112 112 116 116 118 122 116 128 114 136 110 140 102 142L102 142 102 152Z" />
+      </g>
 
-      {/* house body */}
-      <rect x="62" y="70" width="80" height="62" rx="6" fill="url(#ci-wall)" />
-      <rect x="62" y="70" width="80" height="62" rx="6" fill="#B4832A" opacity="0.06" />
-      {/* roof */}
-      <path d="M50 74 L102 34 L154 74 Z" fill="url(#ci-roof)" />
-      <path d="M50 74 L102 34 L102 46 L62 76 Z" fill="#fff" opacity="0.12" />
-      {/* door */}
-      <rect x="92" y="98" width="20" height="34" rx="3" fill="#D99B45" />
-      <circle cx="107" cy="115" r="1.6" fill="#FCEFD2" />
-      {/* window */}
-      <rect x="116" y="84" width="16" height="16" rx="3" fill="#CFEFE8" />
-      <rect x="116" y="84" width="16" height="16" rx="3" fill="none" stroke="#B4832A" strokeWidth="1.5" opacity="0.5" />
+      {/* elder, with a cane */}
+      <g>
+        <line x1="40" y1="80" x2="35" y2="103" stroke="#0A6CBF" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="44" y="80" width="13" height="23" rx="6" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+        <circle cx="50.5" cy="72" r="7" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+      </g>
 
-      {/* heart badge on the roof */}
-      <g transform="translate(93,46)">
+      {/* child */}
+      <g>
+        <rect x="100" y="84" width="12" height="19" rx="6" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+        <circle cx="106" cy="77" r="6" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+      </g>
+
+      {/* adult, centered and tallest, holding the elder's and child's hands */}
+      <g>
+        <path d="M58 94L72 86" stroke="#0A6CBF" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <path d="M102 90L89 85" stroke="#0A6CBF" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <rect x="72" y="70" width="16" height="32" rx="8" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+        <circle cx="80" cy="61" r="8" fill="#FFFFFF" stroke="#0A6CBF" strokeWidth="3" />
+      </g>
+
+      {/* heart above the family */}
+      <g transform="translate(66,30)">
         <path
-          d="M9 17S0 11.3 0 5.4C0 2 2.6 0 5.3 0 7 0 8.3.8 9 2c.7-1.2 2-2 3.7-2C15.4 0 18 2 18 5.4 18 11.3 9 17 9 17Z"
+          d="M14 27S0 17.5 0 8.3C0 3.2 4 0 8.2 0 10.8 0 13 1.3 14 3.2 15 1.3 17.2 0 19.8 0 24 0 28 3.2 28 8.3 28 17.5 14 27 14 27Z"
           fill="url(#ci-heart)"
         />
-      </g>
-
-      {/* person A (caregiver) */}
-      <g transform="translate(26,96)">
-        <ellipse cx="14" cy="62" rx="14" ry="4" fill="#06243B" opacity="0.1" />
-        <rect x="2" y="26" width="24" height="34" rx="11" fill="url(#ci-shirt-a)" />
-        <circle cx="14" cy="14" r="13" fill="#C98A5E" />
-        <path d="M2 14a12 12 0 0 1 24 0c-4-3-8-4-12-4s-8 1-12 4Z" fill="#4A3421" />
-      </g>
-
-      {/* person B (surveyor / อสม.) */}
-      <g transform="translate(168,92)">
-        <ellipse cx="14" cy="66" rx="14" ry="4" fill="#06243B" opacity="0.1" />
-        <rect x="2" y="28" width="24" height="36" rx="11" fill="url(#ci-shirt-b)" />
-        <circle cx="14" cy="15" r="13.5" fill="#8B5E3C" />
-        <path d="M1 15a13 13 0 0 1 26 0c-4-3.5-8.5-5-13-5s-9 1.5-13 5Z" fill="#241B12" />
       </g>
     </svg>
   );
