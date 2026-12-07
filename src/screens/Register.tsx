@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Section, TextInput, PhoneInput, RadioCardGroup } from "../components/FormPrimitives";
+import { Section, TextInput, PhoneInput, RadioCardGroup, PillGroup } from "../components/FormPrimitives";
+import { ThaiAddressPicker } from "../components/ThaiAddressPicker";
 import { SURVEYOR_ROLES } from "../lib/roles";
+import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
+import { findSubdistrict } from "../lib/thaiAddress";
 import { getProfile, saveProfile, clearProfile, login, logout, type SurveyorProfile } from "../lib/authProfile";
 import type { SurveyorRole } from "../lib/types";
 
@@ -20,6 +23,12 @@ import type { SurveyorRole } from "../lib/types";
  * "ออกจากระบบ" ends the session only, keeping the profile so the same
  * phone number can log back in from /login later.
  *
+ * Views 1 and 2 (form + pending/rejected status) both get a back button to
+ * /login: someone who opened Register by mistake, or wants to stop mid-way
+ * through filling the form, needs a way out that isn't "fill it in anyway"
+ * or "close the browser tab". The approved view doesn't need one — it
+ * already has "ออกจากระบบ".
+ *
  * There's no backend admin-approval system yet, so the pending screen's
  * "จำลองผลการอนุมัติ" controls are a clearly-labeled stand-in for what an
  * admin would do in a real admin panel — they exist so the rest of the app
@@ -29,27 +38,39 @@ export default function Register() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<SurveyorProfile | null>(() => getProfile());
 
+  const [prefix, setPrefix] = useState<NamePrefix | null>(null);
+  const [prefixOtherText, setPrefixOtherText] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [lineId, setLineId] = useState("");
-  const [address, setAddress] = useState("");
+  const [addressText, setAddressText] = useState("");
+  const [provinceCode, setProvinceCode] = useState<string | null>(null);
+  const [districtCode, setDistrictCode] = useState<string | null>(null);
+  const [subdistrictCode, setSubdistrictCode] = useState<string | null>(null);
+  const [postalCode, setPostalCode] = useState("");
   const [role, setRole] = useState<SurveyorRole | null>(null);
   const [roleOtherText, setRoleOtherText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const submit = () => {
-    if (!firstName.trim() || !lastName.trim() || !phone || !role) {
-      setError("กรุณากรอกชื่อ นามสกุล เบอร์โทร และเลือกประเภทผู้สำรวจให้ครบ");
+    if (!prefix || !firstName.trim() || !lastName.trim() || !phone || !role) {
+      setError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล เบอร์โทร และเลือกประเภทผู้สำรวจให้ครบ");
       return;
     }
     const p: SurveyorProfile = {
       userId: crypto.randomUUID(),
+      prefix,
+      prefixOtherText,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       phone,
       lineId,
-      address,
+      addressText,
+      provinceCode,
+      districtCode,
+      subdistrictCode,
+      postalCode,
       role,
       roleOtherText,
       status: "pending_approval",
@@ -69,13 +90,28 @@ export default function Register() {
   const startOver = () => {
     clearProfile();
     setProfile(null);
+    setPrefix(null);
+    setPrefixOtherText("");
     setFirstName("");
     setLastName("");
     setPhone("");
     setLineId("");
-    setAddress("");
+    setAddressText("");
+    setProvinceCode(null);
+    setDistrictCode(null);
+    setSubdistrictCode(null);
+    setPostalCode("");
     setRole(null);
     setRoleOtherText("");
+  };
+
+  const prefixLabel = (p: SurveyorProfile) =>
+    p.prefix === "other" ? p.prefixOtherText || "อื่น ๆ" : NAME_PREFIXES.find((n) => n.value === p.prefix)?.label ?? "";
+
+  const addressLabel = (p: SurveyorProfile) => {
+    const sub = findSubdistrict(p.provinceCode, p.districtCode, p.subdistrictCode);
+    const parts = [p.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean);
+    return parts.length ? parts.join(" ") : "—";
   };
 
   // ---- View: approved — "my account" ----
@@ -93,7 +129,7 @@ export default function Register() {
             </div>
             <div className="min-w-0">
               <div className="text-[17px] font-bold text-ink-900 truncate">
-                {profile.firstName} {profile.lastName}
+                {prefixLabel(profile)}{profile.firstName} {profile.lastName}
               </div>
               <div className="text-[13px] text-ink-400 truncate">{roleLabel}</div>
             </div>
@@ -104,7 +140,7 @@ export default function Register() {
           <div className="bg-white rounded-xl shadow-card overflow-hidden mb-5">
             <Row label="เบอร์โทรศัพท์" value={profile.phone || "—"} />
             <Row label="LINE ID" value={profile.lineId || "—"} />
-            <Row label="ที่อยู่" value={profile.address || "—"} last />
+            <Row label="ที่อยู่" value={addressLabel(profile)} last />
           </div>
 
           <button
@@ -137,59 +173,62 @@ export default function Register() {
   if (profile) {
     const pending = profile.status === "pending_approval";
     return (
-      <div className="h-full flex flex-col bg-ink-50 items-center justify-center px-6 text-center">
-        <div
-          className={`w-20 h-20 rounded-full flex items-center justify-center mb-5 ${
-            pending ? "bg-pending-bg" : "bg-danger-bg"
-          }`}
-        >
-          {pending ? (
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 3" />
-            </svg>
-          ) : (
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
+      <div className="h-full flex flex-col bg-ink-50">
+        <BackToLoginHeader />
+        <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+          <div
+            className={`w-20 h-20 rounded-full flex items-center justify-center mb-5 ${
+              pending ? "bg-pending-bg" : "bg-danger-bg"
+            }`}
+          >
+            {pending ? (
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 3" />
+              </svg>
+            ) : (
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            )}
+          </div>
+          <div className="text-[19px] font-bold text-ink-900 mb-1.5">
+            {pending ? "รอการอนุมัติจากแอดมิน" : "คำขอลงทะเบียนถูกปฏิเสธ"}
+          </div>
+          <div className="text-[13px] text-ink-500 mb-6 max-w-xs">
+            {pending
+              ? `ส่งคำขอลงทะเบียนในนาม ${prefixLabel(profile)}${profile.firstName} ${profile.lastName} แล้ว เมื่อแอดมินอนุมัติ บัญชีจะใช้งานได้ทันที`
+              : profile.rejectReason ?? "กรุณาตรวจสอบข้อมูลและลงทะเบียนใหม่"}
+          </div>
+
+          {!pending && (
+            <button onClick={startOver} className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-8">
+              ลงทะเบียนใหม่
+            </button>
+          )}
+
+          {pending && (
+            <div className="w-full max-w-xs bg-white rounded-xl shadow-card p-3.5 mb-2">
+              <div className="text-[10.5px] font-semibold text-ink-400 uppercase tracking-wide mb-2">
+                จำลองการอนุมัติ (ยังไม่มีระบบแอดมินจริง)
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => decide("rejected")}
+                  className="flex-1 bg-white border border-danger text-danger rounded-lg py-2 text-[12px] font-bold"
+                >
+                  ปฏิเสธ
+                </button>
+                <button
+                  onClick={() => decide("approved")}
+                  className="flex-1 bg-success text-white rounded-lg py-2 text-[12px] font-bold"
+                >
+                  อนุมัติ
+                </button>
+              </div>
+            </div>
           )}
         </div>
-        <div className="text-[19px] font-bold text-ink-900 mb-1.5">
-          {pending ? "รอการอนุมัติจากแอดมิน" : "คำขอลงทะเบียนถูกปฏิเสธ"}
-        </div>
-        <div className="text-[13px] text-ink-500 mb-6 max-w-xs">
-          {pending
-            ? `ส่งคำขอลงทะเบียนในนาม ${profile.firstName} ${profile.lastName} แล้ว เมื่อแอดมินอนุมัติ บัญชีจะใช้งานได้ทันที`
-            : profile.rejectReason ?? "กรุณาตรวจสอบข้อมูลและลงทะเบียนใหม่"}
-        </div>
-
-        {!pending && (
-          <button onClick={startOver} className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-8">
-            ลงทะเบียนใหม่
-          </button>
-        )}
-
-        {pending && (
-          <div className="w-full max-w-xs bg-white rounded-xl shadow-card p-3.5 mb-2">
-            <div className="text-[10.5px] font-semibold text-ink-400 uppercase tracking-wide mb-2">
-              จำลองการอนุมัติ (ยังไม่มีระบบแอดมินจริง)
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => decide("rejected")}
-                className="flex-1 bg-white border border-danger text-danger rounded-lg py-2 text-[12px] font-bold"
-              >
-                ปฏิเสธ
-              </button>
-              <button
-                onClick={() => decide("approved")}
-                className="flex-1 bg-success text-white rounded-lg py-2 text-[12px] font-bold"
-              >
-                อนุมัติ
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     );
   }
@@ -197,12 +236,22 @@ export default function Register() {
   // ---- View: registration form ----
   return (
     <div className="h-full flex flex-col bg-ink-50">
-      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-4 pb-3 tablet:px-8">
+      <BackToLoginHeader />
+      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-3 pb-3 tablet:px-8">
         <div className="text-[28px] font-bold text-ink-900 tracking-tight">ลงทะเบียน อสม.</div>
         <div className="text-[13px] text-ink-400 mt-0.5">กรอกข้อมูลเพื่อขอสิทธิ์สำรวจครัวเรือนกลุ่มเปราะบาง</div>
       </div>
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
+          <Section title="คำนำหน้าชื่อ" required>
+            <PillGroup options={NAME_PREFIXES} value={prefix} onChange={setPrefix} />
+            {prefix === "other" && (
+              <div className="mt-2">
+                <TextInput value={prefixOtherText} onChange={setPrefixOtherText} placeholder="ระบุคำนำหน้าชื่อ" />
+              </div>
+            )}
+          </Section>
+
           <div className="grid grid-cols-2 gap-3">
             <Section title="ชื่อ" required>
               <TextInput value={firstName} onChange={setFirstName} placeholder="ชื่อ" />
@@ -220,9 +269,22 @@ export default function Register() {
             <TextInput value={lineId} onChange={setLineId} placeholder="ถ้ามี" />
           </Section>
 
-          <Section title="ที่อยู่">
-            <TextInput value={address} onChange={setAddress} placeholder="บ้านเลขที่ / หมู่ / ตำบล" />
+          <Section title="ที่อยู่ (บ้านเลขที่ / หมู่ / ถนน / ซอย)">
+            <TextInput value={addressText} onChange={setAddressText} placeholder="เช่น 99/1 หมู่ 3" />
           </Section>
+
+          <ThaiAddressPicker
+            provinceCode={provinceCode}
+            districtCode={districtCode}
+            subdistrictCode={subdistrictCode}
+            onChange={(next) => {
+              setProvinceCode(next.provinceCode);
+              setDistrictCode(next.districtCode);
+              setSubdistrictCode(next.subdistrictCode);
+              setPostalCode(next.postalCode);
+            }}
+          />
+          {postalCode && <div className="text-[11px] text-ink-400 -mt-2">รหัสไปรษณีย์: {postalCode}</div>}
 
           <Section title="ประเภทผู้สำรวจ" required>
             <RadioCardGroup options={SURVEYOR_ROLES} value={role} onChange={setRole} />
@@ -243,6 +305,31 @@ export default function Register() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Deliberately a hardcoded navigate("/login"), not useGoBack(-1): Register
+ * is often landed on via a guard redirect (no real "back" history to pop to
+ * that wouldn't just redirect here again), and "cancel registration" should
+ * always mean "back to the login screen", regardless of how this page was
+ * reached.
+ */
+function BackToLoginHeader() {
+  const navigate = useNavigate();
+  return (
+    <div className="flex-shrink-0 bg-white px-4 pt-3 tablet:px-8">
+      <button
+        aria-label="ยกเลิกและกลับไปหน้าเข้าสู่ระบบ"
+        onClick={() => navigate("/login")}
+        className="flex items-center gap-1 text-ink-500 text-[13px] font-semibold py-1"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        ยกเลิก
+      </button>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { SurveyorRole } from "./types";
+import type { NamePrefix } from "./namePrefixes";
 
 /**
  * Local stand-in for real account/auth infrastructure. There's no backend
@@ -18,11 +19,21 @@ export type ProfileStatus = "pending_approval" | "approved" | "rejected";
 
 export interface SurveyorProfile {
   userId: string;
+  prefix: NamePrefix;
+  prefixOtherText: string;
   firstName: string;
   lastName: string;
   phone: string;
   lineId: string;
-  address: string;
+  // Address split the same way household records are (see
+  // ThaiAddressPicker / Step2Pin): free-text house number/moo/street, then
+  // the three cascading จังหวัด/อำเภอ/ตำบล codes + the postal code that
+  // comes with the subdistrict, instead of one free-text "ที่อยู่" field.
+  addressText: string;
+  provinceCode: string | null;
+  districtCode: string | null;
+  subdistrictCode: string | null;
+  postalCode: string;
   role: SurveyorRole;
   roleOtherText: string;
   status: ProfileStatus;
