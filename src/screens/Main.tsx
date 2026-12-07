@@ -3,7 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db, trySyncPendingHouseholds } from "../lib/db";
 import { useDraftStore } from "../lib/store";
-import { memberFullName } from "../lib/types";
+import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { AppShell } from "../components/AppShell";
 import { OnlineStatusPill } from "../components/OnlineStatusPill";
@@ -158,14 +158,10 @@ export default function Main() {
                   <div className="flex items-start gap-2.5">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <RiskDot level={h.members[0]?.riskLevel ?? null} />
-                        <span className="text-[13px] font-bold text-ink-900 truncate">
-                          {h.members[0] ? memberFullName(h.members[0]) || "(ยังไม่ระบุชื่อ)" : "(ยังไม่ระบุชื่อ)"}
-                        </span>
+                        <RiskDot level={householdRiskLevel(h)} />
+                        <span className="text-[13px] font-bold text-ink-900 truncate">{householdTitle(h)}</span>
                       </div>
-                      <div className="text-[11px] text-ink-400 mt-0.5 truncate">
-                        {h.addressText || "ยังไม่ระบุที่อยู่"} · {h.members.length} คนในครัวเรือน
-                      </div>
+                      <div className="text-[11px] text-ink-400 mt-0.5 truncate">{householdSubtitle(h)}</div>
                     </div>
                     <StatusPill status={h.review.status} />
                   </div>
@@ -179,11 +175,11 @@ export default function Main() {
             {selected ? (
               <div className="max-w-xl">
                 <div className="flex items-center gap-2 mb-1">
-                  <RiskDot level={selected.members[0]?.riskLevel ?? null} />
-                  <h2 className="text-lg font-bold text-ink-900">{selected.members[0] ? memberFullName(selected.members[0]) || "(ยังไม่ระบุชื่อ)" : "(ยังไม่ระบุชื่อ)"}</h2>
+                  <RiskDot level={householdRiskLevel(selected)} />
+                  <h2 className="text-lg font-bold text-ink-900">{householdTitle(selected)}</h2>
                   <StatusPill status={selected.review.status} />
                 </div>
-                <div className="text-[13px] text-ink-500 mb-4">{selected.addressText}</div>
+                <div className="text-[13px] text-ink-500 mb-4">{householdSubtitle(selected)}</div>
                 <div className="bg-white rounded-xl shadow-card p-4 mb-3">
                   <div className="text-[12px] font-bold text-ink-900 mb-2">สมาชิกในครัวเรือน ({selected.members.length})</div>
                   <div className="flex flex-col gap-2">

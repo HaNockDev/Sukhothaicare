@@ -8,6 +8,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      // Registered explicitly in main.tsx instead (so it can also poll for
+      // updates while the app stays open) — injectRegister:false stops
+      // vite-plugin-pwa from additionally auto-injecting its own
+      // registerSW.js script tag, which would register the SW a second
+      // time alongside it.
+      injectRegister: false,
       includeAssets: ["favicon.svg"],
       manifest: {
         name: "Sukhothaicare - กลุ่มเปราะบาง",

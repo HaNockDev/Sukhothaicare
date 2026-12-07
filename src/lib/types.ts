@@ -137,6 +137,35 @@ export function surveyorFullName(s: Pick<Household["surveyor"], "firstName" | "l
   return `${s.firstName} ${s.lastName}`.trim();
 }
 
+/**
+ * A household list (Main.tsx's home screen, ApproveList.tsx's review queue)
+ * is a list of *households*, not of the people in them — each row used to
+ * lead with members[0]'s name as its bold heading, which read exactly like
+ * a one-person-per-row directory instead. These two give a row its
+ * household-level identity (where it is + its official code once synced)
+ * so the member(s) only show up once you open it.
+ */
+export function householdTitle(h: Pick<Household, "displayCode" | "addressText">): string {
+  const where = h.addressText.trim() || "(ยังไม่ระบุที่อยู่)";
+  return h.displayCode ? `${h.displayCode} · ${where}` : where;
+}
+
+export function householdSubtitle(h: Pick<Household, "members">): string {
+  const head = h.members[0] ? memberFullName(h.members[0]) : "";
+  const count = `${h.members.length} คนในครัวเรือน`;
+  return head ? `${head} · ${count}` : count;
+}
+
+/** Highest-severity risk across every member, not just members[0] — a
+ * household list row (and its risk dot) should reflect whoever in that
+ * household is most at risk, since the row no longer represents one person. */
+export function householdRiskLevel(h: Pick<Household, "members">): RiskLevel | null {
+  if (h.members.some((m) => m.riskLevel === "critical_red")) return "critical_red";
+  if (h.members.some((m) => m.riskLevel === "high_yellow")) return "high_yellow";
+  if (h.members.some((m) => m.riskLevel === "low_white")) return "low_white";
+  return null;
+}
+
 export function emptyMember(): VulnerableMember {
   return {
     memberId: crypto.randomUUID(),

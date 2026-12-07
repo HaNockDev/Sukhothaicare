@@ -5,7 +5,7 @@ import { StatusPill, RiskDot } from "../../components/StatusPill";
 import { AppShell } from "../../components/AppShell";
 import { LargeTitleBar } from "../../components/ios/LargeTitleBar";
 import { InsetList, InsetListRow } from "../../components/ios/InsetList";
-import { memberFullName } from "../../lib/types";
+import { householdTitle, householdSubtitle, householdRiskLevel } from "../../lib/types";
 
 /**
  * สสจ. review queue, styled as an iOS inset-grouped list (chevron-right per
@@ -37,9 +37,9 @@ export default function ApproveList() {
                   onClick={() => navigate(`/approve/${h.householdUuid}`)}
                   last={i === households.length - 1}
                   chevron
-                  leading={<RiskDot level={h.members[0]?.riskLevel ?? null} />}
-                  title={h.members[0] ? memberFullName(h.members[0]) || "(ไม่ระบุชื่อ)" : "(ไม่ระบุชื่อ)"}
-                  subtitle={h.addressText || "ไม่ระบุที่อยู่"}
+                  leading={<RiskDot level={householdRiskLevel(h)} />}
+                  title={householdTitle(h)}
+                  subtitle={householdSubtitle(h)}
                   trailing={<StatusPill status={h.review.status} />}
                 />
               ))}
