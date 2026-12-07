@@ -23,7 +23,10 @@ interface StoredTokens {
 }
 
 interface ApiUser {
-  _id: string;
+  // The backend's publicUser() (routes/auth.ts) deliberately renames
+  // Mongo's _id to userId before it ever reaches a client — this type
+  // must match that, not the raw Mongoose document shape.
+  userId: string;
   prefix: NamePrefix;
   prefixOtherText: string;
   firstName: string;
@@ -45,7 +48,7 @@ interface ApiUser {
 
 function apiUserToProfile(u: ApiUser): SurveyorProfile {
   return {
-    userId: u._id,
+    userId: u.userId,
     prefix: u.prefix,
     prefixOtherText: u.prefixOtherText,
     firstName: u.firstName,
