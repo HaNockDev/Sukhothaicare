@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PhoneInput, TextInput } from "../components/FormPrimitives";
-import loginLogo from "../assets/login-logo.png";
+import loginLogo from "../assets/login-logo-framed.jpg";
 import { login } from "../lib/auth";
 
 /**
@@ -14,13 +14,13 @@ import { login } from "../lib/auth";
  *
  * The hero/wave layout and the pill-shaped fields and button are modeled
  * on a reference mobile login screen the user sent (gradient hero, wave
- * divider, rounded-full inputs and button). The logo itself is the exact
- * artwork the user supplied — not redrawn — per their explicit "use the
- * logo I gave you, don't change it" instruction; the only edit is
- * removing its baked-in white card background (login-logo.png is a
- * cutout of the original login-logo.jpg) so it sits directly on the
- * gradient instead of floating inside a white box, per their follow-up
- * ask for it bigger and without a frame. The hero
+ * divider, rounded-full inputs and button). The logo is the exact
+ * artwork the user supplied (login-logo-framed.jpg — a centered square
+ * crop of their latest upload, otherwise unedited), shown large inside a
+ * white rounded-corner ("fillet") frame per their latest ask — after an
+ * earlier round where they asked for it borderless, they came back
+ * wanting a frame again, just with soft corners instead of the sharp
+ * square one baked into an even earlier version of the artwork. The hero
  * background is a few overlapping wave bands in the blue tones from
  * their second reference image, each drifting sideways on its own slow
  * CSS loop (`@keyframes lw-drift`, defined once in index.css) for a
@@ -106,13 +106,11 @@ export default function Login() {
         </svg>
 
         <div className="relative flex flex-col items-center px-6">
-          <img
-            src={loginLogo}
-            alt="Sukhothaicare"
-            className="w-[clamp(150px,40vw,260px)] h-[clamp(150px,40vw,260px)] object-contain drop-shadow-xl"
-          />
-          <div className="text-[14px] text-white/80 font-semibold tracking-wide mt-1">Sukhothaicare</div>
-          <div className="text-[24px] tablet:text-[27px] font-bold text-white tracking-tight drop-shadow-sm mt-0.5 text-center leading-tight">
+          <div className="w-[clamp(180px,48vw,320px)] h-[clamp(180px,48vw,320px)] rounded-[32px] overflow-hidden bg-white shadow-xl">
+            <img src={loginLogo} alt="Sukhothaicare" className="w-full h-full object-cover" />
+          </div>
+          <div className="text-[14px] text-white/80 font-semibold tracking-wide mt-3">Sukhothaicare</div>
+          <div className="text-[22px] font-bold text-white tracking-tight drop-shadow-sm mt-0.5 text-center leading-tight">
             ระบบสำรวจกลุ่มเปราะบาง
           </div>
         </div>
