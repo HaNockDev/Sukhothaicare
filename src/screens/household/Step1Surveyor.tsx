@@ -42,11 +42,16 @@ export default function Step1Surveyor() {
   return (
     <WizardShell
       title="ข้อมูลผู้สำรวจ"
-      subtitle="ขั้นตอน 1 จาก 5 · ครัวเรือน"
-      backTo="/"
-      nextTo="/survey/pin"
-      nextLabel="ถัดไป"
-      progress={{ current: 1, total: 5 }}
+      // No longer a forced first step of the household wizard (the survey
+      // now starts straight at the location step, with these fields
+      // auto-filled from the logged-in account — see Main.tsx's
+      // startNewSurvey) — this screen is only reached from Review.tsx's
+      // "แก้ไข" button on the ผู้สำรวจ card, so it no longer claims a
+      // numbered place ("1 จาก 5") in a sequence it's not part of.
+      subtitle="แก้ไขข้อมูลผู้สำรวจ · ครัวเรือน"
+      backTo="/survey/review"
+      nextTo="/survey/review"
+      nextLabel="บันทึก"
       offlineNotice
     >
       <Section title="ผู้สำรวจ" hint="ดึงจากบัญชี อสม. ที่เข้าสู่ระบบ (ผ่านการอนุมัติจากแอดมินแล้ว) ไม่ต้องกรอกเอง">

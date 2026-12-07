@@ -56,11 +56,11 @@ export default function Step2Pin() {
   return (
     <WizardShell
       title="ตำแหน่งครัวเรือน"
-      subtitle="ขั้นตอน 2 จาก 5 · ครัวเรือน"
-      backTo="/survey/surveyor"
+      subtitle="ขั้นตอน 1 จาก 4 · ครัวเรือน"
+      backTo="/"
       nextTo="/survey/house-type"
       nextLabel="ถัดไป"
-      progress={{ current: 2, total: 5 }}
+      progress={{ current: 1, total: 4 }}
     >
       <Section title="ปักหมุดตำแหน่งบ้าน" required hint="แตะบนแผนที่เพื่อปักหมุด หรือกดใช้ตำแหน่งปัจจุบัน">
         <PinMap

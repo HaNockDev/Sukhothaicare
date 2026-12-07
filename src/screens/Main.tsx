@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db, trySyncPendingHouseholds } from "../lib/db";
 import { useDraftStore } from "../lib/store";
+import { getCurrentSurveyor } from "../lib/currentUser";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { AppShell } from "../components/AppShell";
@@ -26,7 +27,7 @@ type Filter = "all" | "pending_review" | "critical_red" | "unsynced";
  */
 export default function Main() {
   const navigate = useNavigate();
-  const { resetDraft, fontScale, bumpFont } = useDraftStore();
+  const { resetDraft, setDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -44,9 +45,34 @@ export default function Main() {
 
   const selected = filtered.find((h) => h.householdUuid === selectedId) ?? filtered[0] ?? null;
 
+  // "ข้อมูลผู้สำรวจ" used to be a mandatory first screen asking the อสม. to
+  // confirm/type their own name, role and phone on every single household —
+  // all of which Step1Surveyor already pulled from their logged-in account
+  // in the background anyway, so the screen was just unneeded friction
+  // before the real survey could start. The same backfill now runs right
+  // here, and "start new survey" goes straight to the location step;
+  // Step1Surveyor itself still exists (reachable from the ผู้สำรวจ card's
+  // "แก้ไข" button in Review.tsx) for the rare case of fixing something it
+  // got wrong, just not as a forced first step.
   const startNewSurvey = () => {
     resetDraft();
-    navigate("/survey/surveyor");
+    const current = getCurrentSurveyor();
+    if (current) {
+      setDraft((h) => ({
+        ...h,
+        surveyor: {
+          ...h.surveyor,
+          userId: current.userId,
+          firstName: current.firstName,
+          lastName: current.lastName,
+          role: h.surveyor.role ?? current.defaultRole,
+          phone: h.surveyor.phone || current.phone,
+          lineId: h.surveyor.lineId || current.lineId,
+          address: h.surveyor.address || current.address,
+        },
+      }));
+    }
+    navigate("/survey/pin");
   };
 
   // App.tsx's background sync only ever runs once on app boot and on the
