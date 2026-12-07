@@ -407,7 +407,12 @@ export default function Register() {
     <div className="h-full flex flex-col bg-ink-50">
       <BackToLoginHeader />
       <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-3 pb-3 tablet:px-8">
-        <div className="text-[28px] font-bold text-ink-900 tracking-tight">ลงทะเบียน อสม.</div>
+        {/* Was "ลงทะเบียน อสม." — misleading since the role picker below
+            already covers อปพร., ผู้นำชุมชน, นักศึกษา/ผู้ช่วยลงพื้นที่, and อื่น ๆ
+            too, not just อสม. "ผู้สำรวจ" (surveyor) is the actual account
+            role being registered for, regardless of which job title the
+            person picks below. */}
+        <div className="text-[28px] font-bold text-ink-900 tracking-tight">ลงทะเบียนผู้สำรวจ</div>
         <div className="text-[13px] text-ink-400 mt-0.5">กรอกข้อมูลเพื่อขอสิทธิ์สำรวจครัวเรือนกลุ่มเปราะบาง</div>
       </div>
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">

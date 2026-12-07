@@ -51,6 +51,18 @@ export interface VulnerableMember {
   healthDataConsent: boolean; // PDPA — required before risk/mood fields are stored
 }
 
+/** A household's own "ผู้ดูแล" (caregiver) — a *separate* roster from
+ * `members`, with its own name/phone fields. A caregiver is often not
+ * one of the people being surveyed as vulnerable in this household at
+ * all (a neighbor, a relative who isn't themselves vulnerable), so this
+ * is never a reference into `members` — see StepCaregivers.tsx. */
+export interface Caregiver {
+  caregiverId: string; // uuid, local key within the household
+  firstName: string;
+  lastName: string;
+  phone: string;
+}
+
 export interface Household {
   householdUuid: string; // created client-side, never collides across offline devices
   displayCode: string | null; // server assigns a human-readable code after sync
@@ -98,12 +110,13 @@ export interface Household {
   members: VulnerableMember[];
 
   // "ผู้ดูแล" (caregiver) used to be a free-text name/phone pair typed
-  // separately for each member — a household's caregiver is usually one of
-  // the people already being surveyed in it, so this is now a
-  // household-level list of references into `members` (by memberId)
-  // instead of a duplicated, un-validated name per person. Picked on its
-  // own step (StepCaregivers.tsx) once every member has been entered.
-  caregiverMemberIds: string[];
+  // separately for each member. First reworked into a list of references
+  // into `members` (by memberId), on the assumption a caregiver is always
+  // one of the people being surveyed — but a caregiver is often someone
+  // else entirely (a neighbor, a relative who isn't themselves
+  // vulnerable), so caregivers are their own household-level roster
+  // instead, managed on its own step (StepCaregivers.tsx).
+  caregivers: Caregiver[];
 
   review: {
     status: ReviewStatus;
@@ -149,6 +162,10 @@ export function surveyorFullName(s: Pick<Household["surveyor"], "firstName" | "l
   return `${s.firstName} ${s.lastName}`.trim();
 }
 
+export function caregiverFullName(c: Pick<Caregiver, "firstName" | "lastName">): string {
+  return `${c.firstName} ${c.lastName}`.trim();
+}
+
 /**
  * A household list (Main.tsx's home screen, ApproveList.tsx's review queue)
  * is a list of *households*, not of the people in them — each row used to
@@ -178,15 +195,12 @@ export function householdRiskLevel(h: Pick<Household, "members">): RiskLevel | n
   return null;
 }
 
-/** Display text for a household's chosen caregiver(s) — resolved by
- * memberId against its own member list, since caregivers are no longer a
- * free-text field of their own (see Household.caregiverMemberIds). */
-export function householdCaregiverNames(h: Pick<Household, "members" | "caregiverMemberIds">): string {
-  const names = h.caregiverMemberIds
-    .map((id) => h.members.find((m) => m.memberId === id))
-    .filter((m): m is VulnerableMember => Boolean(m))
-    .map((m) => memberFullName(m) || "(ไม่ระบุชื่อ)");
-  return names.length ? names.join(", ") : "ยังไม่ได้เลือกผู้ดูแล";
+/** Display text for a household's own caregiver roster (Household.caregivers
+ * — a separate roster of people, not references into `members`; see that
+ * field's comment). */
+export function householdCaregiverNames(h: Pick<Household, "caregivers">): string {
+  const names = h.caregivers.map((c) => caregiverFullName(c) || "(ไม่ระบุชื่อ)");
+  return names.length ? names.join(", ") : "ยังไม่ได้เพิ่มผู้ดูแล";
 }
 
 /**
@@ -238,6 +252,15 @@ export function emptyMember(): VulnerableMember {
   };
 }
 
+export function emptyCaregiver(): Caregiver {
+  return {
+    caregiverId: crypto.randomUUID(),
+    firstName: "",
+    lastName: "",
+    phone: "",
+  };
+}
+
 export function emptyHousehold(): Household {
   const now = new Date().toISOString();
   return {
@@ -265,7 +288,7 @@ export function emptyHousehold(): Household {
     photos: [],
     photoNote: "",
     members: [emptyMember()],
-    caregiverMemberIds: [],
+    caregivers: [],
     review: {
       status: "draft",
       reviewedBy: null,
