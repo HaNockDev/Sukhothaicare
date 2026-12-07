@@ -47,13 +47,13 @@ export default function Main() {
 
   // "ข้อมูลผู้สำรวจ" used to be a mandatory first screen asking the อสม. to
   // confirm/type their own name, role and phone on every single household —
-  // all of which Step1Surveyor already pulled from their logged-in account
-  // in the background anyway, so the screen was just unneeded friction
-  // before the real survey could start. The same backfill now runs right
-  // here, and "start new survey" goes straight to the location step;
-  // Step1Surveyor itself still exists (reachable from the ผู้สำรวจ card's
-  // "แก้ไข" button in Review.tsx) for the rare case of fixing something it
-  // got wrong, just not as a forced first step.
+  // all of which was already available from their logged-in account anyway,
+  // so the screen was just unneeded friction before the real survey could
+  // start. The same backfill now runs right here, and "start new survey"
+  // goes straight to the location step; fixing one of these fields now
+  // happens once, on the account's own profile screen (/register's
+  // approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
+  // Review.tsx, or the "บัญชี" tab), not per household.
   const startNewSurvey = () => {
     resetDraft();
     const current = getCurrentSurveyor();

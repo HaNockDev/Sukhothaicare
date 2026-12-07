@@ -53,7 +53,11 @@ export default function Review() {
       <WizardHeader title="ตรวจทานก่อนบันทึก" subtitle="ขั้นสุดท้าย" backTo="/survey/photo" />
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-3 tablet:max-w-xl tablet:mx-auto">
-          <Card title="ผู้สำรวจ" onEdit={() => navigate("/survey/surveyor")}>
+          {/* ผู้สำรวจ info comes from the logged-in account (see Main.tsx's
+              startNewSurvey) and is no longer edited per-household — "แก้ไข"
+              goes to the account's own profile screen (/register's approved
+              view), where a correction applies to every future survey too. */}
+          <Card title="ผู้สำรวจ" onEdit={() => navigate("/register")}>
             <ReviewRow label="ชื่อ" value={surveyorFullName(draft.surveyor)} />
             <ReviewRow label="เบอร์โทร" value={draft.surveyor.phone} />
           </Card>

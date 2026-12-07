@@ -6,7 +6,7 @@ import { SURVEYOR_ROLES } from "../lib/roles";
 import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
 import { findSubdistrict } from "../lib/thaiAddress";
 import { getProfile, clearProfile, type SurveyorProfile } from "../lib/authProfile";
-import { register, logout } from "../lib/auth";
+import { register, logout, updateProfile } from "../lib/auth";
 import type { SurveyorRole } from "../lib/types";
 
 /**
@@ -59,6 +59,73 @@ export default function Register() {
   const [roleOtherText, setRoleOtherText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // "บัญชีของฉัน" edit mode — separate state from the registration-form
+  // fields above (those start empty; these start from the real profile),
+  // populated only when "แก้ไข" is pressed so the read-only view above
+  // doesn't need placeholder state on every render.
+  const [editing, setEditing] = useState(false);
+  const [editPrefix, setEditPrefix] = useState<NamePrefix | null>(null);
+  const [editPrefixOtherText, setEditPrefixOtherText] = useState("");
+  const [editFirstName, setEditFirstName] = useState("");
+  const [editLastName, setEditLastName] = useState("");
+  const [editLineId, setEditLineId] = useState("");
+  const [editAddressText, setEditAddressText] = useState("");
+  const [editProvinceCode, setEditProvinceCode] = useState<string | null>(null);
+  const [editDistrictCode, setEditDistrictCode] = useState<string | null>(null);
+  const [editSubdistrictCode, setEditSubdistrictCode] = useState<string | null>(null);
+  const [editPostalCode, setEditPostalCode] = useState("");
+  const [editRole, setEditRole] = useState<SurveyorRole | null>(null);
+  const [editRoleOtherText, setEditRoleOtherText] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+
+  const startEditing = (p: SurveyorProfile) => {
+    setEditPrefix(p.prefix);
+    setEditPrefixOtherText(p.prefixOtherText);
+    setEditFirstName(p.firstName);
+    setEditLastName(p.lastName);
+    setEditLineId(p.lineId);
+    setEditAddressText(p.addressText);
+    setEditProvinceCode(p.provinceCode);
+    setEditDistrictCode(p.districtCode);
+    setEditSubdistrictCode(p.subdistrictCode);
+    setEditPostalCode(p.postalCode);
+    setEditRole(p.role);
+    setEditRoleOtherText(p.roleOtherText);
+    setEditError(null);
+    setEditing(true);
+  };
+
+  const saveProfileEdit = async () => {
+    if (!editPrefix || !editFirstName.trim() || !editLastName.trim() || !editRole) {
+      setEditError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล และเลือกประเภทผู้สำรวจให้ครบ");
+      return;
+    }
+    setEditError(null);
+    setEditBusy(true);
+    const result = await updateProfile({
+      prefix: editPrefix,
+      prefixOtherText: editPrefixOtherText,
+      firstName: editFirstName.trim(),
+      lastName: editLastName.trim(),
+      lineId: editLineId,
+      addressText: editAddressText,
+      provinceCode: editProvinceCode,
+      districtCode: editDistrictCode,
+      subdistrictCode: editSubdistrictCode,
+      postalCode: editPostalCode,
+      role: editRole,
+      roleOtherText: editRoleOtherText,
+    });
+    setEditBusy(false);
+    if (!result.ok) {
+      setEditError(result.error.message || "บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      return;
+    }
+    setProfile(getProfile());
+    setEditing(false);
+  };
 
   const submit = async () => {
     if (!prefix || !firstName.trim() || !lastName.trim() || !phone || !role) {
@@ -138,10 +205,106 @@ export default function Register() {
   // ---- View: approved — "my account" ----
   if (profile?.status === "approved") {
     const roleLabel = SURVEYOR_ROLES.find((r) => r.value === profile.role)?.label ?? profile.role;
+
+    // Edit form: everything Step1Surveyor used to let a surveyor correct
+    // per-household now lives here instead — fix it once on your own
+    // account and every future survey picks it up automatically (see
+    // Main.tsx's startNewSurvey). Phone and email aren't editable here —
+    // see the PATCH /auth/me route's own comment for why.
+    if (editing) {
+      return (
+        <div className="h-full flex flex-col bg-ink-50">
+          <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-4 pb-3 tablet:px-8">
+            <div className="text-[22px] font-bold text-ink-900 tracking-tight">แก้ไขข้อมูลส่วนตัว</div>
+          </div>
+          <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
+            <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
+              <Section title="คำนำหน้าชื่อ" required>
+                <PillGroup options={NAME_PREFIXES} value={editPrefix} onChange={setEditPrefix} />
+                {editPrefix === "other" && (
+                  <div className="mt-2">
+                    <TextInput value={editPrefixOtherText} onChange={setEditPrefixOtherText} placeholder="ระบุคำนำหน้าชื่อ" />
+                  </div>
+                )}
+              </Section>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Section title="ชื่อ" required>
+                  <TextInput value={editFirstName} onChange={setEditFirstName} placeholder="ชื่อ" />
+                </Section>
+                <Section title="นามสกุล" required>
+                  <TextInput value={editLastName} onChange={setEditLastName} placeholder="นามสกุล" />
+                </Section>
+              </div>
+
+              <Section title="เบอร์โทรศัพท์" hint="แก้ไขเบอร์โทรไม่ได้ที่นี่ เพราะใช้เป็นบัญชีเข้าสู่ระบบ — ติดต่อแอดมินหากต้องเปลี่ยน">
+                <TextInput value={profile.phone} onChange={() => undefined} disabled />
+              </Section>
+
+              <Section title="LINE ID">
+                <TextInput value={editLineId} onChange={setEditLineId} placeholder="ถ้ามี" />
+              </Section>
+
+              <Section title="ที่อยู่ (บ้านเลขที่ / หมู่ / ถนน / ซอย)">
+                <TextInput value={editAddressText} onChange={setEditAddressText} placeholder="เช่น 99/1 หมู่ 3" />
+              </Section>
+
+              <ThaiAddressPicker
+                provinceCode={editProvinceCode}
+                districtCode={editDistrictCode}
+                subdistrictCode={editSubdistrictCode}
+                onChange={(next) => {
+                  setEditProvinceCode(next.provinceCode);
+                  setEditDistrictCode(next.districtCode);
+                  setEditSubdistrictCode(next.subdistrictCode);
+                  setEditPostalCode(next.postalCode);
+                }}
+              />
+              {editPostalCode && <div className="text-[11px] text-ink-400 -mt-2">รหัสไปรษณีย์: {editPostalCode}</div>}
+
+              <Section title="ประเภทผู้สำรวจ" required>
+                <RadioCardGroup options={SURVEYOR_ROLES} value={editRole} onChange={setEditRole} />
+                {editRole === "other" && (
+                  <div className="mt-2">
+                    <TextInput value={editRoleOtherText} onChange={setEditRoleOtherText} placeholder="ระบุประเภทผู้สำรวจ" />
+                  </div>
+                )}
+              </Section>
+
+              {editError && <div className="text-[12px] text-danger">{editError}</div>}
+            </div>
+          </div>
+          <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
+            <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
+              <button
+                onClick={() => setEditing(false)}
+                className="flex-1 bg-white text-ink-700 border border-ink-100 rounded-xl py-3 text-[13.5px] font-semibold"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={saveProfileEdit}
+                disabled={editBusy}
+                className="flex-[2] bg-primary text-white rounded-xl py-3 text-[13.5px] font-bold disabled:opacity-60"
+              >
+                {editBusy ? "กำลังบันทึก..." : "บันทึก"}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="h-full flex flex-col bg-ink-50">
-        <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-4 pb-3 tablet:px-8">
+        <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-4 pb-3 tablet:px-8 flex items-start justify-between gap-2">
           <div className="text-[28px] font-bold text-ink-900 tracking-tight">บัญชีของฉัน</div>
+          <button
+            onClick={() => startEditing(profile)}
+            className="flex-shrink-0 mt-1.5 text-primary text-[13px] font-bold"
+          >
+            แก้ไข
+          </button>
         </div>
         <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:max-w-xl tablet:mx-auto tablet:w-full">
           <div className="flex items-center gap-3 mb-5">

@@ -4,8 +4,9 @@ import { hasSession } from "../lib/auth";
 
 /**
  * Route guard: everything except /login and /register assumes an approved,
- * logged-in surveyor (Step1Surveyor auto-fills from it, ApproveDetail
- * attributes decisions to a reviewer, etc).
+ * logged-in surveyor (Main.tsx's startNewSurvey auto-fills a new draft's
+ * surveyor info from it, ApproveDetail attributes decisions to a reviewer,
+ * etc).
  *
  * Checked in this order, so the very first thing anyone sees on a fresh
  * device/browser is the Login screen, not the registration form:

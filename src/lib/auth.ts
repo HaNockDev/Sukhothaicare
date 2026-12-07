@@ -249,6 +249,64 @@ export async function refreshProfile(): Promise<boolean> {
   }
 }
 
+export interface ProfileUpdateInput {
+  prefix?: NamePrefix;
+  prefixOtherText?: string;
+  firstName?: string;
+  lastName?: string;
+  lineId?: string;
+  addressText?: string;
+  provinceCode?: string | null;
+  districtCode?: string | null;
+  subdistrictCode?: string | null;
+  postalCode?: string;
+  role?: SurveyorRole;
+  roleOtherText?: string;
+}
+
+/**
+ * PATCH /auth/me — lets a signed-in surveyor correct their own profile
+ * (everything Step1Surveyor used to ask them to re-confirm on every
+ * household: name, role, LINE ID, address — but not phone/email, see the
+ * backend route's own comment for why those stay out of self-service
+ * editing). Same 401-then-refresh-then-retry-once pattern as
+ * refreshProfile, since this can be called a while into a session whose
+ * access token has since expired.
+ */
+export async function updateProfile(
+  input: ProfileUpdateInput
+): Promise<{ ok: true } | { ok: false; error: ApiError }> {
+  const token = getAccessToken();
+  if (!token || !BASE_URL) {
+    return { ok: false, error: { code: "NO_SESSION", message: "ไม่พบเซสชันผู้ใช้" } };
+  }
+  const doPatch = async (accessToken: string) =>
+    fetch(`${BASE_URL}/auth/me`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+      body: JSON.stringify(input),
+    });
+  try {
+    let res = await doPatch(token);
+    if (res.status === 401) {
+      const fresh = await refreshAccessToken();
+      if (!fresh) return { ok: false, error: { code: "SESSION_EXPIRED", message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" } };
+      res = await doPatch(fresh);
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      return { ok: false, error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` } };
+    }
+    if (data?.user) saveProfile(apiUserToProfile(data.user));
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      error: { code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" },
+    };
+  }
+}
+
 export async function forgotPassword(phone: string): Promise<void> {
   // Always succeeds from the caller's point of view — the backend
   // deliberately returns the same generic response whether or not the

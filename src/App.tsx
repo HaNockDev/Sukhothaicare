@@ -5,7 +5,6 @@ import { trySyncPendingHouseholds } from "./lib/db";
 import { hasSession, refreshProfile } from "./lib/auth";
 import Main from "./screens/Main";
 import Heatmap from "./screens/Heatmap";
-import Step1Surveyor from "./screens/household/Step1Surveyor";
 import Step2Pin from "./screens/household/Step2Pin";
 import Step3HouseType from "./screens/household/Step3HouseType";
 import Step4GoBag from "./screens/household/Step4GoBag";
@@ -92,7 +91,6 @@ export default function App() {
             <Route path="/" element={<Main />} />
             <Route path="/heatmap" element={<Heatmap />} />
 
-            <Route path="/survey/surveyor" element={<Step1Surveyor />} />
             <Route path="/survey/pin" element={<Step2Pin />} />
             <Route path="/survey/house-type" element={<Step3HouseType />} />
             <Route path="/survey/go-bag" element={<Step4GoBag />} />
