@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 export function Section({
   title,
@@ -39,6 +39,82 @@ export function TextInput({
       placeholder={placeholder}
       className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
     />
+  );
+}
+
+/**
+ * Thai phone number input: strips everything but digits as the user types,
+ * caps at 10 digits (or 9 for a 02-xxx-xxxx landline — we don't try to tell
+ * those apart), and displays the live "0xx-xxx-xxxx" grouping while storing
+ * the raw digits only. Replaces a plain TextInput for every phone field per
+ * the "กรอกเฉพาะตัวเลขตาม Format เบอร์โทร" feedback.
+ */
+export function PhoneInput({
+  value,
+  onChange,
+  placeholder = "08x-xxx-xxxx",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  const digits = value.replace(/\D/g, "").slice(0, 10);
+  const display =
+    digits.length > 6
+      ? `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`
+      : digits.length > 3
+      ? `${digits.slice(0, 3)}-${digits.slice(3)}`
+      : digits;
+
+  return (
+    <input
+      type="tel"
+      inputMode="numeric"
+      autoComplete="tel"
+      value={display}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
+      placeholder={placeholder}
+      className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+    />
+  );
+}
+
+let autocompleteIdSeq = 0;
+
+/**
+ * Free-text input with a suggestion dropdown, backed by the native
+ * <datalist> element — gives real autocomplete behavior (type to filter,
+ * arrow keys, tap a suggestion) on both mobile and iPad keyboards without a
+ * custom popover component. Used for "โรงพยาบาล" (item 7): staff can still
+ * type a hospital not in the list, but common ones are one tap away.
+ */
+export function AutocompleteInput({
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  placeholder?: string;
+}) {
+  const listId = useRef(`ac-list-${autocompleteIdSeq++}`).current;
+  return (
+    <>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        list={listId}
+        className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+      />
+      <datalist id={listId}>
+        {options.map((o) => (
+          <option key={o} value={o} />
+        ))}
+      </datalist>
+    </>
   );
 }
 

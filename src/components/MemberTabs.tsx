@@ -18,7 +18,10 @@ export function MemberTabs() {
             i === activeMemberIndex ? "bg-primary text-white" : "bg-ink-100 text-ink-500"
           }`}
         >
-          {m.name.trim() ? m.name : `สมาชิกคนที่ ${i + 1}`}
+          {/* Always "สมาชิกคนที่ N", never the member's name: a long real name
+              breaks this pill strip's layout, and the tab only needs to be
+              enough to switch between people, not identify them by name. */}
+          สมาชิกคนที่ {i + 1}
         </button>
       ))}
       <button

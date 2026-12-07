@@ -27,7 +27,8 @@ export type MoodCategory =
 
 export interface VulnerableMember {
   memberId: string; // uuid, local key within the household
-  name: string;
+  firstName: string;
+  lastName: string;
   caregiverName: string;
   caregiverPhone: string;
   memberContact: string; // phone or LINE ID of the vulnerable person themself
@@ -57,7 +58,15 @@ export interface Household {
   displayCode: string | null; // server assigns a human-readable code after sync
 
   surveyor: {
-    name: string;
+    // Identity comes from the logged-in, admin-approved อสม. account — not
+    // typed in on every survey. Until real login/registration ships, this is
+    // filled from lib/currentUser.ts (a stand-in "session"). `userId` is what
+    // a real auth system would supply; keep it even though it's unused by
+    // the test backend today, so wiring up real login later is a rename,
+    // not a schema change.
+    userId: string;
+    firstName: string;
+    lastName: string;
     role: SurveyorRole | null;
     roleOtherText: string;
     address: string;
@@ -66,7 +75,16 @@ export interface Household {
   };
 
   location: { lat: number | null; lng: number | null };
+  // บ้านเลขที่ / หมู่ / ถนน / ซอย — stays free text, there's no standard
+  // dataset for this part. Tambon/amphoe/changwat are picked from the
+  // standard Thai administrative-division dataset (lib/thaiAddress.ts) as
+  // three dependent dropdowns instead of free text, per item 5 — see
+  // `provinceCode`/`districtCode`/`subdistrictCode` below.
   addressText: string;
+  provinceCode: string | null;
+  districtCode: string | null; // อำเภอ/เขต
+  subdistrictCode: string | null; // ตำบล/แขวง
+  postalCode: string;
   access: {
     accessType: AccessType | null;
     landmark: string;
@@ -110,10 +128,20 @@ export interface AuditLogEntry {
   source: "survey_app_offline" | "review_portal" | "admin_correction";
 }
 
+/** Display helper — firstName/lastName are stored separately (item 6), join them for anywhere that still shows one name. */
+export function memberFullName(m: Pick<VulnerableMember, "firstName" | "lastName">): string {
+  return `${m.firstName} ${m.lastName}`.trim();
+}
+
+export function surveyorFullName(s: Pick<Household["surveyor"], "firstName" | "lastName">): string {
+  return `${s.firstName} ${s.lastName}`.trim();
+}
+
 export function emptyMember(): VulnerableMember {
   return {
     memberId: crypto.randomUUID(),
-    name: "",
+    firstName: "",
+    lastName: "",
     caregiverName: "",
     caregiverPhone: "",
     memberContact: "",
@@ -132,9 +160,22 @@ export function emptyHousehold(): Household {
   return {
     householdUuid: crypto.randomUUID(),
     displayCode: null,
-    surveyor: { name: "", role: null, roleOtherText: "", address: "", phone: "", lineId: "" },
+    surveyor: {
+      userId: "",
+      firstName: "",
+      lastName: "",
+      role: null,
+      roleOtherText: "",
+      address: "",
+      phone: "",
+      lineId: "",
+    },
     location: { lat: null, lng: null },
     addressText: "",
+    provinceCode: null,
+    districtCode: null,
+    subdistrictCode: null,
+    postalCode: "",
     access: { accessType: null, landmark: "", notes: "" },
     houseStructure: null,
     goBagStatus: null,

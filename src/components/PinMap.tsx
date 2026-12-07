@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { useEffect, useState } from "react";
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -20,6 +20,29 @@ function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }
       onPick(e.latlng.lat, e.latlng.lng);
     },
   });
+  return null;
+}
+
+/**
+ * Bug fix (item 4): `MapContainer`'s `center` prop only sets the *initial*
+ * view — react-leaflet creates the Leaflet map once on mount and ignores
+ * later changes to `center`/`zoom` props entirely. So when "ใช้ตำแหน่ง
+ * ปัจจุบัน" updated `lat`/`lng`, the <Marker> did get the new position (that
+ * part was always reactive), but the map view itself never moved there — if
+ * the device's resolved location was any real distance from the map's
+ * frozen initial center (e.g. ไม่ได้ยืนอยู่ในสุโขทัยตอนทดสอบ, or a
+ * browser/device that resolves geolocation by IP rather than GPS), the pin
+ * rendered off-screen, outside the visible map area, which looked exactly
+ * like "no pin appears". This re-centers the view imperatively whenever the
+ * coordinates change.
+ */
+function RecenterOnChange({ lat, lng }: { lat: number | null; lng: number | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (lat !== null && lng !== null) {
+      map.setView([lat, lng], Math.max(map.getZoom(), 16));
+    }
+  }, [lat, lng, map]);
   return null;
 }
 
@@ -47,6 +70,7 @@ export function PinMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onPick={onPick} />
+        <RecenterOnChange lat={lat} lng={lng} />
         {lat !== null && lng !== null && <Marker position={[lat, lng]} icon={icon} />}
       </MapContainer>
     </div>

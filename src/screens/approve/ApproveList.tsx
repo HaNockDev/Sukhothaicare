@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { db } from "../../lib/db";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
 import { BottomNav } from "../../components/BottomNav";
+import { memberFullName } from "../../lib/types";
 
 /**
  * สสจ. review queue. Mobile: full-width list, tap a row to open ApproveDetail.
@@ -36,7 +37,9 @@ export default function ApproveList() {
             >
               <RiskDot level={h.members[0]?.riskLevel ?? null} />
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-bold text-ink-900 truncate">{h.members[0]?.name || "(ไม่ระบุชื่อ)"}</div>
+                <div className="text-[13px] font-bold text-ink-900 truncate">
+                  {h.members[0] ? memberFullName(h.members[0]) || "(ไม่ระบุชื่อ)" : "(ไม่ระบุชื่อ)"}
+                </div>
                 <div className="text-[11px] text-ink-400 truncate">{h.addressText || "ไม่ระบุที่อยู่"}</div>
               </div>
               <StatusPill status={h.review.status} />

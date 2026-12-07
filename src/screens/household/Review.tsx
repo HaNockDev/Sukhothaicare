@@ -3,6 +3,7 @@ import { WizardHeader } from "../../components/WizardHeader";
 import { useDraftStore } from "../../lib/store";
 import { saveHousehold, logChange } from "../../lib/db";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
+import { memberFullName, surveyorFullName } from "../../lib/types";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -40,7 +41,7 @@ export default function Review() {
       fieldPath: "review.status",
       oldValue: "draft",
       newValue: "submitted",
-      changedBy: h.surveyor.name || "unknown_surveyor",
+      changedBy: surveyorFullName(h.surveyor) || "unknown_surveyor",
       source: "survey_app_offline",
     });
     resetDraft();
@@ -53,7 +54,7 @@ export default function Review() {
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-3 tablet:max-w-xl tablet:mx-auto">
           <Card title="ผู้สำรวจ" onEdit={() => navigate("/survey/surveyor")}>
-            <ReviewRow label="ชื่อ" value={draft.surveyor.name} />
+            <ReviewRow label="ชื่อ" value={surveyorFullName(draft.surveyor)} />
             <ReviewRow label="เบอร์โทร" value={draft.surveyor.phone} />
           </Card>
 
@@ -69,7 +70,7 @@ export default function Review() {
           </Card>
 
           {draft.members.map((m, i) => (
-            <Card key={m.memberId} title={`สมาชิกคนที่ ${i + 1}: ${m.name || "(ไม่ระบุชื่อ)"}`} onEdit={() => navigate("/survey/member/1/info")}>
+            <Card key={m.memberId} title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`} onEdit={() => navigate("/survey/member/1/info")}>
               <div className="flex items-center gap-1.5 py-1">
                 <RiskDot level={m.riskLevel} />
                 <span className="text-[12.5px] text-ink-900">{m.riskLevel ?? "ยังไม่ระบุความเสี่ยง"}</span>

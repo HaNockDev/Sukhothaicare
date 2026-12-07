@@ -37,7 +37,12 @@ export default function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen bg-white overflow-hidden" style={{ fontSize: `${fontScale * 100}%` }}>
+    // `zoom` (not `fontSize`) is what actually makes the A-/A+ control work:
+    // every screen sizes text with fixed-px Tailwind arbitrary values
+    // (text-[13px] etc.), which ignore an ancestor's font-size entirely, so
+    // the old `fontSize: "%"` approach had no visible effect. `zoom` scales
+    // the whole rendered tree — text, spacing, buttons — uniformly.
+    <div className="h-screen w-screen bg-white overflow-hidden" style={{ zoom: fontScale }}>
       <HashRouter>
         <Routes>
           <Route path="/" element={<Main />} />

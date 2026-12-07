@@ -1,7 +1,8 @@
 import { WizardShell } from "../../components/WizardShell";
-import { Section, TextInput, PillGroup } from "../../components/FormPrimitives";
+import { Section, AutocompleteInput, PillGroup } from "../../components/FormPrimitives";
 import { MemberTabs } from "../../components/MemberTabs";
 import { useDraftStore } from "../../lib/store";
+import { SUKHOTHAI_AREA_HOSPITALS } from "../../data/hospitals";
 
 const INSURANCE = [
   { value: "gold_card", label: "บัตรทอง (UC)" },
@@ -25,8 +26,13 @@ export default function Member2Medical() {
       progress={{ current: 2, total: 5 }}
       extra={<MemberTabs />}
     >
-      <Section title="โรงพยาบาลที่รักษาประจำ">
-        <TextInput value={m.hospitalName} onChange={(v) => updateActiveMember((x) => ({ ...x, hospitalName: v }))} placeholder="ชื่อโรงพยาบาล" />
+      <Section title="โรงพยาบาลที่รักษาประจำ" hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้">
+        <AutocompleteInput
+          value={m.hospitalName}
+          onChange={(v) => updateActiveMember((x) => ({ ...x, hospitalName: v }))}
+          options={SUKHOTHAI_AREA_HOSPITALS}
+          placeholder="ชื่อโรงพยาบาล"
+        />
       </Section>
 
       <Section title="สิทธิการรักษา" required>

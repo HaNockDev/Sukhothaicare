@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { WizardShell } from "../../components/WizardShell";
 import { Section, TextInput, PillGroup, TextArea } from "../../components/FormPrimitives";
 import { PinMap } from "../../components/PinMap";
+import { ThaiAddressPicker } from "../../components/ThaiAddressPicker";
 import { useDraftStore } from "../../lib/store";
 import type { AccessType } from "../../lib/types";
 
@@ -20,6 +22,36 @@ const ACCESS_TYPES: { value: AccessType; label: string }[] = [
  */
 export default function Step2Pin() {
   const { draft, setDraft } = useDraftStore();
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError("อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง");
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setDraft((h) => ({ ...h, location: { lat: pos.coords.latitude, lng: pos.coords.longitude } }));
+      },
+      (err) => {
+        // Previously this had no error handler at all, so a denied
+        // permission or a timeout failed completely silently — the button
+        // looked like it did nothing, same symptom as the map not
+        // re-centering (see RecenterOnChange in PinMap.tsx).
+        setLocating(false);
+        setLocationError(
+          err.code === err.PERMISSION_DENIED
+            ? "ไม่ได้รับอนุญาตให้เข้าถึงตำแหน่ง กรุณาอนุญาตการใช้ตำแหน่งในเบราว์เซอร์"
+            : "ไม่สามารถระบุตำแหน่งได้ ลองใหม่อีกครั้งหรือปักหมุดเองบนแผนที่"
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   return (
     <WizardShell
@@ -38,19 +70,17 @@ export default function Step2Pin() {
         />
         <button
           type="button"
-          onClick={() =>
-            navigator.geolocation?.getCurrentPosition((pos) =>
-              setDraft((h) => ({ ...h, location: { lat: pos.coords.latitude, lng: pos.coords.longitude } }))
-            )
-          }
-          className="mt-2 text-[12px] font-semibold text-primary flex items-center gap-1"
+          onClick={useCurrentLocation}
+          disabled={locating}
+          className="mt-2 text-[12px] font-semibold text-primary flex items-center gap-1 disabled:opacity-50"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="3" />
             <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
           </svg>
-          ใช้ตำแหน่งปัจจุบัน
+          {locating ? "กำลังค้นหาตำแหน่ง..." : "ใช้ตำแหน่งปัจจุบัน"}
         </button>
+        {locationError && <div className="text-[11px] text-danger mt-1">{locationError}</div>}
         {draft.location.lat && (
           <div className="text-[11px] text-ink-400 mt-1">
             {draft.location.lat.toFixed(5)}, {draft.location.lng?.toFixed(5)}
@@ -58,13 +88,23 @@ export default function Step2Pin() {
         )}
       </Section>
 
-      <Section title="ที่อยู่ (ตามบัตร/ที่เรียก)">
+      <Section title="ที่อยู่ (บ้านเลขที่ / หมู่ / ถนน / ซอย)">
         <TextInput
           value={draft.addressText}
           onChange={(v) => setDraft((h) => ({ ...h, addressText: v }))}
-          placeholder="บ้านเลขที่ / หมู่ / ตำบล / อำเภอ"
+          placeholder="เช่น 99/1 หมู่ 3"
         />
       </Section>
+
+      <ThaiAddressPicker
+        provinceCode={draft.provinceCode}
+        districtCode={draft.districtCode}
+        subdistrictCode={draft.subdistrictCode}
+        onChange={(next) => setDraft((h) => ({ ...h, ...next }))}
+      />
+      {draft.postalCode && (
+        <div className="text-[11px] text-ink-400 -mt-2">รหัสไปรษณีย์: {draft.postalCode}</div>
+      )}
 
       <Section title="ลักษณะทางเข้าบ้าน" required>
         <PillGroup

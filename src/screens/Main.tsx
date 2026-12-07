@@ -3,9 +3,10 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "../lib/db";
 import { useDraftStore } from "../lib/store";
-import { emptyHousehold } from "../lib/types";
+import { emptyHousehold, memberFullName } from "../lib/types";
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { BottomNav } from "../components/BottomNav";
+import { OnlineStatusPill } from "../components/OnlineStatusPill";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced";
 
@@ -57,6 +58,7 @@ export default function Main() {
           <div className="text-sm font-bold text-ink-900 truncate">SukhothaiCare</div>
           <div className="text-[11px] text-ink-400 truncate">สำรวจกลุ่มเปราะบาง &middot; อสม.</div>
         </div>
+        <OnlineStatusPill />
         <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
           <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold">
             &minus;
@@ -119,7 +121,7 @@ export default function Main() {
                     <div className="flex items-center gap-1.5">
                       <RiskDot level={h.members[0]?.riskLevel ?? null} />
                       <span className="text-[13px] font-bold text-ink-900 truncate">
-                        {h.members[0]?.name || "(ยังไม่ระบุชื่อ)"}
+                        {h.members[0] ? memberFullName(h.members[0]) || "(ยังไม่ระบุชื่อ)" : "(ยังไม่ระบุชื่อ)"}
                       </span>
                     </div>
                     <div className="text-[11px] text-ink-400 mt-0.5 truncate">
@@ -139,7 +141,7 @@ export default function Main() {
             <div className="max-w-xl">
               <div className="flex items-center gap-2 mb-1">
                 <RiskDot level={selected.members[0]?.riskLevel ?? null} />
-                <h2 className="text-lg font-bold text-ink-900">{selected.members[0]?.name || "(ยังไม่ระบุชื่อ)"}</h2>
+                <h2 className="text-lg font-bold text-ink-900">{selected.members[0] ? memberFullName(selected.members[0]) || "(ยังไม่ระบุชื่อ)" : "(ยังไม่ระบุชื่อ)"}</h2>
                 <StatusPill status={selected.review.status} />
               </div>
               <div className="text-[13px] text-ink-500 mb-4">{selected.addressText}</div>
@@ -149,7 +151,7 @@ export default function Main() {
                   {selected.members.map((m) => (
                     <div key={m.memberId} className="flex items-center gap-2 text-[12.5px] text-ink-700">
                       <RiskDot level={m.riskLevel} />
-                      {m.name || "(ยังไม่ระบุชื่อ)"}
+                      {memberFullName(m) || "(ยังไม่ระบุชื่อ)"}
                     </div>
                   ))}
                 </div>

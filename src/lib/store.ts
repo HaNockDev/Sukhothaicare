@@ -14,10 +14,29 @@ interface DraftState {
   bumpFont: (delta: number) => void;
 }
 
+// Base text sizes across the app were authored small (12–13px) for a dense
+// desktop mockup. Readability feedback from real field use (อสม. on phones
+// and supervisors on iPads) asked for a bigger default, and for mobile and
+// tablet to default differently rather than share one scale. We don't have a
+// reliable per-breakpoint CSS mechanism for this (every screen uses fixed-px
+// Tailwind arbitrary values like text-[13px], which don't respond to the
+// html root font-size), so the whole app is scaled with CSS `zoom` — see
+// App.tsx — driven by this store value instead.
+const TABLET_BREAKPOINT_PX = 768; // keep in sync with tailwind.config.ts `tablet`
+export const DEFAULT_FONT_SCALE_MOBILE = 1.15;
+export const DEFAULT_FONT_SCALE_TABLET = 1.05;
+
+function defaultFontScale(): number {
+  if (typeof window === "undefined") return DEFAULT_FONT_SCALE_MOBILE;
+  return window.innerWidth >= TABLET_BREAKPOINT_PX
+    ? DEFAULT_FONT_SCALE_TABLET
+    : DEFAULT_FONT_SCALE_MOBILE;
+}
+
 export const useDraftStore = create<DraftState>((set, get) => ({
   draft: emptyHousehold(),
   activeMemberIndex: 0,
-  fontScale: 1,
+  fontScale: defaultFontScale(),
 
   setDraft: (updater) => set((s) => ({ draft: updater(s.draft) })),
 
@@ -42,5 +61,5 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     }),
 
   bumpFont: (delta) =>
-    set((s) => ({ fontScale: Math.min(1.3, Math.max(0.9, Math.round((s.fontScale + delta) * 100) / 100)) })),
+    set((s) => ({ fontScale: Math.min(1.6, Math.max(0.9, Math.round((s.fontScale + delta) * 100) / 100)) })),
 }));
