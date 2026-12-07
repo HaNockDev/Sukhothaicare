@@ -73,9 +73,11 @@ export default function Login() {
     <div className="h-full overflow-y-auto bg-white">
       {/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
       <div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-36">
-        {/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop —
-            a deeper, sharper S-bend per tile than a gentle sine (bigger amplitude, steeper
-            control points) so the curve itself reads as an "S", not just a ripple */}
+        {/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop.
+            One cubic bezier spans the *whole* 440-unit tile (one tile ≈ one screen width),
+            so each band reads as a single bold S-sweep across the screen rather than a
+            busy repeated ripple — the previous version had two humps packed into one tile,
+            which read as wavy noise instead of a clean S. */}
         <svg
           className="lw-wave absolute left-0 w-[200%] opacity-[0.18]"
           style={{ bottom: "-16px", height: "220px", animationDuration: "22s" }}
@@ -84,8 +86,8 @@ export default function Login() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 110 C 60 200 160 20 220 110 C 280 200 380 20 440 110 L440 220 L0 220 Z
-               M440 110 C 500 200 600 20 660 110 C 720 200 820 20 880 110 L880 220 L440 220 Z"
+            d="M0 110 C 120 220 320 0 440 110 L440 220 L0 220 Z
+               M440 110 C 560 220 760 0 880 110 L880 220 L440 220 Z"
             fill="#FFFFFF"
           />
         </svg>
@@ -97,8 +99,8 @@ export default function Login() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 80 C 70 -10 150 170 220 80 C 290 -10 370 170 440 80 L440 170 L0 170 Z
-               M440 80 C 510 -10 590 170 660 80 C 730 -10 810 170 880 80 L880 170 L440 170 Z"
+            d="M0 80 C 140 -20 300 180 440 80 L440 170 L0 170 Z
+               M440 80 C 580 -20 740 180 880 80 L880 170 L440 170 Z"
             fill="#FFFFFF"
           />
         </svg>
@@ -115,8 +117,9 @@ export default function Login() {
           </div>
         </div>
 
-        {/* final wave cut into the white sheet below, per the reference layout — a bold, deep
-            S-sweep (not a shallow ripple), still drifting slowly, slowest of the three */}
+        {/* final wave cut into the white sheet below, per the reference layout — one bold,
+            deep S-sweep across the full width (not a shallow ripple), still drifting
+            slowly, slowest of the three */}
         <svg
           className="lw-wave absolute left-0 w-[200%]"
           style={{ bottom: "-1px", height: "130px", animationDuration: "30s" }}
@@ -125,8 +128,8 @@ export default function Login() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M0 55 C 90 130 160 -20 220 55 C 280 130 350 -20 440 55 L440 130 L0 130 Z
-               M440 55 C 530 130 600 -20 660 55 C 720 130 790 -20 880 55 L880 130 L440 130 Z"
+            d="M0 55 C 160 150 280 -40 440 55 L440 130 L0 130 Z
+               M440 55 C 600 150 720 -40 880 55 L880 130 L440 130 Z"
             fill="#FFFFFF"
           />
         </svg>
