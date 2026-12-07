@@ -48,20 +48,19 @@ export function OnlineStatusPill() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online, unsyncedCount]);
 
-  const label = !online
-    ? "ออฟไลน์"
-    : syncing
-    ? "กำลังส่งข้อมูล..."
-    : unsyncedCount > 0
-    ? `ออนไลน์ · รอส่ง ${unsyncedCount}`
-    : "ออนไลน์";
-
+  // Kept short on purpose: this pill lives in an already-tight header row
+  // (logo + title + this + the A-/A+ control), so it can't afford a long
+  // label — "รอส่ง N" used to be appended here and was one of the things
+  // pushing narrow phones into a horizontal scrollbar. The pending count
+  // still shows in the banner Main.tsx renders just below when it's > 0,
+  // so nothing is lost by leaving it out of this pill.
+  const label = !online ? "ออฟไลน์" : syncing ? "กำลังส่ง" : "ออนไลน์";
   const dotClass = !online ? "bg-ink-400" : syncing || unsyncedCount > 0 ? "bg-pending-text" : "bg-success";
 
   return (
-    <div className="flex items-center gap-1.5 flex-shrink-0 bg-ink-50 border border-ink-100 rounded-full px-2 py-1">
-      <span className={`w-[7px] h-[7px] rounded-full flex-shrink-0 ${dotClass}`} />
-      <span className="text-[10px] font-semibold text-ink-600 whitespace-nowrap">{label}</span>
+    <div className="flex items-center gap-1 flex-shrink-0 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1">
+      <span className={`w-[6px] h-[6px] rounded-full flex-shrink-0 ${dotClass}`} />
+      <span className="text-[9.5px] font-semibold text-ink-600 whitespace-nowrap">{label}</span>
     </div>
   );
 }

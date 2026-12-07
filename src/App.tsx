@@ -42,7 +42,22 @@ export default function App() {
     // (text-[13px] etc.), which ignore an ancestor's font-size entirely, so
     // the old `fontSize: "%"` approach had no visible effect. `zoom` scales
     // the whole rendered tree — text, spacing, buttons — uniformly.
-    <div className="h-screen w-screen bg-white overflow-hidden" style={{ zoom: fontScale }}>
+    //
+    // Bug fix (responsive/mobile horizontal scrollbar): `zoom` doesn't just
+    // magnify this box's *content*, it magnifies the box's own rendered
+    // size too. With width/height set to 100vw/100vh (literally "the real
+    // viewport size"), zoom:1.15 made this div paint at 115% of the
+    // viewport on every single screen — 15% of it always hanging off the
+    // right/bottom edge, independent of whatever was inside. That's what
+    // produced the horizontal scrollbar on mobile (and would have on
+    // desktop too, just less noticeably, since desktop windows are wider
+    // than their content). The fix: pre-shrink the box by 1/zoom *before*
+    // zoom inflates it, so the two cancel out and it always renders at
+    // exactly 100vw x 100vh, whatever fontScale is.
+    <div
+      className="bg-white overflow-hidden"
+      style={{ zoom: fontScale, width: `${100 / fontScale}vw`, height: `${100 / fontScale}vh` }}
+    >
       <HashRouter>
         <Routes>
           <Route path="/" element={<Main />} />

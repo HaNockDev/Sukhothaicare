@@ -52,12 +52,24 @@ export default function Main() {
   return (
     <div className="h-full flex flex-col bg-ink-50">
       {/* top bar */}
-      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 py-3 tablet:px-8 flex items-center gap-3">
+      {/*
+        Two rows instead of one: with zoom-based font scaling (see App.tsx),
+        content renders up to ~1.6x its CSS size, which can push a single
+        wide row (logo + title + status pill + font control) past the real
+        viewport on narrow phones — and clipping that overflow (see
+        styles/index.css) would cut the A+ button off-screen entirely.
+        Stacking the status/font controls onto their own row means each
+        row only has to fit on its own, which they comfortably do even
+        scaled up, regardless of phone width.
+      */}
+      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-3 tablet:px-8 flex items-center gap-2">
         <div className="w-8 h-8 rounded-full bg-brand flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold text-ink-900 truncate">SukhothaiCare</div>
           <div className="text-[11px] text-ink-400 truncate">สำรวจกลุ่มเปราะบาง &middot; อสม.</div>
         </div>
+      </div>
+      <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pb-2.5 pt-2 tablet:px-8 flex items-center justify-end gap-2">
         <OnlineStatusPill />
         <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
           <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold">
