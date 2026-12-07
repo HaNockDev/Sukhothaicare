@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { WizardHeader } from "./WizardHeader";
+import { useGoBack } from "../lib/useGoBack";
 
 interface Props {
   title: string;
@@ -39,6 +40,7 @@ export function WizardShell({
   onNext,
 }: Props) {
   const navigate = useNavigate();
+  const goBack = useGoBack(backTo);
 
   const handleNext = () => {
     const ok = onNext ? onNext() : true;
@@ -65,7 +67,7 @@ export function WizardShell({
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
         <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
           <button
-            onClick={() => navigate(backTo)}
+            onClick={goBack}
             className="flex-1 bg-white text-ink-700 border border-ink-100 rounded-xl py-3 text-[13.5px] font-semibold"
           >
             ย้อนกลับ

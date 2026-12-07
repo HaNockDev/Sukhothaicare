@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
 import { useDraftStore } from "../lib/store";
+import { useGoBack } from "../lib/useGoBack";
 
 interface Props {
   title: string;
@@ -16,7 +16,7 @@ interface Props {
  * ตัวอักษร" apply app-wide instead of being wired per-screen.
  */
 export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
-  const navigate = useNavigate();
+  const goBack = useGoBack(backTo);
   const { fontScale, bumpFont } = useDraftStore();
 
   return (
@@ -24,7 +24,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
       <div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
         <button
           aria-label="ย้อนกลับ"
-          onClick={() => navigate(backTo)}
+          onClick={goBack}
           className="w-8 h-8 flex items-center justify-center flex-shrink-0 text-ink-900"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
