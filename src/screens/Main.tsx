@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { db } from "../lib/db";
+import { db, trySyncPendingHouseholds } from "../lib/db";
 import { useDraftStore } from "../lib/store";
 import { memberFullName } from "../lib/types";
 import { StatusPill, RiskDot } from "../components/StatusPill";
@@ -29,6 +29,8 @@ export default function Main() {
   const { resetDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const households = useLiveQuery(() => db.households.orderBy("syncMeta.lastModifiedAt").reverse().toArray(), []) ?? [];
   const unsyncedCount = households.filter((h) => h.syncMeta.syncedAt === null).length;
@@ -46,6 +48,35 @@ export default function Main() {
     resetDraft();
     navigate("/survey/surveyor");
   };
+
+  // App.tsx's background sync only ever runs once on app boot and on the
+  // browser's 'online' *event* — a transition from offline to online, not
+  // "is currently online". So if the very first attempt silently failed
+  // (slow/cold backend, a token not refreshed in time, ...) and the
+  // connection was never actually lost and regained since, nothing retries
+  // it — "มีสัญญาณ" (having a signal right now) isn't itself a trigger.
+  // Two extra, more generous retry points, on top of that: automatically,
+  // every time this screen (the household list) is opened — so just
+  // navigating back to it is enough to pick a stuck record back up — and
+  // manually via the button below, which — unlike the background sync —
+  // actually surfaces why it didn't work instead of failing silently.
+  const runSync = async () => {
+    setSyncing(true);
+    setSyncError(null);
+    if (!navigator.onLine) {
+      setSyncing(false);
+      setSyncError("อุปกรณ์นี้ออฟไลน์อยู่ — เครื่องคิดว่ายังไม่มีสัญญาณอินเทอร์เน็ต");
+      return;
+    }
+    const result = await trySyncPendingHouseholds();
+    setSyncing(false);
+    if (result.error) setSyncError(result.error);
+  };
+
+  useEffect(() => {
+    runSync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const FILTERS: { value: Filter; label: string }[] = [
     { value: "all", label: "ทั้งหมด" },
@@ -77,13 +108,25 @@ export default function Main() {
         />
 
         {unsyncedCount > 0 && (
-          <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2 flex items-center gap-2">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.3">
-              <path d="M12 8v5M12 16.5h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
-            </svg>
-            <span className="text-[11.5px] text-pending-text">
-              มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง · จะส่งอัตโนมัติเมื่อมีสัญญาณ
-            </span>
+          <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2">
+            <div className="flex items-center gap-2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.3" className="flex-shrink-0">
+                <path d="M12 8v5M12 16.5h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
+              </svg>
+              <span className="text-[11.5px] text-pending-text flex-1">
+                มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
+              </span>
+              <button
+                onClick={runSync}
+                disabled={syncing}
+                className="flex-shrink-0 bg-pending-text text-white text-[11px] font-bold rounded-full px-3 py-1.5 disabled:opacity-60"
+              >
+                {syncing ? "กำลังซิงค์..." : "ซิงค์ตอนนี้"}
+              </button>
+            </div>
+            {syncError && (
+              <div className="text-[11px] text-danger mt-1.5">ซิงค์ไม่สำเร็จ: {syncError}</div>
+            )}
           </div>
         )}
 
