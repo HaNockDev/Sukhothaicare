@@ -28,11 +28,14 @@ export function TextInput({
   onChange,
   placeholder,
   type = "text",
+  className,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   type?: "text" | "password";
+  /** Overrides the default border/radius styling for a one-off screen (e.g. the pill-style Login form) without touching every other TextInput in the app. */
+  className?: string;
 }) {
   return (
     <input
@@ -41,7 +44,10 @@ export function TextInput({
       placeholder={placeholder}
       type={type}
       autoComplete={type === "password" ? "current-password" : undefined}
-      className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+      className={
+        className ??
+        "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+      }
     />
   );
 }
@@ -57,10 +63,13 @@ export function PhoneInput({
   value,
   onChange,
   placeholder = "08x-xxx-xxxx",
+  className,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  /** Overrides the default border/radius styling for a one-off screen (e.g. the pill-style Login form) without touching every other PhoneInput in the app. */
+  className?: string;
 }) {
   const digits = value.replace(/\D/g, "").slice(0, 10);
   const display =
@@ -78,7 +87,10 @@ export function PhoneInput({
       value={display}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
       placeholder={placeholder}
-      className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+      className={
+        className ??
+        "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+      }
     />
   );
 }
