@@ -4,7 +4,8 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import UpdateBanner from "./components/UpdateBanner";
 import { loadDraft as loadPersistedDraft } from "./lib/draftPersistence";
-import { hydrateDraft, hasUnsavedDraft, flushDraftSave } from "./lib/store";
+import { hydrateDraft, flushDraftSave } from "./lib/store";
+import { confirmAndUpdate } from "./lib/updateFlow";
 import "./styles/index.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
@@ -32,18 +33,18 @@ const updateSW = registerSW({
 });
 
 function onUpdate() {
-  if (
-    hasUnsavedDraft() &&
-    !window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ ระบบบันทึกไว้แล้ว อัปเดตตอนนี้เลยไหม?")
-  ) {
-    return;
-  }
-  flushDraftSave();
-  updateSW(true);
+  confirmAndUpdate(updateSW).catch((e) => console.error("applying the update failed", e));
 }
+
+// Ask the browser not to evict IndexedDB (unsent surveys and photos) under
+// storage pressure. Best-effort: unsupported or refused is fine.
+navigator.storage?.persist?.().catch((e) => console.error("persistent storage request failed", e));
 
 function Root() {
   const [needRefresh, setNeedRefresh] = React.useState(updateReady);
+  // ภายหลัง hides the banner for this session; the update still applies on
+  // the next cold start.
+  const [dismissed, setDismissed] = React.useState(false);
   React.useEffect(() => {
     const listener = () => setNeedRefresh(true);
     updateListeners.add(listener);
@@ -52,12 +53,9 @@ function Root() {
       updateListeners.delete(listener);
     };
   }, []);
-  return (
-    <>
-      {needRefresh && <UpdateBanner onUpdate={onUpdate} />}
-      <App />
-    </>
-  );
+  const banner =
+    needRefresh && !dismissed ? <UpdateBanner onUpdate={onUpdate} onDismiss={() => setDismissed(true)} /> : null;
+  return <App banner={banner} />;
 }
 
 // Restore the saved draft before the first render, but never wait forever.
@@ -86,5 +84,5 @@ Promise.race([
   });
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") flushDraftSave();
+  if (document.visibilityState === "hidden") void flushDraftSave();
 });

@@ -65,9 +65,13 @@ export function PinMap({
   return (
     <div className="rounded-xl overflow-hidden border border-ink-200" style={{ height: 240 }}>
       <MapContainer center={center} zoom={14} style={{ height: "100%", width: "100%" }}>
+        {/* CORS tile requests (OSM allows any origin) give the service worker
+            a readable 200 to cache instead of an opaque response, which
+            browsers count as several MB of quota each. */}
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          crossOrigin="anonymous"
         />
         <ClickHandler onPick={onPick} />
         <RecenterOnChange lat={lat} lng={lng} />

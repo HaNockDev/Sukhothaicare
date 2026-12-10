@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "./db";
 import { loadDraft } from "./draftPersistence";
-import { useDraftStore, hydrateDraft, hasUnsavedDraft, flushDraftSave } from "./store";
+import { useDraftStore, hydrateDraft, hasUnsavedDraft, flushDraftSave, isDraftPersistenceOn } from "./store";
 import { emptyHousehold, type Household } from "./types";
 
 beforeEach(async () => {
@@ -80,6 +80,53 @@ describe("draft persistence in the store", () => {
     useDraftStore.getState().resetDraft();
     await vi.advanceTimersByTimeAsync(1000);
     expect(await loadDraft()).toBeUndefined();
+  });
+
+  // The write is held open so the test sees whether the promise waits for it.
+  async function storeWithSlowSave() {
+    vi.resetModules();
+    const finishers: (() => void)[] = [];
+    const saveDraft = vi.fn(() => new Promise<void>((r) => finishers.push(r)));
+    vi.doMock("./draftPersistence", () => ({ saveDraft, clearDraft: vi.fn(async () => undefined) }));
+    const fresh = await import("./store");
+    vi.doUnmock("./draftPersistence");
+    fresh.hydrateDraft(undefined);
+    return { fresh, saveDraft, finishAll: () => finishers.forEach((f) => f()) };
+  }
+
+  it("flushDraftSave settles only after the pending change is written", async () => {
+    const { fresh, saveDraft, finishAll } = await storeWithSlowSave();
+    fresh.useDraftStore.getState().setDraft((h) => ({ ...h, houseStructure: "stilt_house" }));
+    let settled = false;
+    const flushed = fresh.flushDraftSave().then(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(saveDraft).toHaveBeenCalledTimes(1);
+    expect(settled).toBe(false);
+    finishAll();
+    await flushed;
+    expect(settled).toBe(true);
+  });
+
+  it("flushDraftSave waits for a save that is already running", async () => {
+    const { fresh, saveDraft, finishAll } = await storeWithSlowSave();
+    fresh.useDraftStore.getState().setDraft((h) => ({ ...h, houseStructure: "two_story" }));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(saveDraft).toHaveBeenCalledTimes(1);
+    let settled = false;
+    const flushed = fresh.flushDraftSave().then(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe(false);
+    finishAll();
+    await flushed;
+    expect(settled).toBe(true);
+  });
+
+  it("isDraftPersistenceOn is false until the draft is hydrated", async () => {
+    vi.resetModules();
+    const fresh = await import("./store");
+    expect(fresh.isDraftPersistenceOn()).toBe(false);
+    fresh.hydrateDraft(undefined);
+    expect(fresh.isDraftPersistenceOn()).toBe(true);
   });
 
   it("flushDraftSave writes a pending change immediately", async () => {

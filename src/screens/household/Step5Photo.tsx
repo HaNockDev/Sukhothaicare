@@ -28,8 +28,16 @@ export default function Step5Photo() {
     let room = MAX_PHOTOS - draft.photos.length;
     for (const file of Array.from(files)) {
       if (room-- <= 0) break;
-      const assetId = await addLocalPhoto(draft.householdUuid, await resizeImage(file));
-      setDraft((h) => ({ ...h, photos: [...h.photos, { assetId, caption: "", takenAt: new Date().toISOString() }] }));
+      try {
+        const assetId = await addLocalPhoto(draft.householdUuid, await resizeImage(file));
+        setDraft((h) => ({ ...h, photos: [...h.photos, { assetId, caption: "", takenAt: new Date().toISOString() }] }));
+      } catch (e) {
+        // A file the browser cannot decode, or storage full: say so instead
+        // of silently dropping the photo.
+        console.error("adding photo failed", e);
+        window.alert("เพิ่มรูปไม่สำเร็จ กรุณาลองใหม่");
+        return;
+      }
     }
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, type ReactNode } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
@@ -32,8 +32,11 @@ import AdminUsers from "./screens/admin/AdminUsers";
  * Individual screens handle the mobile-vs-tablet layout split themselves via
  * the `tablet:` breakpoint (>= 768px — see tailwind.config.ts): single-column
  * wizard on a phone, master-detail / multi-column on an iPad.
+ *
+ * `banner` (the update banner) sits above the screens in normal flow, so it
+ * pushes them down instead of covering a screen's header.
  */
-export default function App() {
+export default function App({ banner }: { banner?: ReactNode }) {
   const fontScale = useDraftStore((s) => s.fontScale);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
 
@@ -93,64 +96,67 @@ export default function App() {
     // zoom inflates it, so the two cancel out and it always renders at
     // exactly 100vw x 100vh, whatever fontScale is.
     <div
-      className="bg-white overflow-hidden"
+      className="bg-white overflow-hidden flex flex-col"
       style={{ zoom: fontScale, width: `${100 / fontScale}vw`, height: `${100 / fontScale}vh` }}
     >
-      <HashRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/register" element={<Register />} />
+      {banner}
+      <div className="flex-1 min-h-0">
+        <HashRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/register" element={<Register />} />
 
-          {/* Everything else needs a logged-in, approved surveyor — see
-              RequireApprovedSurveyor, which redirects to /login or
-              /register as appropriate. */}
-          <Route element={<RequireApprovedSurveyor />}>
-            <Route path="/" element={<Main />} />
-            <Route path="/heatmap" element={<Heatmap />} />
+            {/* Everything else needs a logged-in, approved surveyor — see
+                RequireApprovedSurveyor, which redirects to /login or
+                /register as appropriate. */}
+            <Route element={<RequireApprovedSurveyor />}>
+              <Route path="/" element={<Main />} />
+              <Route path="/heatmap" element={<Heatmap />} />
 
-            <Route path="/survey/pin" element={<Step2Pin />} />
-            <Route path="/survey/house-type" element={<Step3HouseType />} />
-            <Route path="/survey/go-bag" element={<Step4GoBag />} />
-            <Route path="/survey/caregivers" element={<StepCaregivers />} />
-            <Route path="/survey/photo" element={<Step5Photo />} />
-            <Route path="/survey/review" element={<Review />} />
+              <Route path="/survey/pin" element={<Step2Pin />} />
+              <Route path="/survey/house-type" element={<Step3HouseType />} />
+              <Route path="/survey/go-bag" element={<Step4GoBag />} />
+              <Route path="/survey/caregivers" element={<StepCaregivers />} />
+              <Route path="/survey/photo" element={<Step5Photo />} />
+              <Route path="/survey/review" element={<Review />} />
 
-            <Route path="/survey/member/1/info" element={<Member1Info />} />
-            <Route path="/survey/member/2/medical" element={<Member2Medical />} />
-            <Route path="/survey/member/3/risk" element={<Member3Risk />} />
-            <Route path="/survey/member/4/evac" element={<Member4Evac />} />
-            <Route path="/survey/member/5/mood" element={<Member5Mood />} />
+              <Route path="/survey/member/1/info" element={<Member1Info />} />
+              <Route path="/survey/member/2/medical" element={<Member2Medical />} />
+              <Route path="/survey/member/3/risk" element={<Member3Risk />} />
+              <Route path="/survey/member/4/evac" element={<Member4Evac />} />
+              <Route path="/survey/member/5/mood" element={<Member5Mood />} />
 
-            {/* NOT reviewer-only: this is also every surveyor's only way to
-                view/edit a household's own data after the initial survey
-                (Main.tsx's household rows link here, on both mobile and
-                tablet) — ApproveDetail.tsx itself hides the approve/reject
-                controls from a non-reviewer, it just isn't the whole
-                screen. Making this reviewer-only blocked surveyors from
-                reaching their own households at all, which broke the
-                "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep. */}
-            <Route path="/approve/:id" element={<ApproveDetail />} />
-          </Route>
+              {/* NOT reviewer-only: this is also every surveyor's only way to
+                  view/edit a household's own data after the initial survey
+                  (Main.tsx's household rows link here, on both mobile and
+                  tablet) — ApproveDetail.tsx itself hides the approve/reject
+                  controls from a non-reviewer, it just isn't the whole
+                  screen. Making this reviewer-only blocked surveyors from
+                  reaching their own households at all, which broke the
+                  "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep. */}
+              <Route path="/approve/:id" element={<ApproveDetail />} />
+            </Route>
 
-          {/* Reviewer-only: approving/rejecting a submitted household (or a
-              new อสม./อปพร. registration) is not a surveyor action — a
-              surveyor can only add/edit/delete their own survey data (item
-              5's explicit feedback). See RequireReviewer for the exact
-              access check; BottomNav/TabletSidebar also hide these tabs
-              from a plain surveyor account, so this is defense-in-depth,
-              not the only place this is enforced (the backend's own
-              requireRole("reviewer") on these endpoints is the real
-              boundary). The approve *queue* (/approve, listing every
-              pending household) stays reviewer-only — a surveyor reaches
-              one specific household only through their own home list,
-              never this shared queue. */}
-          <Route element={<RequireReviewer />}>
-            <Route path="/approve" element={<ApproveList />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-          </Route>
-        </Routes>
-      </HashRouter>
+            {/* Reviewer-only: approving/rejecting a submitted household (or a
+                new อสม./อปพร. registration) is not a surveyor action — a
+                surveyor can only add/edit/delete their own survey data (item
+                5's explicit feedback). See RequireReviewer for the exact
+                access check; BottomNav/TabletSidebar also hide these tabs
+                from a plain surveyor account, so this is defense-in-depth,
+                not the only place this is enforced (the backend's own
+                requireRole("reviewer") on these endpoints is the real
+                boundary). The approve *queue* (/approve, listing every
+                pending household) stays reviewer-only — a surveyor reaches
+                one specific household only through their own home list,
+                never this shared queue. */}
+            <Route element={<RequireReviewer />}>
+              <Route path="/approve" element={<ApproveList />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </div>
     </div>
   );
 }

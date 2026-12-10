@@ -102,6 +102,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
 const SAVE_DEBOUNCE_MS = 400;
 let hydrated = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let lastSave: Promise<void> = Promise.resolve();
 
 function cancelPendingSave() {
   if (saveTimer !== null) clearTimeout(saveTimer);
@@ -111,12 +112,23 @@ function cancelPendingSave() {
 function saveNow() {
   cancelPendingSave();
   const { draft, activeMemberIndex, mode, base } = useDraftStore.getState();
-  persistDraft({ draft, activeMemberIndex, mode, base }).catch((e) => console.error("saving draft failed", e));
+  lastSave = persistDraft({ draft, activeMemberIndex, mode, base }).catch((e) =>
+    console.error("saving draft failed", e)
+  );
 }
 
-/** Writes any debounced draft change immediately (call when the page is hidden). */
-export function flushDraftSave() {
+/**
+ * Writes any debounced draft change immediately (call when the page is
+ * hidden or before a reload). Resolves once the latest write has finished.
+ */
+export function flushDraftSave(): Promise<void> {
   if (hydrated && saveTimer !== null) saveNow();
+  return lastSave;
+}
+
+/** False when the saved draft could not be read at start-up, so nothing is saved this session. */
+export function isDraftPersistenceOn(): boolean {
+  return hydrated;
 }
 
 /**

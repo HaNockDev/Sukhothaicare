@@ -118,9 +118,24 @@ See `Step2Pin.tsx`.
 
 - Every screen writes straight to IndexedDB via `saveHousehold()`, so the app
   is fully usable with zero network from the first screen onward.
-- When there is a connection, `trySyncPendingHouseholds()` in `src/lib/db.ts`
-  sends pending households to `POST /households/sync` and uploads photos to the
-  photo route. The server accepts only the fields a surveyor owns and ignores
+- When there is a connection, `syncAll()` in `src/lib/sync.ts` sends local
+  data in this order:
+  1. Swap: a household still holding a `local:` photo id whose photo was
+     already uploaded gets the server `assetId` first, so a stale local id
+     never overwrites a good one on the server.
+  2. Push: pending households go to `POST /households/sync`, at most 25 per
+     request (the server refuses more than 50).
+  3. Upload: photos of households the server already knows go to the photo
+     route. A 404, 409 `PHOTO_LIMIT`, 413 or 415 is permanent and is not
+     retried; anything else is retried on the next run.
+  4. Re-push: a household whose `local:` id an upload just replaced is pushed
+     again, so a new household with photos reaches the server in two pushes.
+
+  Only one run happens at a time. A call that arrives during a run gets one
+  more pass (at most 3 in total) before it resolves, so a household saved
+  mid-run is pushed before that caller continues. Reviewer accounts never
+  push: `/sync` is surveyor-only, and their decisions go through the PATCH
+  endpoints. The server accepts only the fields a surveyor owns and ignores
   server-owned fields such as `review` (except `draft` or `submitted`),
   `displayCode`, `ownerUserId` and `syncMeta`. Syncing another surveyor's uuid
   returns the item status `"forbidden"`. See `docs/API.md` for the details.
@@ -128,7 +143,8 @@ See `Step2Pin.tsx`.
   expired access token is refreshed once, and concurrent requests share that
   single refresh.
 - Logging out asks for confirmation if any household or photo has not been
-  sent yet, then clears the local data on the device.
+  sent yet, or a survey is in progress, then clears the local data on the
+  device.
 - The service worker caches the app shell (JS/CSS/HTML) and map tiles the user
   has already seen, so a previously viewed area still renders offline. Data
   sync is the IndexedDB layer above, not the service worker.

@@ -35,10 +35,15 @@ export default defineConfig({
           {
             urlPattern: /^https:\/\/[abc]?\.?tile\.openstreetmap\.org\//,
             handler: "CacheFirst",
+            // Both tile layers request with crossOrigin="anonymous" and OSM
+            // answers with Access-Control-Allow-Origin: *, so only real 200s
+            // are cached; opaque (status 0) responses are padded to several
+            // MB of quota each, and that quota is shared with IndexedDB.
+            // purgeOnQuotaError drops this cache first if storage runs out.
             options: {
               cacheName: "osm-tiles",
-              expiration: { maxEntries: 800, maxAgeSeconds: 2592000 },
-              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 800, maxAgeSeconds: 2592000, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

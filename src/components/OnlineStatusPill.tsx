@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db } from "../lib/db";
+import { countPendingHouseholds } from "../lib/localData";
 import { syncAll } from "../lib/sync";
 
 /**
@@ -18,10 +18,9 @@ import { syncAll } from "../lib/sync";
 export function OnlineStatusPill() {
   const [online, setOnline] = useState(navigator.onLine);
   const [syncing, setSyncing] = useState(false);
-  const unsyncedCount = useLiveQuery(
-    () => db.households.filter((h) => h.syncMeta.syncedAt === null).count(),
-    []
-  ) ?? 0;
+  // The household count the logout warning uses: unsynced households plus
+  // households with a referenced photo not yet uploaded.
+  const pendingCount = useLiveQuery(() => countPendingHouseholds(), []) ?? 0;
 
   useEffect(() => {
     const goOnline = () => setOnline(true);
@@ -35,7 +34,7 @@ export function OnlineStatusPill() {
   }, []);
 
   useEffect(() => {
-    if (!online || unsyncedCount === 0) return;
+    if (!online || pendingCount === 0) return;
     let cancelled = false;
     setSyncing(true);
     syncAll().finally(() => {
@@ -47,7 +46,7 @@ export function OnlineStatusPill() {
     // Re-run whenever we come online or the pending count changes (e.g. a
     // new household was just saved while already online).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online, unsyncedCount]);
+  }, [online, pendingCount]);
 
   // Kept short on purpose: this pill lives in an already-tight header row
   // (logo + title + this + the A-/A+ control), so it can't afford a long
@@ -56,7 +55,7 @@ export function OnlineStatusPill() {
   // still shows in the banner Main.tsx renders just below when it's > 0,
   // so nothing is lost by leaving it out of this pill.
   const label = !online ? "ออฟไลน์" : syncing ? "กำลังส่ง" : "ออนไลน์";
-  const dotClass = !online ? "bg-ink-400" : syncing || unsyncedCount > 0 ? "bg-pending-text" : "bg-success";
+  const dotClass = !online ? "bg-ink-400" : syncing || pendingCount > 0 ? "bg-pending-text" : "bg-success";
 
   return (
     <div className="flex items-center gap-1 flex-shrink-0 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1">
