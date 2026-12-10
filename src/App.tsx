@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
-import { trySyncPendingHouseholds, pullHouseholdReviewUpdates } from "./lib/db";
+import { trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
 import { hasSession, refreshProfile } from "./lib/auth";
+import { getProfile, isReviewer } from "./lib/authProfile";
 import Main from "./screens/Main";
 import Heatmap from "./screens/Heatmap";
 import Step2Pin from "./screens/household/Step2Pin";
@@ -42,8 +43,15 @@ export default function App() {
     // trySyncPendingHouseholds only pushes, so without this a household a
     // reviewer approved/rejected from another device stays stuck showing
     // "รอ sync" forever on the surveyor's own phone. See lib/db.ts.
+    // A reviewer account needs every household in the system pulled down
+    // too (see lib/db.ts#pullAllHouseholdsForReviewer) — without it, a
+    // reviewer's own local IndexedDB only ever has whatever it happened to
+    // survey itself, which for a real reviewer device is nothing at all.
     const syncThenPull = () => {
-      trySyncPendingHouseholds().finally(() => pullHouseholdReviewUpdates());
+      trySyncPendingHouseholds().finally(() => {
+        pullHouseholdReviewUpdates();
+        if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
+      });
     };
     syncThenPull();
     window.addEventListener("online", syncThenPull);

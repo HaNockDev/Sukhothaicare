@@ -107,3 +107,37 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
   }
   return { checked: synced.length, updated };
 }
+
+// A reviewer needs to see every household in the system to review it — not
+// just ones that happen to already be in this device's local IndexedDB.
+// Every other function in this file only ever touches records that are
+// already here (trySyncPendingHouseholds pushes what this device created;
+// pullHouseholdReviewUpdates only refreshes an *existing* local record's
+// review state). Nothing anywhere ever brought in a household this device
+// never created itself — which is fine for a surveyor (their own local data
+// is everything they need), but means a reviewer logging in on their own
+// phone, one that's never been used to survey anything, would see zero
+// households: ApproveList.tsx and Main.tsx's reviewer view both just query
+// local Dexie. This is the other half of that: a full upsert of every
+// household the server will hand back for this account (which, for a
+// reviewer token, is every household — see the backend's GET /households
+// scoping), not just a merge into records that already exist locally.
+export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; error?: string }> {
+  if (!navigator.onLine || !apiConfigured) return { count: 0 };
+  const result = await fetchHouseholds();
+  if (!result.ok) return { count: 0, error: result.error };
+
+  const local = await db.households.toArray();
+  const localByUuid = new Map(local.map((h) => [h.householdUuid, h]));
+
+  for (const server of result.data) {
+    const existing = localByUuid.get(server.householdUuid);
+    // A record with local edits not yet pushed (syncMeta.syncedAt === null)
+    // is left alone — same rule as pullHouseholdReviewUpdates, so this
+    // never clobbers unsynced work. Everything else is a straight upsert
+    // from the server's copy, which is the source of truth once synced.
+    if (existing && existing.syncMeta.syncedAt === null) continue;
+    await db.households.put(server);
+  }
+  return { count: result.data.length };
+}
