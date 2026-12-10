@@ -1,7 +1,8 @@
 import { WizardShell } from "../../components/WizardShell";
-import { Section, TextInput, CheckboxRow } from "../../components/FormPrimitives";
+import { Section, TextInput, AutocompleteInput, CheckboxRow } from "../../components/FormPrimitives";
 import { MemberTabs } from "../../components/MemberTabs";
 import { useDraftStore } from "../../lib/store";
+import { PERSON_PREFIXES } from "../../data/personPrefixes";
 
 export default function Member1Info() {
   const { draft, activeMemberIndex, updateActiveMember } = useDraftStore();
@@ -17,6 +18,15 @@ export default function Member1Info() {
       progress={{ current: 1, total: 5 }}
       extra={<MemberTabs />}
     >
+      <Section title="คำนำหน้าชื่อ" hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้">
+        <AutocompleteInput
+          value={m.prefix}
+          onChange={(v) => updateActiveMember((x) => ({ ...x, prefix: v }))}
+          options={PERSON_PREFIXES}
+          placeholder="เช่น นาย, นาง, เด็กชาย"
+        />
+      </Section>
+
       {/* Item 6: first/last name stored separately instead of one free-text name field */}
       <div className="grid grid-cols-2 gap-3">
         <Section title="ชื่อ" required>

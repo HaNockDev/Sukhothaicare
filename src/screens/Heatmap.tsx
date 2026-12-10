@@ -34,10 +34,55 @@ export default function Heatmap() {
   const mapRef = useRef<L.Map | null>(null);
   const heatLayerRef = useRef<L.HeatLayer | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
+  const meMarkerRef = useRef<L.CircleMarker | null>(null);
 
   const [showServerApproved, setShowServerApproved] = useState(false);
   const [serverFeatures, setServerFeatures] = useState<ServerFeature[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
+  // Item 2: "ตำแหน่งปัจจุบันมีให้กดในส่วนแผนที่ด้วย" — same
+  // navigator.geolocation pattern as Step2Pin's "ใช้ตำแหน่งปัจจุบัน"
+  // button, but recentering this screen's Leaflet map instead of moving a
+  // pin, since there's no household being edited here.
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError("อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง");
+      return;
+    }
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { latitude, longitude } = pos.coords;
+        mapRef.current?.setView([latitude, longitude], 15);
+        if (meMarkerRef.current) {
+          meMarkerRef.current.setLatLng([latitude, longitude]);
+        } else if (mapRef.current) {
+          meMarkerRef.current = L.circleMarker([latitude, longitude], {
+            radius: 7,
+            color: "#fff",
+            weight: 2,
+            fillColor: "#0A6CBF",
+            fillOpacity: 1,
+          })
+            .bindTooltip("ตำแหน่งของคุณ")
+            .addTo(mapRef.current);
+        }
+      },
+      (err) => {
+        setLocating(false);
+        setLocationError(
+          err.code === err.PERMISSION_DENIED
+            ? "ไม่ได้รับอนุญาตให้เข้าถึงตำแหน่ง กรุณาอนุญาตการใช้ตำแหน่งในเบราว์เซอร์"
+            : "ไม่สามารถระบุตำแหน่งได้ ลองใหม่อีกครั้ง"
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   const localHouseholds = useLiveQuery(() => db.households.toArray(), []) ?? [];
 
@@ -147,6 +192,23 @@ export default function Heatmap() {
 
         <div className="flex-1 min-h-0 relative">
           <div ref={mapElRef} className="absolute inset-0" />
+          <button
+            type="button"
+            onClick={useCurrentLocation}
+            disabled={locating}
+            aria-label="ใช้ตำแหน่งปัจจุบัน"
+            className="absolute bottom-4 right-4 z-[1000] w-11 h-11 rounded-full bg-white shadow-lg border border-ink-100 flex items-center justify-center text-primary disabled:opacity-60"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+          </button>
+          {locationError && (
+            <div className="absolute bottom-[72px] right-4 left-4 z-[1000] bg-white border border-danger/30 rounded-xl px-3 py-2 text-[11px] text-danger shadow-card">
+              {locationError}
+            </div>
+          )}
         </div>
       </div>
     </AppShell>

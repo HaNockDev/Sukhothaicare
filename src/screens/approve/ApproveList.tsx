@@ -46,7 +46,7 @@ export default function ApproveList() {
                   }
                   title={householdTitle(h)}
                   subtitle={householdSubtitle(h)}
-                  trailing={<StatusPill status={h.review.status} />}
+                  trailing={<StatusPill status={h.review.status} unsynced={h.syncMeta.syncedAt === null} />}
                 />
               ))}
             </InsetList>

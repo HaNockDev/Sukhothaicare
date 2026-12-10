@@ -1,12 +1,20 @@
-import { Section } from "./FormPrimitives";
+import { Section, SearchableSelect } from "./FormPrimitives";
 import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from "../lib/thaiAddress";
 
 /**
- * Three dependent dropdowns — จังหวัด → อำเภอ → ตำบล — reading from the
+ * Three dependent pickers — จังหวัด → อำเภอ → ตำบล — reading from the
  * standard Thai administrative-division dataset (lib/thaiAddress.ts), per
  * item 5. Picking a subdistrict also fills in its postal code automatically.
  * Changing an earlier level clears the ones after it, same as every other
  * cascading-address picker (Shopee, government e-service forms, etc.).
+ *
+ * Built on SearchableSelect (type-to-filter, custom-rendered list) rather
+ * than a native <select> — item 3 asked for จังหวัด specifically to work
+ * like the "โรงพยาบาล" autocomplete (77 provinces is a long list to scroll
+ * natively), and item 4 is that อำเภอ/ตำบล's *list* text was still small
+ * even after the closed-trigger font-size fix, which a native <select>'s
+ * OS-drawn dropdown can't take CSS for — this list is plain markup, so its
+ * text size is fully ours to control, for all three levels alike.
  */
 export function ThaiAddressPicker({
   provinceCode,
@@ -23,71 +31,40 @@ export function ThaiAddressPicker({
   const districts = listDistricts(provinceCode);
   const subdistricts = listSubdistricts(provinceCode, districtCode);
 
-  // Native <select> text-size: the OPEN dropdown list is drawn by the
-  // OS/browser's own picker UI on most mobile browsers, which does not
-  // pick up the app's CSS `zoom`-based font-size control (store.ts's
-  // fontScale) — so this has to actually be legible on its own rather
-  // than relying on the A+/A- control to enlarge it. 16px also avoids
-  // iOS Safari's "zoom in on focus" behavior, which anything under 16px
-  // triggers on a form field.
-  const selectClass =
-    "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-base text-ink-900 tablet:py-3 bg-white disabled:bg-ink-50 disabled:text-ink-400";
-
   return (
     <div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">
       <Section title="จังหวัด" required>
-        <select
-          className={selectClass}
-          value={provinceCode ?? ""}
-          onChange={(e) =>
-            onChange({ provinceCode: e.target.value || null, districtCode: null, subdistrictCode: null, postalCode: "" })
-          }
-        >
-          <option value="">เลือกจังหวัด</option>
-          {provinces.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <SearchableSelect
+          value={provinceCode}
+          options={provinces.map((p) => ({ code: p.code, name: p.name }))}
+          placeholder="พิมพ์เพื่อค้นหาจังหวัด"
+          onChange={(code) => onChange({ provinceCode: code, districtCode: null, subdistrictCode: null, postalCode: "" })}
+        />
       </Section>
 
       <Section title="อำเภอ / เขต" required>
-        <select
-          className={selectClass}
-          value={districtCode ?? ""}
+        <SearchableSelect
+          value={districtCode}
+          options={districts.map((d) => ({ code: d.code, name: d.name }))}
+          placeholder="พิมพ์เพื่อค้นหาอำเภอ"
           disabled={!provinceCode}
-          onChange={(e) =>
-            onChange({ provinceCode, districtCode: e.target.value || null, subdistrictCode: null, postalCode: "" })
-          }
-        >
-          <option value="">{provinceCode ? "เลือกอำเภอ" : "เลือกจังหวัดก่อน"}</option>
-          {districts.map((d) => (
-            <option key={d.code} value={d.code}>
-              {d.name}
-            </option>
-          ))}
-        </select>
+          disabledPlaceholder="เลือกจังหวัดก่อน"
+          onChange={(code) => onChange({ provinceCode, districtCode: code, subdistrictCode: null, postalCode: "" })}
+        />
       </Section>
 
       <Section title="ตำบล / แขวง" required>
-        <select
-          className={selectClass}
-          value={subdistrictCode ?? ""}
+        <SearchableSelect
+          value={subdistrictCode}
+          options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
+          placeholder="พิมพ์เพื่อค้นหาตำบล"
           disabled={!districtCode}
-          onChange={(e) => {
-            const code = e.target.value || null;
+          disabledPlaceholder="เลือกอำเภอก่อน"
+          onChange={(code) => {
             const sub = findSubdistrict(provinceCode, districtCode, code);
             onChange({ provinceCode, districtCode, subdistrictCode: code, postalCode: sub?.zipcode ?? "" });
           }}
-        >
-          <option value="">{districtCode ? "เลือกตำบล" : "เลือกอำเภอก่อน"}</option>
-          {subdistricts.map((s) => (
-            <option key={s.code} value={s.code}>
-              {s.name}
-            </option>
-          ))}
-        </select>
+        />
       </Section>
     </div>
   );

@@ -1,5 +1,5 @@
 import { WizardShell } from "../../components/WizardShell";
-import { Section, AutocompleteInput, PillGroup } from "../../components/FormPrimitives";
+import { Section, AutocompleteInput, RadioCardGroup } from "../../components/FormPrimitives";
 import { MemberTabs } from "../../components/MemberTabs";
 import { useDraftStore } from "../../lib/store";
 import { SUKHOTHAI_AREA_HOSPITALS } from "../../data/hospitals";
@@ -35,8 +35,12 @@ export default function Member2Medical() {
         />
       </Section>
 
+      {/* Item 6: matches the "สถานะถุงยังชีพ" widget style (Step4GoBag.tsx)
+          instead of PillGroup's chips — full-width rows with a radio
+          circle, easier to scan and tap than a wrap of small chips when
+          there are 5 options. */}
       <Section title="สิทธิการรักษา" required>
-        <PillGroup options={INSURANCE as any} value={m.insuranceType as any} onChange={(v) => updateActiveMember((x) => ({ ...x, insuranceType: v }))} />
+        <RadioCardGroup options={INSURANCE as any} value={m.insuranceType as any} onChange={(v) => updateActiveMember((x) => ({ ...x, insuranceType: v }))} />
       </Section>
     </WizardShell>
   );

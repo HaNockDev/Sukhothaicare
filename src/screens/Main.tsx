@@ -6,6 +6,7 @@ import { useDraftStore } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
 import { getProfile, isReviewer } from "../lib/authProfile";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
+import { findDistrict, findSubdistrict } from "../lib/thaiAddress";
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { AppShell } from "../components/AppShell";
 import { OnlineStatusPill } from "../components/OnlineStatusPill";
@@ -13,6 +14,7 @@ import { RoleBadge } from "../components/RoleBadge";
 import { HouseIcon } from "../components/HouseIcon";
 import { SegmentedControl } from "../components/ios/SegmentedControl";
 import { LargeTitleBar } from "../components/ios/LargeTitleBar";
+import { SearchableSelect } from "../components/FormPrimitives";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved" | "rejected";
 
@@ -46,6 +48,14 @@ export default function Main() {
   const reviewer = isReviewer(getProfile());
   const { resetDraft, setDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
+  // Item 1: a finer-grained area filter alongside the status/risk one
+  // above — independent dimensions, so both can be active together
+  // (e.g. "รอตรวจ" + a specific ตำบล). Options are built from whatever
+  // districts/subdistricts actually appear in the loaded households
+  // (below), not the full nationwide dataset, so there's never a filter
+  // option that would just show an empty list.
+  const [districtFilter, setDistrictFilter] = useState<string | null>(null);
+  const [subdistrictFilter, setSubdistrictFilter] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -53,12 +63,30 @@ export default function Main() {
   const households = useLiveQuery(() => db.households.orderBy("syncMeta.lastModifiedAt").reverse().toArray(), []) ?? [];
   const unsyncedCount = households.filter((h) => h.syncMeta.syncedAt === null).length;
 
+  const districtOptions = Array.from(
+    new Map(
+      households
+        .filter((h) => h.districtCode)
+        .map((h) => [h.districtCode as string, findDistrict(h.provinceCode, h.districtCode)?.name ?? h.districtCode as string])
+    ).entries()
+  ).map(([code, name]) => ({ code, name }));
+
+  const subdistrictOptions = Array.from(
+    new Map(
+      households
+        .filter((h) => h.subdistrictCode && (!districtFilter || h.districtCode === districtFilter))
+        .map((h) => [h.subdistrictCode as string, findSubdistrict(h.provinceCode, h.districtCode, h.subdistrictCode)?.name ?? h.subdistrictCode as string])
+    ).entries()
+  ).map(([code, name]) => ({ code, name }));
+
   const filtered = households.filter((h) => {
-    if (filter === "pending_review") return h.review.status === "pending_review" || h.review.status === "submitted";
-    if (filter === "approved") return h.review.status === "approved";
-    if (filter === "rejected") return h.review.status === "rejected";
-    if (filter === "critical_red") return h.members.some((m) => m.riskLevel === "critical_red");
-    if (filter === "unsynced") return h.syncMeta.syncedAt === null;
+    if (filter === "pending_review" && !(h.review.status === "pending_review" || h.review.status === "submitted")) return false;
+    if (filter === "approved" && h.review.status !== "approved") return false;
+    if (filter === "rejected" && h.review.status !== "rejected") return false;
+    if (filter === "critical_red" && !h.members.some((m) => m.riskLevel === "critical_red")) return false;
+    if (filter === "unsynced" && h.syncMeta.syncedAt !== null) return false;
+    if (districtFilter && h.districtCode !== districtFilter) return false;
+    if (subdistrictFilter && h.subdistrictCode !== subdistrictFilter) return false;
     return true;
   });
 
@@ -201,6 +229,29 @@ export default function Main() {
           <SegmentedControl options={FILTERS} value={filter} onChange={setFilter} />
         </div>
 
+        {/* Item 1: area filter — only shown once there's more than one
+            district among the loaded households, since a single-district
+            dataset has nothing to filter by. */}
+        {districtOptions.length > 0 && (
+          <div className="flex-shrink-0 px-4 pb-2.5 tablet:px-8 grid grid-cols-2 gap-2">
+            <SearchableSelect
+              value={districtFilter}
+              options={[{ code: "", name: "ทุกอำเภอ" }, ...districtOptions]}
+              placeholder="กรองตามอำเภอ"
+              onChange={(code) => {
+                setDistrictFilter(code || null);
+                setSubdistrictFilter(null);
+              }}
+            />
+            <SearchableSelect
+              value={subdistrictFilter}
+              options={[{ code: "", name: "ทุกตำบล" }, ...subdistrictOptions]}
+              placeholder="กรองตามตำบล"
+              onChange={(code) => setSubdistrictFilter(code || null)}
+            />
+          </div>
+        )}
+
         {/* body: list (+ detail pane on tablet) — shared between both
             roles; `households` is sourced differently per role (this
             device's own survey work vs. every household in the system,
@@ -241,7 +292,7 @@ export default function Main() {
                       </div>
                       <div className="text-[11px] text-ink-400 mt-0.5 truncate">{householdSubtitle(h)}</div>
                     </div>
-                    <StatusPill status={h.review.status} />
+                    <StatusPill status={h.review.status} unsynced={h.syncMeta.syncedAt === null} />
                   </div>
                 </button>
               ))}
@@ -258,7 +309,7 @@ export default function Main() {
                   </div>
                   <RiskDot level={householdRiskLevel(selected)} />
                   <h2 className="text-lg font-bold text-ink-900">{householdTitle(selected)}</h2>
-                  <StatusPill status={selected.review.status} />
+                  <StatusPill status={selected.review.status} unsynced={selected.syncMeta.syncedAt === null} />
                 </div>
                 <div className="text-[13px] text-ink-500 mb-4">{householdSubtitle(selected)}</div>
                 <div className="bg-white rounded-xl shadow-card p-4 mb-3">

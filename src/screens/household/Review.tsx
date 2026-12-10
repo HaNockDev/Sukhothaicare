@@ -89,7 +89,7 @@ export default function Review() {
           </Card>
 
           <div className="flex items-center gap-2 text-[11.5px] text-ink-400 justify-center py-2">
-            <StatusPill status="draft" /> จะเปลี่ยนเป็น "รอ sync" หลังกดบันทึก
+            <StatusPill status="draft" /> จะเปลี่ยนเป็น "รอตรวจสอบ" หลังกดบันทึก (ซิงก์ขึ้นระบบกลางให้อัตโนมัติ)
           </div>
         </div>
       </div>

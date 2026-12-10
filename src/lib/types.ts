@@ -27,6 +27,12 @@ export type MoodCategory =
 
 export interface VulnerableMember {
   memberId: string; // uuid, local key within the household
+  // คำนำหน้าชื่อ — free text with suggestions (AutocompleteInput), not a
+  // closed enum like the surveyor's own prefix (lib/namePrefixes.ts):
+  // a general population survey runs into prefixes that list doesn't
+  // cover (เด็กชาย/เด็กหญิง, คุณ, พระ, cremated/ยศ, ...), so this stays
+  // free text with common ones offered as suggestions.
+  prefix: string;
   firstName: string;
   lastName: string;
   memberContact: string; // phone or LINE ID of the vulnerable person themself
@@ -153,9 +159,9 @@ export interface AuditLogEntry {
   source: "survey_app_offline" | "review_portal" | "admin_correction";
 }
 
-/** Display helper — firstName/lastName are stored separately (item 6), join them for anywhere that still shows one name. */
-export function memberFullName(m: Pick<VulnerableMember, "firstName" | "lastName">): string {
-  return `${m.firstName} ${m.lastName}`.trim();
+/** Display helper — firstName/lastName are stored separately (item 6), join them (plus prefix, if set) for anywhere that still shows one name. */
+export function memberFullName(m: Pick<VulnerableMember, "firstName" | "lastName"> & Partial<Pick<VulnerableMember, "prefix">>): string {
+  return `${m.prefix ? m.prefix + " " : ""}${m.firstName} ${m.lastName}`.trim();
 }
 
 export function surveyorFullName(s: Pick<Household["surveyor"], "firstName" | "lastName">): string {
@@ -239,6 +245,7 @@ export function householdDerivedReviewStatus(
 export function emptyMember(): VulnerableMember {
   return {
     memberId: crypto.randomUUID(),
+    prefix: "",
     firstName: "",
     lastName: "",
     memberContact: "",
