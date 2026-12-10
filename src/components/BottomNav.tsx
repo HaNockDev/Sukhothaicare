@@ -52,6 +52,16 @@ const TABS: { key: Tab; to: string; label: string; icon: React.ReactNode }[] = [
  * to approve anything (item 5's explicit feedback). RequireReviewer
  * blocks both routes themselves too, this just keeps a surveyor from
  * seeing tabs that would bounce them straight back out.
+ *
+ * Redesigned as a floating pill per the attached Material reference
+ * ("floating toolbar" — a rounded bar with its own elevation, inset from
+ * the screen edges, rather than a flush docked bar spanning full-width).
+ * Deliberately kept *in normal flow* (flex-shrink-0 on the outer wrapper)
+ * rather than `fixed` — it still reserves the same vertical space in
+ * AppShell's layout as the old docked bar did, so every screen that
+ * relies on that space (Main's FAB clearance, scroll padding on
+ * ApproveList/AdminUsers/Heatmap) keeps working unchanged; only the
+ * visual shape changed, not the layout contract.
  */
 export function BottomNav({ active }: { active: Tab }) {
   const navigate = useNavigate();
@@ -59,22 +69,29 @@ export function BottomNav({ active }: { active: Tab }) {
     ? TABS
     : TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
   return (
-    <div className="tablet:hidden flex-shrink-0 bg-white border-t border-ink-100 px-6 py-2 pb-5 flex items-center justify-around">
-      {visibleTabs.map((t) => {
-        const isActive = t.key === active;
-        return (
-          <button
-            key={t.key}
-            onClick={() => navigate(t.to)}
-            className={`flex flex-col items-center gap-0.5 ${isActive ? "text-primary" : "text-ink-400"}`}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              {t.icon}
-            </svg>
-            <span className="text-[9.5px] font-semibold">{t.label}</span>
-          </button>
-        );
-      })}
+    <div className="tablet:hidden flex-shrink-0 px-3 pt-1 pb-3">
+      <div
+        className="bg-white rounded-full border border-ink-100 px-2 py-1.5 flex items-center justify-around"
+        style={{ boxShadow: "0 10px 28px rgba(28,28,30,0.14)" }}
+      >
+        {visibleTabs.map((t) => {
+          const isActive = t.key === active;
+          return (
+            <button
+              key={t.key}
+              onClick={() => navigate(t.to)}
+              className={`flex flex-col items-center gap-0.5 flex-1 rounded-full py-1.5 ${
+                isActive ? "text-primary bg-primary-tint" : "text-ink-400"
+              }`}
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                {t.icon}
+              </svg>
+              <span className="text-[9px] font-semibold">{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

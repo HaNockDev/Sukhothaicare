@@ -12,7 +12,7 @@ import { OnlineStatusPill } from "../components/OnlineStatusPill";
 import { RoleBadge } from "../components/RoleBadge";
 import { HouseIcon } from "../components/HouseIcon";
 import { SegmentedControl } from "../components/ios/SegmentedControl";
-import appLogo from "../assets/login-logo-framed.jpg";
+import { LargeTitleBar } from "../components/ios/LargeTitleBar";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved" | "rejected";
 
@@ -153,36 +153,26 @@ export default function Main() {
   return (
     <AppShell active="home">
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
-        {/* Item 2: custom app bar (replaces the generic LargeTitleBar here) —
-            a real logo, "Sukhothaicare" now small/secondary with the
-            actual app purpose ("ระบบเก็บข้อมูลกลุ่มเปราะบาง") large, and the
-            online pill / role badge / font control realigned into one row
-            instead of being squeezed into LargeTitleBar's single trailing
-            slot. */}
-        <div className="flex-shrink-0 bg-white/90 backdrop-blur border-b border-ink-100 px-4 pt-3 pb-3 tablet:px-8">
-          <div className="flex items-center justify-end gap-1.5 mb-2.5">
-            <RoleBadge />
-            <OnlineStatusPill />
-            <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
-              <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold">
-                &minus;
-              </button>
-              <span className="text-[9px] text-ink-500 font-semibold px-0.5">A {Math.round(fontScale * 100)}%</span>
-              <button onClick={() => bumpFont(0.1)} className="w-[18px] h-[18px] text-ink-500 text-xs font-bold">
-                A+
-              </button>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img src={appLogo} alt="" className="w-10 h-10 rounded-xl object-cover flex-shrink-0 shadow-card" />
-            <div className="min-w-0">
-              <div className="text-[10.5px] font-semibold text-ink-400 tracking-wide truncate">Sukhothaicare</div>
-              <div className="text-[19px] font-bold text-ink-900 tracking-tight truncate leading-tight">
-                ระบบเก็บข้อมูลกลุ่มเปราะบาง
+        <LargeTitleBar
+          greeting
+          title="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
+          subtitle="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
+          trailing={
+            <>
+              <RoleBadge />
+              <OnlineStatusPill />
+              <div className="flex items-center gap-0.5 bg-white/15 border border-white/20 rounded-full px-1.5 py-1 flex-shrink-0">
+                <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-white text-[11px] font-bold">
+                  &minus;
+                </button>
+                <span className="text-[9px] text-white font-semibold px-0.5">A {Math.round(fontScale * 100)}%</span>
+                <button onClick={() => bumpFont(0.1)} className="w-[18px] h-[18px] text-white text-xs font-bold">
+                  A+
+                </button>
               </div>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {!reviewer && unsyncedCount > 0 && (
           <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2">
