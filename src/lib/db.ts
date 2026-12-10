@@ -5,6 +5,11 @@ import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
 // A photo taken offline, kept as a Blob until it can be uploaded. `uploaded`
 // is 0/1 (booleans are not valid IndexedDB keys); `failed` marks a permanent
 // rejection (PHOTO_LIMIT) that must not be retried.
+export interface DraftRow {
+  key: string;
+  value: { draft: Household; activeMemberIndex: number };
+}
+
 export interface PhotoRow {
   id: string;
   householdUuid: string;
@@ -20,6 +25,7 @@ class SukhothaiCareDB extends Dexie {
   households!: Table<Household, string>;
   auditLog!: Table<AuditLogEntry, number>;
   photos!: Table<PhotoRow, string>;
+  drafts!: Table<DraftRow, string>;
 
   constructor() {
     super("sukhothaicare");
@@ -34,11 +40,13 @@ class SukhothaiCareDB extends Dexie {
       households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
       auditLog: "++id, householdUuid, changedAt",
     });
-    // v3: photos taken in the wizard are stored as Blobs so they survive reloads.
+    // v3: photos taken in the wizard are stored as Blobs so they survive reloads;
+    // drafts keeps the in-progress survey (key "current") across reloads.
     this.version(3).stores({
       households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
       auditLog: "++id, householdUuid, changedAt",
       photos: "id, householdUuid, uploaded",
+      drafts: "key",
     });
   }
 }

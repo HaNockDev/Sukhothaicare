@@ -1,5 +1,6 @@
 import { db, saveHousehold } from "./db";
 import { uploadPhoto } from "./api";
+import { DRAFT_KEY } from "./draftPersistence";
 
 export const MAX_PHOTOS = 6;
 
@@ -66,5 +67,30 @@ async function doUpload() {
     });
     uploaded++;
   }
+  await deleteSettledPhotoRows();
   return { uploaded, failed };
+}
+
+// An uploaded row is only dead weight once nothing can still point at it:
+// no household or persisted draft references `local:<id>`, and its household
+// has synced with the server id in place (an unsynced household may still be
+// edited or re-sent with a local ref).
+async function deleteSettledPhotoRows() {
+  await db.transaction("rw", db.photos, db.households, db.drafts, async () => {
+    const rows = await db.photos.where("uploaded").equals(1).toArray();
+    if (rows.length === 0) return;
+    const households = await db.households.toArray();
+    const byUuid = new Map(households.map((h) => [h.householdUuid, h]));
+    const draft = (await db.drafts.get(DRAFT_KEY))?.value.draft;
+    for (const row of rows) {
+      const localId = LOCAL_PREFIX + row.id;
+      if (!row.serverAssetId) continue;
+      if (households.some((h) => h.photos.some((p) => p.assetId === localId))) continue;
+      if (draft?.photos.some((p) => p.assetId === localId)) continue;
+      const owner = byUuid.get(row.householdUuid);
+      if (!owner || owner.syncMeta.syncedAt === null) continue;
+      if (!owner.photos.some((p) => p.assetId === row.serverAssetId)) continue;
+      await db.photos.delete(row.id);
+    }
+  });
 }

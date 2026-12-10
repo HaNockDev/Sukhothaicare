@@ -10,6 +10,7 @@ vi.mock("./api", () => ({
 import { uploadPhoto } from "./api";
 import { db } from "./db";
 import { addLocalPhoto, getLocalPhoto, uploadPendingPhotos } from "./photos";
+import { saveDraft } from "./draftPersistence";
 import { emptyHousehold } from "./types";
 
 const mockUpload = vi.mocked(uploadPhoto);
@@ -18,6 +19,7 @@ beforeEach(async () => {
   mockUpload.mockReset();
   await db.households.clear();
   await db.photos.clear();
+  await db.drafts.clear();
 });
 
 async function syncedHouseholdWithPhoto() {
@@ -96,5 +98,53 @@ describe("local photos", () => {
 
     expect(await uploadPendingPhotos()).toEqual({ uploaded: 0, failed: 0 });
     expect(mockUpload).not.toHaveBeenCalled();
+  });
+});
+
+describe("uploaded photo row cleanup", () => {
+  // Uploads the photo, then marks the household synced again (as a real sync would).
+  async function uploadedAndResynced() {
+    const { h, assetId } = await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
+    await uploadPendingPhotos();
+    return { h, assetId, rowId: assetId.slice(6) };
+  }
+  async function markSynced(uuid: string) {
+    const cur = (await db.households.get(uuid))!;
+    cur.syncMeta.syncedAt = "2026-02-01T00:00:00Z";
+    await db.households.put(cur);
+  }
+
+  it("deletes a row once the synced household holds the server id", async () => {
+    const { h, rowId } = await uploadedAndResynced();
+    await markSynced(h.householdUuid);
+    await uploadPendingPhotos();
+    expect(await db.photos.get(rowId)).toBeUndefined();
+  });
+
+  it("keeps the row while its household is still pending sync", async () => {
+    const { rowId } = await uploadedAndResynced();
+    await uploadPendingPhotos();
+    expect(await db.photos.get(rowId)).toBeDefined();
+  });
+
+  it("keeps the row while the persisted draft references it", async () => {
+    const { h, assetId, rowId } = await uploadedAndResynced();
+    await markSynced(h.householdUuid);
+    const draft = emptyHousehold();
+    draft.photos = [{ assetId, caption: "", takenAt: "" }];
+    await saveDraft({ draft, activeMemberIndex: 0 });
+    await uploadPendingPhotos();
+    expect(await db.photos.get(rowId)).toBeDefined();
+  });
+
+  it("keeps the row while a household still references the local id", async () => {
+    const { h, assetId, rowId } = await uploadedAndResynced();
+    await markSynced(h.householdUuid);
+    const other = emptyHousehold();
+    other.photos = [{ assetId, caption: "", takenAt: "" }];
+    await db.households.put(other);
+    await uploadPendingPhotos();
+    expect(await db.photos.get(rowId)).toBeDefined();
   });
 });

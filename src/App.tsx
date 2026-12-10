@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useReducer } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
 import { trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
@@ -35,6 +35,7 @@ import AdminUsers from "./screens/admin/AdminUsers";
  */
 export default function App() {
   const fontScale = useDraftStore((s) => s.fontScale);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
     // Best-effort background sync: on load and whenever the device comes
@@ -64,12 +65,12 @@ export default function App() {
     // after someone last logged in (accessRole, when the admin panel
     // shipped) shows up without forcing them to log out and back in. The
     // nav reads the cached profile directly rather than through React
-    // state, so a one-time reload (only when something actually changed)
-    // is what actually gets a newly-granted reviewer's admin tab to show
-    // up — see lib/auth.ts#refreshProfile.
+    // state, so a one-time rerender of the whole tree (only when something
+    // actually changed) is what gets a newly-granted reviewer's admin tab
+    // to show up, without a page reload that would interrupt a survey — see lib/auth.ts#refreshProfile.
     if (hasSession()) {
       refreshProfile().then((changed) => {
-        if (changed) window.location.reload();
+        if (changed) rerender();
       });
     }
 

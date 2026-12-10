@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       // Registered explicitly in main.tsx instead (so it can also poll for
       // updates while the app stays open) — injectRegister:false stops
       // vite-plugin-pwa from additionally auto-injecting its own

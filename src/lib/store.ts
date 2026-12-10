@@ -1,5 +1,10 @@
 import { create } from "zustand";
 import { emptyHousehold, emptyMember, type Household, type VulnerableMember } from "./types";
+import {
+  saveDraft as persistDraft,
+  clearDraft as clearPersistedDraft,
+  type PersistedDraft,
+} from "./draftPersistence";
 
 interface DraftState {
   draft: Household;
@@ -43,7 +48,13 @@ export const useDraftStore = create<DraftState>((set, get) => ({
 
   setDraft: (updater) => set((s) => ({ draft: updater(s.draft) })),
 
-  resetDraft: () => set({ draft: emptyHousehold(), activeMemberIndex: 0 }),
+  resetDraft: () => {
+    set({ draft: emptyHousehold(), activeMemberIndex: 0 });
+    // The subscription below just queued a save of the empty draft; drop it
+    // and delete the persisted copy so a finished draft stops pinning photos.
+    cancelPendingSave();
+    clearPersistedDraft().catch((e) => console.error("clearing draft failed", e));
+  },
 
   loadDraft: (h) => set({ draft: h, activeMemberIndex: 0 }),
 
@@ -66,3 +77,51 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   bumpFont: (delta) =>
     set((s) => ({ fontScale: Math.min(1.6, Math.max(0.9, Math.round((s.fontScale + delta) * 100) / 100)) })),
 }));
+
+// ---- Draft persistence -------------------------------------------------
+
+const SAVE_DEBOUNCE_MS = 400;
+let hydrated = false;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+function cancelPendingSave() {
+  if (saveTimer !== null) clearTimeout(saveTimer);
+  saveTimer = null;
+}
+
+function saveNow() {
+  cancelPendingSave();
+  const { draft, activeMemberIndex } = useDraftStore.getState();
+  persistDraft({ draft, activeMemberIndex }).catch((e) => console.error("saving draft failed", e));
+}
+
+/** Writes any debounced draft change immediately (call when the page is hidden). */
+export function flushDraftSave() {
+  if (hydrated && saveTimer !== null) saveNow();
+}
+
+/**
+ * Called once at start-up with whatever was persisted (or undefined). Until
+ * it runs, store changes are not persisted, so the empty initial draft can
+ * never overwrite a saved one.
+ */
+export function hydrateDraft(saved: PersistedDraft | undefined) {
+  if (saved) useDraftStore.setState({ draft: saved.draft, activeMemberIndex: saved.activeMemberIndex });
+  hydrated = true;
+}
+
+useDraftStore.subscribe((state, prev) => {
+  if (!hydrated) return;
+  if (state.draft === prev.draft && state.activeMemberIndex === prev.activeMemberIndex) return;
+  cancelPendingSave();
+  saveTimer = setTimeout(saveNow, SAVE_DEBOUNCE_MS);
+});
+
+// Ids and timestamps differ on every emptyHousehold() call, so they do not count as edits.
+const VOLATILE_KEYS = new Set(["householdUuid", "memberId", "caregiverId", "createdOfflineAt", "lastModifiedAt"]);
+const stable = (h: Household) => JSON.stringify(h, (k, v) => (VOLATILE_KEYS.has(k) ? undefined : v));
+
+/** True when the draft differs from a blank one in anything but ids and timestamps. */
+export function hasUnsavedDraft(): boolean {
+  return stable(useDraftStore.getState().draft) !== stable(emptyHousehold());
+}
