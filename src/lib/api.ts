@@ -49,11 +49,15 @@ async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) 
 // Shared by JSON and binary calls: same base URL and bearer token, and on a
 // 401 (access token is only good for 20 minutes — see backend's lib/jwt.ts)
 // refresh once and retry once, so a sync in progress doesn't fail on
-// something this transparent to the person doing the survey.
+// something this transparent to the person doing the survey. If another
+// request already refreshed while this one was in flight, retry with that
+// token instead of spending the new refresh token on a second refresh.
 async function authFetch(path: string, opts: AuthFetchOpts): Promise<Response> {
-  let res = await doFetch(path, opts, getAccessToken());
+  const used = getAccessToken();
+  let res = await doFetch(path, opts, used);
   if (res.status === 401) {
-    const fresh = await refreshAccessToken();
+    const current = getAccessToken();
+    const fresh = current && current !== used ? current : await refreshAccessToken();
     if (fresh) res = await doFetch(path, opts, fresh);
   }
   return res;
@@ -116,9 +120,9 @@ export async function syncHouseholds(households: Household[]) {
 export async function fetchHouseholds(params: { status?: string; updatedSince?: string } = {}) {
   // No `role` tag here on purpose (see the comment up top: it's a
   // client-side hint only, never actually sent). The backend itself scopes
-  // this per the signed-in token's real accessRole — a surveyor gets back
-  // only their own device's households (via X-Device-Id), a reviewer gets
-  // everything — so this is safe to call from either kind of account, and
+  // this by the signed-in token — a surveyor gets back only the households
+  // they own (ownerUserId from the token), a reviewer gets everything — so
+  // this is safe to call from either kind of account, and
   // pullHouseholdReviewUpdates() in lib/db.ts relies on exactly that.
   const qs = new URLSearchParams(params as Record<string, string>).toString();
   return call<Household[]>(`/households${qs ? `?${qs}` : ""}`);

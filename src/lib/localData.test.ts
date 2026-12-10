@@ -32,6 +32,11 @@ describe("countPendingHouseholds", () => {
     b.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
     const c = emptyHousehold();
     c.syncMeta.syncedAt = null;
+    a.photos = [
+      { assetId: "local:1", caption: "", takenAt: "" },
+      { assetId: "local:2", caption: "", takenAt: "" },
+    ];
+    c.photos = [{ assetId: "local:4", caption: "", takenAt: "" }];
     await db.households.bulkPut([a, b, c]);
     await db.photos.bulkPut([
       { id: "1", householdUuid: a.householdUuid, blob: new Blob(["x"]), uploaded: 0 },
@@ -40,6 +45,22 @@ describe("countPendingHouseholds", () => {
       { id: "4", householdUuid: c.householdUuid, blob: new Blob(["x"]), uploaded: 0 },
     ]);
     expect(await countPendingHouseholds()).toBe(2); // a (unsent photos) and c (unsynced)
+  });
+
+  it("does not count an unsent photo row nothing references", async () => {
+    const a = emptyHousehold();
+    a.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
+    await db.households.put(a);
+    await db.photos.put({ id: "orphan", householdUuid: a.householdUuid, blob: new Blob(["x"]), uploaded: 0 });
+    expect(await countPendingHouseholds()).toBe(0);
+  });
+
+  it("counts an unsent photo row the saved draft references", async () => {
+    const draft = emptyHousehold();
+    draft.photos = [{ assetId: "local:d1", caption: "", takenAt: "" }];
+    await db.drafts.put({ key: "current", value: { draft, activeMemberIndex: 0 } });
+    await db.photos.put({ id: "d1", householdUuid: draft.householdUuid, blob: new Blob(["x"]), uploaded: 0 });
+    expect(await countPendingHouseholds()).toBe(1);
   });
 });
 

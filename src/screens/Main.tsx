@@ -47,7 +47,7 @@ export default function Main() {
   // a reviewer's own device (never used to survey anything) would have
   // nothing in it to show here at all.
   const reviewer = isReviewer(getProfile());
-  const { resetDraft, setDraft, fontScale, bumpFont } = useDraftStore();
+  const { startNewDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
   // Item 1: a finer-grained area filter alongside the status/risk one
   // above — independent dimensions, so both can be active together
@@ -104,31 +104,34 @@ export default function Main() {
   // Review.tsx, or the "บัญชี" tab), not per household.
   const startNewSurvey = () => {
     // A draft recovered after a reload/kill is still in the store; let the
-    // user resume it instead of silently deleting it.
+    // user resume it instead of silently deleting it. An edit draft resumes
+    // at the review step, where it is saved back over its household. A draft
+    // nobody changed (including an untouched edit) is replaced silently.
     if (
       hasUnsavedDraft() &&
       window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ กด ตกลง เพื่อทำต่อ หรือ ยกเลิก เพื่อเริ่มแบบใหม่ (แบบเดิมจะถูกลบ)")
     ) {
-      navigate("/survey/pin");
+      navigate(useDraftStore.getState().mode === "edit" ? "/survey/review" : "/survey/pin");
       return;
     }
-    resetDraft();
     const current = getCurrentSurveyor();
-    if (current) {
-      setDraft((h) => ({
-        ...h,
-        surveyor: {
-          ...h.surveyor,
-          userId: current.userId,
-          firstName: current.firstName,
-          lastName: current.lastName,
-          role: h.surveyor.role ?? current.defaultRole,
-          phone: h.surveyor.phone || current.phone,
-          lineId: h.surveyor.lineId || current.lineId,
-          address: h.surveyor.address || current.address,
-        },
-      }));
-    }
+    startNewDraft(
+      current
+        ? (h) => ({
+            ...h,
+            surveyor: {
+              ...h.surveyor,
+              userId: current.userId,
+              firstName: current.firstName,
+              lastName: current.lastName,
+              role: h.surveyor.role ?? current.defaultRole,
+              phone: h.surveyor.phone || current.phone,
+              lineId: h.surveyor.lineId || current.lineId,
+              address: h.surveyor.address || current.address,
+            },
+          })
+        : undefined
+    );
     navigate("/survey/pin");
   };
 

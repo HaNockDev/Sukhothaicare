@@ -7,7 +7,7 @@ import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
 // rejection (404, 409 PHOTO_LIMIT, 413, 415) that must not be retried.
 export interface DraftRow {
   key: string;
-  value: { draft: Household; activeMemberIndex: number };
+  value: { draft: Household; activeMemberIndex: number; mode?: "new" | "edit"; base?: string | null };
 }
 
 export interface PhotoRow {

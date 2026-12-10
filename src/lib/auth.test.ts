@@ -70,3 +70,29 @@ describe("refreshAccessToken single flight", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("refreshAccessToken keeps the session on transient failures", () => {
+  it("keeps the tokens on a network error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    const { refreshAccessToken } = await loadAuth();
+    expect(await refreshAccessToken()).toBeNull();
+    expect(JSON.parse(localStorage.getItem(TOKENS_KEY)!).refreshToken).toBe("old-refresh");
+  });
+
+  it("keeps the tokens on a 503", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("unavailable", { status: 503 })));
+    const { refreshAccessToken } = await loadAuth();
+    expect(await refreshAccessToken()).toBeNull();
+    expect(JSON.parse(localStorage.getItem(TOKENS_KEY)!).refreshToken).toBe("old-refresh");
+  });
+
+  it("clears the tokens when the server rejects the refresh token with 401", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: { code: "INVALID_REFRESH", message: "no" } }), { status: 401 }))
+    );
+    const { refreshAccessToken } = await loadAuth();
+    expect(await refreshAccessToken()).toBeNull();
+    expect(localStorage.getItem(TOKENS_KEY)).toBeNull();
+  });
+});

@@ -6,12 +6,20 @@ import {
   type PersistedDraft,
 } from "./draftPersistence";
 
+export type DraftMode = "new" | "edit";
+
 interface DraftState {
   draft: Household;
   activeMemberIndex: number;
+  // How the draft started: "new" is a fresh survey, "edit" a saved household
+  // loaded for changes. `base` is a stable() snapshot taken at that point
+  // (null means a blank household); hasUnsavedDraft() compares against it.
+  mode: DraftMode;
+  base: string | null;
   fontScale: number; // 0.9 - 1.3, the "A- 100% A+" control from the design
   setDraft: (updater: (h: Household) => Household) => void;
   resetDraft: () => void;
+  startNewDraft: (prefill?: (h: Household) => Household) => void;
   loadDraft: (h: Household) => void;
   setActiveMemberIndex: (i: number) => void;
   addMember: () => void;
@@ -44,12 +52,14 @@ function defaultFontScale(): number {
 export const useDraftStore = create<DraftState>((set, get) => ({
   draft: emptyHousehold(),
   activeMemberIndex: 0,
+  mode: "new",
+  base: null,
   fontScale: defaultFontScale(),
 
   setDraft: (updater) => set((s) => ({ draft: updater(s.draft) })),
 
   resetDraft: () => {
-    set({ draft: emptyHousehold(), activeMemberIndex: 0 });
+    set({ draft: emptyHousehold(), activeMemberIndex: 0, mode: "new", base: null });
     // The subscription below just queued a save of the empty draft; drop it
     // and delete the persisted copy so a finished draft stops pinning photos.
     cancelPendingSave();
@@ -57,7 +67,15 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     if (hydrated) clearPersistedDraft().catch((e) => console.error("clearing draft failed", e));
   },
 
-  loadDraft: (h) => set({ draft: h, activeMemberIndex: 0 }),
+  // A fresh survey. The prefilled state (the surveyor autofill) is the base,
+  // so a draft nobody has touched yet does not count as unsaved.
+  startNewDraft: (prefill = (h) => h) => {
+    get().resetDraft();
+    const draft = prefill(emptyHousehold());
+    set({ draft, mode: "new", base: stable(draft) });
+  },
+
+  loadDraft: (h) => set({ draft: h, activeMemberIndex: 0, mode: "edit", base: stable(h) }),
 
   setActiveMemberIndex: (i) => set({ activeMemberIndex: i }),
 
@@ -92,8 +110,8 @@ function cancelPendingSave() {
 
 function saveNow() {
   cancelPendingSave();
-  const { draft, activeMemberIndex } = useDraftStore.getState();
-  persistDraft({ draft, activeMemberIndex }).catch((e) => console.error("saving draft failed", e));
+  const { draft, activeMemberIndex, mode, base } = useDraftStore.getState();
+  persistDraft({ draft, activeMemberIndex, mode, base }).catch((e) => console.error("saving draft failed", e));
 }
 
 /** Writes any debounced draft change immediately (call when the page is hidden). */
@@ -107,22 +125,54 @@ export function flushDraftSave() {
  * never overwrite a saved one.
  */
 export function hydrateDraft(saved: PersistedDraft | undefined) {
-  if (saved) useDraftStore.setState({ draft: saved.draft, activeMemberIndex: saved.activeMemberIndex });
+  if (saved) {
+    useDraftStore.setState({
+      // Shallow merge: a draft saved before the Household shape gained a
+      // field still gets that field's default instead of crashing a screen.
+      draft: { ...emptyHousehold(), ...saved.draft },
+      activeMemberIndex: saved.activeMemberIndex ?? 0,
+      // Rows saved before mode/base existed are new drafts with a blank base.
+      mode: saved.mode ?? "new",
+      base: saved.mode ? saved.base ?? null : null,
+    });
+  }
   hydrated = true;
 }
 
 useDraftStore.subscribe((state, prev) => {
   if (!hydrated) return;
-  if (state.draft === prev.draft && state.activeMemberIndex === prev.activeMemberIndex) return;
+  if (
+    state.draft === prev.draft &&
+    state.activeMemberIndex === prev.activeMemberIndex &&
+    state.mode === prev.mode &&
+    state.base === prev.base
+  ) {
+    return;
+  }
   cancelPendingSave();
   saveTimer = setTimeout(saveNow, SAVE_DEBOUNCE_MS);
 });
 
-// Ids and timestamps differ on every emptyHousehold() call, so they do not count as edits.
+// Ids and timestamps differ on every emptyHousehold() call, so they do not
+// count as edits. Keys are sorted so a record whose keys come back from the
+// server or IndexedDB in another order still compares equal.
 const VOLATILE_KEYS = new Set(["householdUuid", "memberId", "caregiverId", "createdOfflineAt", "lastModifiedAt"]);
-const stable = (h: Household) => JSON.stringify(h, (k, v) => (VOLATILE_KEYS.has(k) ? undefined : v));
+function stable(h: Household): string {
+  return JSON.stringify(h, (k, v) => {
+    if (VOLATILE_KEYS.has(k)) return undefined;
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      return Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]]));
+    }
+    return v;
+  });
+}
 
-/** True when the draft differs from a blank one in anything but ids and timestamps. */
+/**
+ * True when the draft differs from what it started as (a blank or autofilled
+ * new survey, or the saved household it was loaded from) in anything but ids
+ * and timestamps.
+ */
 export function hasUnsavedDraft(): boolean {
-  return stable(useDraftStore.getState().draft) !== stable(emptyHousehold());
+  const { draft, base } = useDraftStore.getState();
+  return stable(draft) !== (base ?? stable(emptyHousehold()));
 }

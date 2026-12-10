@@ -6,10 +6,16 @@ export const DRAFT_KEY = "current";
 export interface PersistedDraft {
   draft: Household;
   activeMemberIndex: number;
+  // Absent on rows saved before edit drafts were tracked: treat as "new".
+  mode?: "new" | "edit";
+  base?: string | null;
 }
 
 export async function saveDraft(d: PersistedDraft): Promise<void> {
-  await db.drafts.put({ key: DRAFT_KEY, value: { draft: d.draft, activeMemberIndex: d.activeMemberIndex } });
+  await db.drafts.put({
+    key: DRAFT_KEY,
+    value: { draft: d.draft, activeMemberIndex: d.activeMemberIndex, mode: d.mode, base: d.base },
+  });
 }
 
 export async function loadDraft(): Promise<PersistedDraft | undefined> {

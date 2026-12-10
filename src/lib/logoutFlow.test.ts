@@ -3,10 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./auth", () => ({ logout: vi.fn() }));
 vi.mock("./sync", () => ({ syncAll: vi.fn() }));
 vi.mock("./localData", () => ({ countPendingHouseholds: vi.fn(), clearLocalData: vi.fn() }));
+vi.mock("./store", () => ({ hasUnsavedDraft: vi.fn(() => false) }));
 
 import { logout } from "./auth";
 import { syncAll } from "./sync";
 import { clearLocalData, countPendingHouseholds } from "./localData";
+import { hasUnsavedDraft } from "./store";
 import { confirmAndLogout } from "./logoutFlow";
 
 const count = vi.mocked(countPendingHouseholds);
@@ -78,5 +80,15 @@ describe("confirmAndLogout", () => {
     expect(syncAll).not.toHaveBeenCalled();
     expect(logout).toHaveBeenCalledTimes(1);
     expect(clearLocalData).toHaveBeenCalledTimes(1);
+  });
+
+  it("(g) counts a changed draft as pending even with no households", async () => {
+    count.mockResolvedValue(0);
+    vi.mocked(hasUnsavedDraft).mockReturnValue(true);
+    confirmMock.mockReturnValue(false);
+    expect(await confirmAndLogout()).toBe(false);
+    expect(confirmMock).toHaveBeenNthCalledWith(1, "มี 1 ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?");
+    expect(logout).not.toHaveBeenCalled();
+    vi.mocked(hasUnsavedDraft).mockReturnValue(false);
   });
 });
