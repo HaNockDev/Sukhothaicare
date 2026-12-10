@@ -47,7 +47,25 @@ describe("local photos", () => {
     const stored = await db.households.get(h.householdUuid);
     expect(stored!.photos[0].assetId).toBe("srv1");
     expect(stored!.syncMeta.syncedAt).toBeNull();
-    expect(await db.photos.count()).toBe(0);
+    expect(mockUpload).toHaveBeenCalledWith(h.householdUuid, expect.any(Blob), h.photos[0].assetId.slice(6));
+    const row = (await db.photos.toArray())[0];
+    expect(row.uploaded).toBe(1);
+    expect(row.serverAssetId).toBe("srv1");
+    expect(await getLocalPhoto(h.photos[0].assetId)).toBeDefined();
+  });
+
+  it("swaps a stale local id saved from an open draft without uploading again", async () => {
+    const { h, assetId } = await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
+    await uploadPendingPhotos();
+
+    const stale = (await db.households.get(h.householdUuid))!;
+    stale.photos = [{ assetId, caption: "", takenAt: "" }];
+    await db.households.put(stale);
+
+    await uploadPendingPhotos();
+    expect((await db.households.get(h.householdUuid))!.photos[0].assetId).toBe("srv1");
+    expect(mockUpload).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the row after a failure and retries on the next call", async () => {

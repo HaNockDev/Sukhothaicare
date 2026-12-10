@@ -51,7 +51,7 @@ export default function App() {
     const syncThenPull = () => {
       trySyncPendingHouseholds()
         .then(() => uploadPendingPhotos())
-        .catch(() => undefined)
+        .catch((e) => console.error("sync/upload failed", e))
         .finally(() => {
           pullHouseholdReviewUpdates();
           if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();

@@ -82,10 +82,11 @@ async function call<T>(
 
 export type UploadPhotoResult = { ok: true; assetId: string } | { ok: false; status: number; error: string };
 
-export async function uploadPhoto(householdUuid: string, blob: Blob): Promise<UploadPhotoResult> {
+export async function uploadPhoto(householdUuid: string, blob: Blob, clientPhotoId: string): Promise<UploadPhotoResult> {
   if (!BASE_URL) return { ok: false, status: 0, error: "VITE_API_BASE_URL is not set" };
   try {
     const form = new FormData();
+    form.append("clientPhotoId", clientPhotoId); // idempotency key: a retry after a lost 201 returns 200 with the same assetId
     form.append("photo", blob, "photo.jpg");
     const res = await authFetch(`/households/${householdUuid}/photos`, { method: "POST", body: form });
     const data = await res.json().catch(() => null);

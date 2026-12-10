@@ -10,6 +10,7 @@ export interface PhotoRow {
   householdUuid: string;
   blob: Blob;
   uploaded: 0 | 1;
+  serverAssetId?: string;
   failed?: boolean;
 }
 
