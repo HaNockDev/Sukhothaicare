@@ -19,23 +19,14 @@ function createStorage(): Storage {
   };
 }
 
-function usable(name: "localStorage" | "sessionStorage"): boolean {
-  try {
-    const s = (globalThis as Record<string, unknown>)[name] as Storage | undefined;
-    return !!s && typeof s.getItem === "function" && typeof s.setItem === "function";
-  } catch {
-    return false;
-  }
-}
-
+// Install the shims unconditionally: probing globalThis.localStorage makes
+// Node print an ExperimentalWarning.
 for (const name of ["localStorage", "sessionStorage"] as const) {
-  if (!usable(name)) {
-    Object.defineProperty(globalThis, name, {
-      value: createStorage(),
-      configurable: true,
-      writable: true,
-    });
-  }
+  Object.defineProperty(globalThis, name, {
+    value: createStorage(),
+    configurable: true,
+    writable: true,
+  });
 }
 
 beforeEach(() => {
