@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { db, trySyncPendingHouseholds, pullHouseholdReviewUpdates } from "../lib/db";
 import { useDraftStore } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
+import { getProfile, isReviewer } from "../lib/authProfile";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
 import { StatusPill, RiskDot } from "../components/StatusPill";
 import { AppShell } from "../components/AppShell";
@@ -29,6 +30,16 @@ type Filter = "all" | "pending_review" | "critical_red" | "unsynced";
  */
 export default function Main() {
   const navigate = useNavigate();
+  // A reviewer's job is approving/rejecting what surveyors already
+  // submitted — not surveying households themselves. Both the household
+  // list and "start new survey" FAB below are surveyor-only features now
+  // (per explicit feedback: a reviewer account shouldn't carry the same
+  // feature set as a surveyor one). A reviewer still lands on "/" (the
+  // "หน้าแรก" tab stays in BottomNav/TabletSidebar for both roles — see
+  // those files), but sees a pointer to the "ตรวจสอบ" queue instead of
+  // their own (normally empty, since reviewers don't survey) household
+  // list, and never sees the FAB.
+  const reviewer = isReviewer(getProfile());
   const { resetDraft, setDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -152,7 +163,7 @@ export default function Main() {
           </div>
         </div>
 
-        {unsyncedCount > 0 && (
+        {!reviewer && unsyncedCount > 0 && (
           <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2">
             <div className="flex items-center gap-2">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.3" className="flex-shrink-0">
@@ -175,101 +186,129 @@ export default function Main() {
           </div>
         )}
 
-        <div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
-          <SegmentedControl options={FILTERS} value={filter} onChange={setFilter} />
-        </div>
-
-        {/* body: list (+ detail pane on tablet) */}
-        <div className="flex-1 min-h-0 flex overflow-hidden">
-          <div className={`flex-1 min-w-0 overflow-y-auto no-scrollbar px-4 pb-24 tablet:pb-6 tablet:px-8 tablet:flex-none tablet:w-[340px] tablet:border-r tablet:border-ink-100`}>
-            {filtered.length === 0 && (
-              <div className="text-center text-[12.5px] text-ink-400 mt-10">
-                ยังไม่มีข้อมูลครัวเรือนในหมวดนี้
+        {reviewer ? (
+          // Reviewer home: no survey list, no FAB — just a pointer to the
+          // approve queue, which is where this account's actual work
+          // happens. (A reviewer account's own local household list is
+          // normally empty anyway, since reviewing isn't surveying.)
+          <div className="flex-1 min-h-0 flex items-center justify-center px-8">
+            <div className="text-center max-w-xs">
+              <div className="w-12 h-12 rounded-full bg-primary-tint flex items-center justify-center mx-auto mb-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary">
+                  <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                </svg>
               </div>
-            )}
-            <div className="flex flex-col gap-2.5">
-              {filtered.map((h) => (
-                <button
-                  key={h.householdUuid}
-                  onClick={() => {
-                    setSelectedId(h.householdUuid);
-                    // on mobile there's no detail pane, so go straight to the approve screen
-                    if (window.innerWidth < 768) navigate(`/approve/${h.householdUuid}`);
-                  }}
-                  className={`w-full text-left bg-white rounded-xl px-3.5 py-3 shadow-card ${
-                    selected?.householdUuid === h.householdUuid ? "border-[1.5px] border-primary" : "border border-transparent"
-                  }`}
-                >
-                  <div className="flex items-start gap-2.5">
-                    {/* Item 4: a house glyph marks this as a household row,
-                        not a person row — the risk dot still carries the
-                        severity color, the house icon carries "this is a
-                        household." */}
-                    <div className="w-8 h-8 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <HouseIcon className="w-4 h-4 text-primary" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <RiskDot level={householdRiskLevel(h)} />
-                        <span className="text-[13px] font-bold text-ink-900 truncate">{householdTitle(h)}</span>
-                      </div>
-                      <div className="text-[11px] text-ink-400 mt-0.5 truncate">{householdSubtitle(h)}</div>
-                    </div>
-                    <StatusPill status={h.review.status} />
-                  </div>
-                </button>
-              ))}
+              <div className="text-[13.5px] font-bold text-ink-900 mb-1">บัญชีนี้มีสิทธิ์ผู้ตรวจสอบ</div>
+              <div className="text-[12px] text-ink-400 mb-4">
+                ไปที่แท็บ "ตรวจสอบ" เพื่อดูรายการครัวเรือนที่รออนุมัติ
+              </div>
+              <button
+                onClick={() => navigate("/approve")}
+                className="bg-primary text-white rounded-xl px-4 py-2.5 text-[13px] font-bold"
+              >
+                ไปหน้าตรวจสอบ
+              </button>
             </div>
           </div>
+        ) : (
+          <>
+            <div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
+              <SegmentedControl options={FILTERS} value={filter} onChange={setFilter} />
+            </div>
 
-          {/* tablet detail pane */}
-          <div className="hidden tablet:block flex-1 min-w-0 overflow-y-auto no-scrollbar px-8 py-6">
-            {selected ? (
-              <div className="max-w-xl">
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-7 h-7 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0">
-                    <HouseIcon className="w-3.5 h-3.5 text-primary" />
+            {/* body: list (+ detail pane on tablet) */}
+            <div className="flex-1 min-h-0 flex overflow-hidden">
+              <div className={`flex-1 min-w-0 overflow-y-auto no-scrollbar px-4 pb-24 tablet:pb-6 tablet:px-8 tablet:flex-none tablet:w-[340px] tablet:border-r tablet:border-ink-100`}>
+                {filtered.length === 0 && (
+                  <div className="text-center text-[12.5px] text-ink-400 mt-10">
+                    ยังไม่มีข้อมูลครัวเรือนในหมวดนี้
                   </div>
-                  <RiskDot level={householdRiskLevel(selected)} />
-                  <h2 className="text-lg font-bold text-ink-900">{householdTitle(selected)}</h2>
-                  <StatusPill status={selected.review.status} />
-                </div>
-                <div className="text-[13px] text-ink-500 mb-4">{householdSubtitle(selected)}</div>
-                <div className="bg-white rounded-xl shadow-card p-4 mb-3">
-                  <div className="text-[12px] font-bold text-ink-900 mb-2">สมาชิกในครัวเรือน ({selected.members.length})</div>
-                  <div className="flex flex-col gap-2">
-                    {selected.members.map((m) => (
-                      <div key={m.memberId} className="flex items-center gap-2 text-[12.5px] text-ink-700">
-                        <RiskDot level={m.riskLevel} />
-                        {memberFullName(m) || "(ยังไม่ระบุชื่อ)"}
+                )}
+                <div className="flex flex-col gap-2.5">
+                  {filtered.map((h) => (
+                    <button
+                      key={h.householdUuid}
+                      onClick={() => {
+                        setSelectedId(h.householdUuid);
+                        // on mobile there's no detail pane, so go straight to the approve screen
+                        if (window.innerWidth < 768) navigate(`/approve/${h.householdUuid}`);
+                      }}
+                      className={`w-full text-left bg-white rounded-xl px-3.5 py-3 shadow-card ${
+                        selected?.householdUuid === h.householdUuid ? "border-[1.5px] border-primary" : "border border-transparent"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        {/* Item 4: a house glyph marks this as a household row,
+                            not a person row — the risk dot still carries the
+                            severity color, the house icon carries "this is a
+                            household." */}
+                        <div className="w-8 h-8 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <HouseIcon className="w-4 h-4 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <RiskDot level={householdRiskLevel(h)} />
+                            <span className="text-[13px] font-bold text-ink-900 truncate">{householdTitle(h)}</span>
+                          </div>
+                          <div className="text-[11px] text-ink-400 mt-0.5 truncate">{householdSubtitle(h)}</div>
+                        </div>
+                        <StatusPill status={h.review.status} />
                       </div>
-                    ))}
-                  </div>
+                    </button>
+                  ))}
                 </div>
-                <button
-                  onClick={() => navigate(`/approve/${selected.householdUuid}`)}
-                  className="bg-primary text-white rounded-xl px-4 py-2.5 text-[13px] font-bold"
-                >
-                  เปิดดูรายละเอียด / ตรวจสอบ
-                </button>
               </div>
-            ) : (
-              <div className="text-[12.5px] text-ink-400">เลือกครัวเรือนทางซ้ายเพื่อดูรายละเอียด</div>
-            )}
-          </div>
-        </div>
 
-        {/* FAB */}
-        <button
-          onClick={startNewSurvey}
-          className="fixed bottom-20 right-5 tablet:bottom-8 tablet:right-8 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg"
-          style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
-          aria-label="เริ่มสำรวจครัวเรือนใหม่"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </button>
+              {/* tablet detail pane */}
+              <div className="hidden tablet:block flex-1 min-w-0 overflow-y-auto no-scrollbar px-8 py-6">
+                {selected ? (
+                  <div className="max-w-xl">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="w-7 h-7 rounded-lg bg-primary-tint flex items-center justify-center flex-shrink-0">
+                        <HouseIcon className="w-3.5 h-3.5 text-primary" />
+                      </div>
+                      <RiskDot level={householdRiskLevel(selected)} />
+                      <h2 className="text-lg font-bold text-ink-900">{householdTitle(selected)}</h2>
+                      <StatusPill status={selected.review.status} />
+                    </div>
+                    <div className="text-[13px] text-ink-500 mb-4">{householdSubtitle(selected)}</div>
+                    <div className="bg-white rounded-xl shadow-card p-4 mb-3">
+                      <div className="text-[12px] font-bold text-ink-900 mb-2">สมาชิกในครัวเรือน ({selected.members.length})</div>
+                      <div className="flex flex-col gap-2">
+                        {selected.members.map((m) => (
+                          <div key={m.memberId} className="flex items-center gap-2 text-[12.5px] text-ink-700">
+                            <RiskDot level={m.riskLevel} />
+                            {memberFullName(m) || "(ยังไม่ระบุชื่อ)"}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => navigate(`/approve/${selected.householdUuid}`)}
+                      className="bg-primary text-white rounded-xl px-4 py-2.5 text-[13px] font-bold"
+                    >
+                      เปิดดูรายละเอียด / ตรวจสอบ
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-[12.5px] text-ink-400">เลือกครัวเรือนทางซ้ายเพื่อดูรายละเอียด</div>
+                )}
+              </div>
+            </div>
+
+            {/* FAB — surveyor only (see `reviewer` above) */}
+            <button
+              onClick={startNewSurvey}
+              className="fixed bottom-20 right-5 tablet:bottom-8 tablet:right-8 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg"
+              style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
+              aria-label="เริ่มสำรวจครัวเรือนใหม่"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </>
+        )}
       </div>
     </AppShell>
   );
