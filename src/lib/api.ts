@@ -32,17 +32,32 @@ function deviceId(): string {
   return id;
 }
 
-async function doFetch(path: string, opts: { method?: string; body?: unknown; userId?: string }, token: string | null) {
+type AuthFetchOpts = { method?: string; body?: BodyInit; json?: boolean; userId?: string };
+
+async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) {
   return fetch(`${BASE_URL}${path}`, {
     method: opts.method ?? "GET",
     headers: {
-      "Content-Type": "application/json",
+      ...(opts.json ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       "X-Device-Id": deviceId(),
       "X-User-Id": opts.userId ?? "unknown",
     },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    body: opts.body,
   });
+}
+
+// Shared by JSON and binary calls: same base URL and bearer token, and on a
+// 401 (access token is only good for 20 minutes — see backend's lib/jwt.ts)
+// refresh once and retry once, so a sync in progress doesn't fail on
+// something this transparent to the person doing the survey.
+async function authFetch(path: string, opts: AuthFetchOpts): Promise<Response> {
+  let res = await doFetch(path, opts, getAccessToken());
+  if (res.status === 401) {
+    const fresh = await refreshAccessToken();
+    if (fresh) res = await doFetch(path, opts, fresh);
+  }
+  return res;
 }
 
 async function call<T>(
@@ -51,21 +66,43 @@ async function call<T>(
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   if (!BASE_URL) return { ok: false, error: "VITE_API_BASE_URL is not set — running fully offline/local" };
   try {
-    let res = await doFetch(path, opts, getAccessToken());
-    // Access token is only good for 20 minutes (see backend's lib/jwt.ts) —
-    // a 401 here almost always just means it expired mid-session, not that
-    // the surveyor was never logged in. Get a fresh one and retry once
-    // before giving up, so a sync in progress doesn't fail on something
-    // this transparent to the person doing the survey.
-    if (res.status === 401) {
-      const fresh = await refreshAccessToken();
-      if (fresh) res = await doFetch(path, opts, fresh);
-    }
+    const res = await authFetch(path, {
+      method: opts.method,
+      userId: opts.userId,
+      json: true,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
     const data = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: data?.error?.message ?? `HTTP ${res.status}` };
     return { ok: true, data };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "network error" };
+  }
+}
+
+export type UploadPhotoResult = { ok: true; assetId: string } | { ok: false; status: number; error: string };
+
+export async function uploadPhoto(householdUuid: string, blob: Blob): Promise<UploadPhotoResult> {
+  if (!BASE_URL) return { ok: false, status: 0, error: "VITE_API_BASE_URL is not set" };
+  try {
+    const form = new FormData();
+    form.append("photo", blob, "photo.jpg");
+    const res = await authFetch(`/households/${householdUuid}/photos`, { method: "POST", body: form });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.assetId) return { ok: true, assetId: String(data.assetId) };
+    return { ok: false, status: res.status, error: data?.error?.code ?? data?.error?.message ?? `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, status: 0, error: e instanceof Error ? e.message : "network error" };
+  }
+}
+
+export async function fetchPhotoBlob(householdUuid: string, assetId: string): Promise<Blob | null> {
+  if (!BASE_URL) return null;
+  try {
+    const res = await authFetch(`/households/${householdUuid}/photos/${encodeURIComponent(assetId)}`, {});
+    return res.ok ? await res.blob() : null;
+  } catch {
+    return null;
   }
 }
 

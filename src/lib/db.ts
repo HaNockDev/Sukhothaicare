@@ -2,11 +2,23 @@ import Dexie, { type Table } from "dexie";
 import type { Household, AuditLogEntry } from "./types";
 import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
 
+// A photo taken offline, kept as a Blob until it can be uploaded. `uploaded`
+// is 0/1 (booleans are not valid IndexedDB keys); `failed` marks a permanent
+// rejection (PHOTO_LIMIT) that must not be retried.
+export interface PhotoRow {
+  id: string;
+  householdUuid: string;
+  blob: Blob;
+  uploaded: 0 | 1;
+  failed?: boolean;
+}
+
 // Local-first storage. This is the "offline" half of the offline-first design:
 // every write lands here first and is queued for sync; nothing waits on a network call.
 class SukhothaiCareDB extends Dexie {
   households!: Table<Household, string>;
   auditLog!: Table<AuditLogEntry, number>;
+  photos!: Table<PhotoRow, string>;
 
   constructor() {
     super("sukhothaicare");
@@ -20,6 +32,12 @@ class SukhothaiCareDB extends Dexie {
     this.version(2).stores({
       households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
       auditLog: "++id, householdUuid, changedAt",
+    });
+    // v3: photos taken in the wizard are stored as Blobs so they survive reloads.
+    this.version(3).stores({
+      households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
+      auditLog: "++id, householdUuid, changedAt",
+      photos: "id, householdUuid, uploaded",
     });
   }
 }
@@ -51,6 +69,7 @@ export async function trySyncPendingHouseholds(): Promise<{ attempted: number; s
   if (!navigator.onLine || !apiConfigured) return { attempted: 0, synced: 0 };
   const pending = await db.households.filter((h) => h.syncMeta.syncedAt === null).toArray();
   if (pending.length === 0) return { attempted: 0, synced: 0 };
+  const sentModifiedAt = new Map(pending.map((h) => [h.householdUuid, h.syncMeta.lastModifiedAt]));
 
   const result = await syncHouseholds(pending);
   if (!result.ok) return { attempted: pending.length, synced: 0, error: result.error };
@@ -58,15 +77,20 @@ export async function trySyncPendingHouseholds(): Promise<{ attempted: number; s
   let synced = 0;
   for (const r of result.data.results) {
     if (r.status === "created" || r.status === "updated") {
-      const h = pending.find((p) => p.householdUuid === r.householdUuid);
-      if (h) {
-        await saveFromServer({
-          ...h,
-          displayCode: r.displayCode ?? h.displayCode,
-          syncMeta: { ...h.syncMeta, syncedAt: new Date().toISOString() },
-        });
-        synced++;
-      }
+      if (!sentModifiedAt.has(r.householdUuid)) continue;
+      // Re-read inside a transaction: an edit saved while the request was in
+      // flight must stay pending, so syncedAt is only set if the record is
+      // still the version that was sent.
+      await db.transaction("rw", db.households, async () => {
+        const cur = await db.households.get(r.householdUuid);
+        if (!cur) return;
+        cur.displayCode = r.displayCode ?? cur.displayCode;
+        if (cur.syncMeta.lastModifiedAt === sentModifiedAt.get(r.householdUuid)) {
+          cur.syncMeta.syncedAt = new Date().toISOString();
+        }
+        await db.households.put(cur);
+      });
+      synced++;
     }
   }
   return { attempted: pending.length, synced };
@@ -106,11 +130,17 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
       existing.displayCode !== server.displayCode ||
       JSON.stringify(existing.review.sectionStatus) !== JSON.stringify(server.review.sectionStatus);
     if (!changed) continue;
-    await saveFromServer({
-      ...existing,
-      displayCode: server.displayCode ?? existing.displayCode,
-      review: { ...existing.review, ...server.review },
+    const wrote = await db.transaction("rw", db.households, async () => {
+      const cur = await db.households.get(existing.householdUuid);
+      if (!cur || cur.syncMeta.syncedAt === null) return false;
+      await db.households.put({
+        ...cur,
+        displayCode: server.displayCode ?? cur.displayCode,
+        review: { ...cur.review, ...server.review },
+      });
+      return true;
     });
+    if (!wrote) continue;
     updated++;
   }
   return { checked: synced.length, updated };
@@ -145,7 +175,11 @@ export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; e
     // never clobbers unsynced work. Everything else is a straight upsert
     // from the server's copy, which is the source of truth once synced.
     if (existing && existing.syncMeta.syncedAt === null) continue;
-    await saveFromServer(server);
+    await db.transaction("rw", db.households, async () => {
+      const cur = await db.households.get(server.householdUuid);
+      if (cur && cur.syncMeta.syncedAt === null) return;
+      await db.households.put(server);
+    });
   }
   return { count: result.data.length };
 }

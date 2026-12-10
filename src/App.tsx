@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
 import { trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
+import { uploadPendingPhotos } from "./lib/photos";
 import { hasSession, refreshProfile } from "./lib/auth";
 import { getProfile, isReviewer } from "./lib/authProfile";
 import Main from "./screens/Main";
@@ -48,10 +49,13 @@ export default function App() {
     // reviewer's own local IndexedDB only ever has whatever it happened to
     // survey itself, which for a real reviewer device is nothing at all.
     const syncThenPull = () => {
-      trySyncPendingHouseholds().finally(() => {
-        pullHouseholdReviewUpdates();
-        if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
-      });
+      trySyncPendingHouseholds()
+        .then(() => uploadPendingPhotos())
+        .catch(() => undefined)
+        .finally(() => {
+          pullHouseholdReviewUpdates();
+          if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
+        });
     };
     syncThenPull();
     window.addEventListener("online", syncThenPull);

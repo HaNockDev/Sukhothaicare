@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./api", () => ({
+  uploadPhoto: vi.fn(),
+  apiConfigured: true,
+  syncHouseholds: vi.fn(),
+  fetchHouseholds: vi.fn(),
+}));
+
+import { uploadPhoto } from "./api";
+import { db } from "./db";
+import { addLocalPhoto, getLocalPhoto, uploadPendingPhotos } from "./photos";
+import { emptyHousehold } from "./types";
+
+const mockUpload = vi.mocked(uploadPhoto);
+
+beforeEach(async () => {
+  mockUpload.mockReset();
+  await db.households.clear();
+  await db.photos.clear();
+});
+
+async function syncedHouseholdWithPhoto() {
+  const h = emptyHousehold();
+  h.displayCode = "SK-0001";
+  h.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
+  const assetId = await addLocalPhoto(h.householdUuid, new Blob(["abc"], { type: "image/jpeg" }));
+  h.photos = [{ assetId, caption: "", takenAt: "2026-01-01T00:00:00Z" }];
+  await db.households.put(h);
+  return { h, assetId };
+}
+
+describe("local photos", () => {
+  it("stores a blob locally and reads it back", async () => {
+    const id = await addLocalPhoto("hh1", new Blob(["hello"], { type: "image/jpeg" }));
+    expect(id.startsWith("local:")).toBe(true);
+    const blob = await getLocalPhoto(id);
+    expect(blob!.size).toBe(5);
+  });
+
+  it("uploads pending photos and swaps in the server id", async () => {
+    const { h } = await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
+
+    expect(await uploadPendingPhotos()).toEqual({ uploaded: 1, failed: 0 });
+
+    const stored = await db.households.get(h.householdUuid);
+    expect(stored!.photos[0].assetId).toBe("srv1");
+    expect(stored!.syncMeta.syncedAt).toBeNull();
+    expect(await db.photos.count()).toBe(0);
+  });
+
+  it("keeps the row after a failure and retries on the next call", async () => {
+    await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValueOnce({ ok: false, status: 503, error: "down" });
+    mockUpload.mockResolvedValueOnce({ ok: true, assetId: "srv2" });
+
+    expect(await uploadPendingPhotos()).toEqual({ uploaded: 0, failed: 1 });
+    expect(await db.photos.count()).toBe(1);
+    expect(await uploadPendingPhotos()).toEqual({ uploaded: 1, failed: 0 });
+    expect(mockUpload).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not retry a photo rejected with PHOTO_LIMIT", async () => {
+    await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: false, status: 409, error: "PHOTO_LIMIT" });
+
+    await uploadPendingPhotos();
+    await uploadPendingPhotos();
+    expect(mockUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips households that have not synced yet", async () => {
+    const h = emptyHousehold();
+    const assetId = await addLocalPhoto(h.householdUuid, new Blob(["x"]));
+    h.photos = [{ assetId, caption: "", takenAt: "" }];
+    await db.households.put(h);
+
+    expect(await uploadPendingPhotos()).toEqual({ uploaded: 0, failed: 0 });
+    expect(mockUpload).not.toHaveBeenCalled();
+  });
+});
