@@ -33,4 +33,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    // The Thai address dataset chunk is ~600 kB raw (~85 kB gzip). Screens
+    // import it synchronously, so it cannot be split further.
+    chunkSizeWarningLimit: 650,
+    rollupOptions: {
+      output: {
+        // Split libraries and the Thai address dataset out of the app chunk so
+        // each file stays under 500 kB and caches separately across deploys.
+        manualChunks(id) {
+          if (id.includes("thaiAddress.json")) return "thai-address";
+          if (id.includes("node_modules")) return "vendor";
+        },
+      },
+    },
+  },
 });
