@@ -33,6 +33,8 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 | `PATCH` | `/households/:householdUuid/sections/:sectionKey` | สสจ. (หน้า ApproveDetail) | อนุมัติ/ตีกลับรายส่วน |
 | `PATCH` | `/households/:householdUuid/status` | สสจ. | อนุมัติ/ตีกลับทั้งฉบับ |
 | `GET` | `/households/:householdUuid/audit-log` | สสจ. / ผู้ดูแลระบบ | ประวัติการเปลี่ยนแปลงทั้งหมด |
+| `POST` | `/households/:householdUuid/photos` | แอป อสม. | อัปโหลดรูปถ่าย 1 รูป (multipart) ดู §3.1 |
+| `GET` | `/households/:householdUuid/photos/:assetId` | ทั้งสองฝั่ง | ดึงไฟล์รูป (stream) |
 | `GET` | `/map/vulnerable-households.geojson` | แผนที่สาธารณะเดิม | GeoJSON สำหรับ pin/heatmap (เฉพาะที่อนุมัติแล้ว + ตัดข้อมูลอ่อนไหวออก) |
 
 ---
@@ -99,11 +101,23 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 }
 ```
 
-> **รูปภาพ:** ฟิลด์ `photos[].assetId` ฝั่งแอปตอนออฟไลน์เป็น local blob URL เท่านั้น
-> ก่อน sync แอปต้องแปลงเป็น base64 หรือใช้ pre-signed upload URL (ถ้า backend
-> รองรับ) แล้วแทนที่ด้วย URL จริงบน object storage ก่อนส่งเข้ามาที่ endpoint นี้ —
-> รายละเอียด flow นี้ (`GET /uploads/presign` เป็นต้น) ให้ทีม backend ออกแบบตาม
-> object storage ที่แพลตฟอร์มเดิมใช้อยู่แล้ว
+> **รูปภาพ:** ฟิลด์ `photos[].assetId` ฝั่งแอปตอนออฟไลน์เป็น id ชั่วคราวในเครื่อง
+> แอปอัปโหลดรูปผ่าน `POST /households/:householdUuid/photos` (ดู §3.1) แล้วแทนที่
+> ด้วย `assetId` ที่ backend ส่งกลับ ก่อนส่ง household เข้า endpoint นี้
+
+### ฟิลด์ที่ sync รับและฟิลด์ที่ server เป็นเจ้าของ
+
+sync รับเฉพาะฟิลด์ที่ผู้สำรวจเป็นเจ้าของ (ที่อยู่, พิกัด, ลักษณะบ้าน, สมาชิก,
+ผู้ดูแล, รูป ฯลฯ) ฟิลด์ที่ server เป็นเจ้าของจะถูก **ละเลย** แม้ client ส่งมา:
+
+- `review`: ยกเว้นผู้สำรวจตั้ง `review.status` เป็น `draft` หรือ `submitted` ได้
+  ส่วน `approved` / `rejected` และ `sectionStatus` มาจาก สสจ. ผ่าน §5 เท่านั้น
+- `displayCode`
+- `ownerUserId`: server ใช้ id จาก token เสมอ
+- `syncMeta`
+
+ถ้า `householdUuid` ที่ส่งมาเป็นของผู้สำรวจคนอื่น item นั้นได้ `status: "forbidden"`
+และไม่มีอะไรเปลี่ยน ส่วน item อื่นใน batch ยังถูกประมวลผลตามปกติ
 
 ### ตรรกะฝั่ง backend (upsert)
 
@@ -134,11 +148,31 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 }
 ```
 
-`status` ที่เป็นไปได้: `created` · `updated` · `skipped_stale` · `rejected_locked` (กรณี #4 ด้านบน) · `error` (พร้อม `message`)
+`status` ที่เป็นไปได้: `created` · `updated` · `skipped_stale` · `rejected_locked` (กรณี #4 ด้านบน) · `forbidden` (uuid เป็นของผู้สำรวจคนอื่น) · `error` (พร้อม `message`)
+
+---
+
+## 3.1 `POST /households/:householdUuid/photos`
+
+`multipart/form-data` ฟิลด์ `photo` (ไฟล์ 1 ไฟล์) และฟิลด์ข้อความ `clientPhotoId` (ไม่บังคับ: ตัวอักษร ตัวเลข และขีด ยาวไม่เกิน 64 ตัว)
+
+- รับเฉพาะ `image/jpeg` และ `image/webp` ขนาดไม่เกิน 2 MB และไม่เกิน 6 รูปต่อครัวเรือน
+- รูปใหม่ตอบ `201 {"assetId": "..."}`
+- ถ้าส่ง `clientPhotoId` ที่เคยเก็บไว้แล้วสำหรับครัวเรือนนี้ จะตอบ `200` พร้อม `assetId` เดิม และไม่เก็บซ้ำ ทำให้ retry ได้อย่างปลอดภัยเมื่อ response หาย
+- error: `400` (ไม่มีฟิลด์ `photo` หรือ upload ผิดรูป) · `404` (ไม่ใช่ครัวเรือนของผู้เรียก) · `409 PHOTO_LIMIT` (ครบ 6 รูปแล้ว) · `413 PHOTO_TOO_LARGE` · `415 UNSUPPORTED_MEDIA_TYPE`
+
+`GET /households/:householdUuid/photos/:assetId` ส่งไฟล์รูปกลับพร้อม content type ที่เก็บไว้ ตอบ `404` ถ้าผู้เรียกมองไม่เห็นครัวเรือนนั้น หรือรูปไม่ได้เป็นของครัวเรือนนั้น
+
+แอปส่ง `Authorization: Bearer <access token>` เท่านั้น ไม่ส่ง `X-User-Id` อีกต่อไป
 
 ---
 
 ## 4. `GET /households`
+
+สิทธิ์การอ่าน: ผู้สำรวจ (`surveyor`) อ่านได้เฉพาะครัวเรือนของตัวเอง ผู้ตรวจสอบ
+(`reviewer`) อ่านได้ทุกครัวเรือน ผู้อื่นหรือครัวเรือนที่ไม่ใช่ของตัวเองได้ `404`
+(ไม่ใช่ `403` เพื่อไม่เปิดเผยว่ามีครัวเรือนนั้นอยู่) กติกาเดียวกันใช้กับ
+`GET /households/:householdUuid`
 
 Query params: `status` (`submitted|pending_review|approved|rejected`), `riskLevel`,
 `updatedSince` (ISO timestamp, สำหรับหน้า ApproveList), `bbox` (สำหรับดึงเฉพาะ
@@ -263,7 +297,7 @@ Endpoint แบบเดียวกันแต่ **ต้อง login เป�
 ```
 
 HTTP status ที่แนะนำ: `400` validation, `401` ไม่ได้ login, `403` role ไม่มีสิทธิ์,
-`404` ไม่พบ household, `409` section ยังไม่ครบตาม §5, `500` unexpected
+`404` ไม่พบ household (หรือไม่ใช่ของผู้เรียก), `409` section ยังไม่ครบตาม §5 หรือ `PHOTO_LIMIT` (§3.1), `413` batch/รูปใหญ่เกิน, `415` ชนิดไฟล์ไม่รองรับ, `500` unexpected
 
 ---
 
