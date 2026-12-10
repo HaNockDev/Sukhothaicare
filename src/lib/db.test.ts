@@ -6,10 +6,10 @@ vi.mock("./api", () => ({
   fetchHouseholds: vi.fn(),
 }));
 
-import { db, saveFromServer, saveHousehold } from "./db";
+import { db, saveFromServer, saveHousehold, saveReviewDecision } from "./db";
 import { emptyHousehold } from "./types";
 
-describe("saveHousehold / saveFromServer", () => {
+describe("saveHousehold / saveFromServer / saveReviewDecision", () => {
   it("queues a user edit for sync again", async () => {
     const h = emptyHousehold();
     h.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
@@ -31,12 +31,29 @@ describe("saveHousehold / saveFromServer", () => {
     const stored = await db.households.get(h.householdUuid);
     expect(stored!.syncMeta.syncedAt).toBe("2026-02-02T00:00:00Z");
   });
+
+  it("keeps a reviewer decision out of the push queue", async () => {
+    const h = emptyHousehold();
+    h.syncMeta.syncedAt = "2026-03-03T00:00:00Z";
+    await saveReviewDecision({ ...h, review: { ...h.review, status: "approved" } });
+
+    const stored = await db.households.get(h.householdUuid);
+    expect(stored!.review.status).toBe("approved");
+    expect(stored!.syncMeta.syncedAt).toBe("2026-03-03T00:00:00Z");
+  });
+
+  it("marks a reviewer decision synced even if the record was left unsynced", async () => {
+    const h = emptyHousehold();
+    h.syncMeta.syncedAt = null;
+    await saveReviewDecision(h);
+    expect((await db.households.get(h.householdUuid))!.syncMeta.syncedAt).not.toBeNull();
+  });
 });
 
 describe("sync bookkeeping", () => {
   it("keeps an edit saved while the sync was in flight pending", async () => {
     const { syncHouseholds } = await import("./api");
-    const { trySyncPendingHouseholds } = await import("./db");
+    const { pushPendingHouseholds } = await import("./db");
     vi.stubGlobal("navigator", { onLine: true });
 
     const h = emptyHousehold();
@@ -50,7 +67,7 @@ describe("sync bookkeeping", () => {
       return { ok: true, data: { results: [{ householdUuid: h.householdUuid, status: "created", displayCode: "SK-9" }] } };
     });
 
-    await trySyncPendingHouseholds();
+    await pushPendingHouseholds();
     vi.unstubAllGlobals();
 
     const stored = await db.households.get(h.householdUuid);

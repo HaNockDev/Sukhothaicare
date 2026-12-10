@@ -1,8 +1,8 @@
 import { useEffect, useReducer } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { useDraftStore } from "./lib/store";
-import { trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
-import { uploadPendingPhotos } from "./lib/photos";
+import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
+import { syncAll } from "./lib/sync";
 import { hasSession, refreshProfile } from "./lib/auth";
 import { getProfile, isReviewer } from "./lib/authProfile";
 import Main from "./screens/Main";
@@ -39,10 +39,10 @@ export default function App() {
 
   useEffect(() => {
     // Best-effort background sync: on load and whenever the device comes
-    // back online. See lib/db.ts#trySyncPendingHouseholds — no-ops silently
+    // back online. See lib/sync.ts#syncAll — no-ops silently
     // if VITE_API_BASE_URL isn't configured (pure offline mode).
     // pullHouseholdReviewUpdates runs right after: it's the other half —
-    // trySyncPendingHouseholds only pushes, so without this a household a
+    // syncAll only sends local data up, so without this a household a
     // reviewer approved/rejected from another device stays stuck showing
     // "รอ sync" forever on the surveyor's own phone. See lib/db.ts.
     // A reviewer account needs every household in the system pulled down
@@ -50,13 +50,10 @@ export default function App() {
     // reviewer's own local IndexedDB only ever has whatever it happened to
     // survey itself, which for a real reviewer device is nothing at all.
     const syncThenPull = () => {
-      trySyncPendingHouseholds()
-        .then(() => uploadPendingPhotos())
-        .catch((e) => console.error("sync/upload failed", e))
-        .finally(() => {
-          pullHouseholdReviewUpdates();
-          if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
-        });
+      syncAll().finally(() => {
+        pullHouseholdReviewUpdates();
+        if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
+      });
     };
     syncThenPull();
     window.addEventListener("online", syncThenPull);

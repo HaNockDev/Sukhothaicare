@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, logChange, saveHousehold } from "../../lib/db";
+import { db, logChange, saveReviewDecision } from "../../lib/db";
 import { patchSection, patchStatus } from "../../lib/api";
 import { WizardHeader } from "../../components/WizardHeader";
 import { RiskDot } from "../../components/StatusPill";
@@ -101,7 +101,9 @@ export default function ApproveDetail() {
         rejectReason: reasonForThisReject ?? (derivedStatus === "rejected" ? household.review.rejectReason : null),
       },
     };
-    await saveHousehold(updated);
+    // Not saveHousehold: that would queue the record for /sync, which is
+    // surveyor-only, so a reviewer device would hold it as unsynced forever.
+    await saveReviewDecision(updated);
     await logChange({
       householdUuid: household.householdUuid,
       memberId,
@@ -115,11 +117,15 @@ export default function ApproveDetail() {
     const sectionResult = await patchSection(household.householdUuid, key, status, reviewerName);
     if (!sectionResult.ok) {
       setError(`บันทึกการตัดสินใจสมาชิกคนนี้ไปเซิร์ฟเวอร์ไม่สำเร็จ: ${sectionResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
+    } else if (sectionResult.data) {
+      await saveReviewDecision(sectionResult.data);
     }
     if (derivedStatus !== "pending_review") {
       const statusResult = await patchStatus(household.householdUuid, derivedStatus, reviewerName, reasonForThisReject ?? undefined);
       if (!statusResult.ok) {
         setError(`บันทึกสถานะครัวเรือนไปเซิร์ฟเวอร์ไม่สำเร็จ: ${statusResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
+      } else if (statusResult.data) {
+        await saveReviewDecision(statusResult.data);
       }
     }
 

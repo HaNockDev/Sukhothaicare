@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { db, trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
+import { db, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
+import { syncAll } from "../lib/sync";
 import { useDraftStore, hasUnsavedDraft } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
 import { getProfile, isReviewer } from "../lib/authProfile";
@@ -150,7 +151,7 @@ export default function Main() {
       setSyncError("อุปกรณ์นี้ออฟไลน์อยู่ — เครื่องคิดว่ายังไม่มีสัญญาณอินเทอร์เน็ต");
       return;
     }
-    const result = await trySyncPendingHouseholds();
+    const result = await syncAll();
     // Also pull: a household this device already pushed can have been
     // approved/rejected by a reviewer elsewhere since — without this, the
     // "รอ sync" badge never clears even though the push itself succeeded

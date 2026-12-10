@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, trySyncPendingHouseholds } from "../lib/db";
+import { db } from "../lib/db";
+import { syncAll } from "../lib/sync";
 
 /**
  * Item 10: "ควรมีสถานะบอกว่าตอนนี้เชื่อมต่อ Internet ได้หรือไหม และหากต่อ
@@ -8,7 +9,7 @@ import { db, trySyncPendingHouseholds } from "../lib/db";
  * online and there's unsynced data, actively syncs and shows progress
  * instead of just waiting for the next 'online' browser event.
  *
- * App.tsx already calls trySyncPendingHouseholds() on load and on the
+ * App.tsx already calls syncAll() on load and on the
  * 'online' event — that covers "just came back online". This component
  * additionally re-checks periodically while online, so data saved *while
  * already connected* (no online/offline transition to trigger off of)
@@ -37,7 +38,7 @@ export function OnlineStatusPill() {
     if (!online || unsyncedCount === 0) return;
     let cancelled = false;
     setSyncing(true);
-    trySyncPendingHouseholds().finally(() => {
+    syncAll().finally(() => {
       if (!cancelled) setSyncing(false);
     });
     return () => {

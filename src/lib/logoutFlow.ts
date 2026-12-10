@@ -1,6 +1,5 @@
 import { logout } from "./auth";
-import { trySyncPendingHouseholds } from "./db";
-import { uploadPendingPhotos } from "./photos";
+import { syncAll } from "./sync";
 import { clearLocalData, countPendingHouseholds } from "./localData";
 
 /**
@@ -12,8 +11,7 @@ export async function confirmAndLogout(): Promise<boolean> {
   let pending = await countPendingHouseholds();
   if (pending > 0) {
     if (window.confirm(`มี ${pending} ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?`)) {
-      await trySyncPendingHouseholds();
-      await uploadPendingPhotos();
+      await syncAll();
       pending = await countPendingHouseholds();
     }
   }

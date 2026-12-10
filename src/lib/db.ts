@@ -4,7 +4,7 @@ import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
 
 // A photo taken offline, kept as a Blob until it can be uploaded. `uploaded`
 // is 0/1 (booleans are not valid IndexedDB keys); `failed` marks a permanent
-// rejection (PHOTO_LIMIT) that must not be retried.
+// rejection (404, 409 PHOTO_LIMIT, 413, 415) that must not be retried.
 export interface DraftRow {
   key: string;
   value: { draft: Household; activeMemberIndex: number };
@@ -70,18 +70,42 @@ export async function saveFromServer(h: Household) {
   await db.households.put(h);
 }
 
-// Pushes unsynced households to the test backend (see docs/API.md §3 and
-// sukhothaicare-backend/README.md). No-ops cleanly when VITE_API_BASE_URL
-// isn't configured, or when offline — the app stays fully usable either way,
-// this is strictly additive.
-export async function trySyncPendingHouseholds(): Promise<{ attempted: number; synced: number; error?: string }> {
+// A reviewer's decision, written locally without queueing a push: /sync is
+// surveyor-only (a reviewer gets 403), and the decision already reaches the
+// server through the PATCH endpoints. syncedAt stays set so the record is
+// never counted as pending and the reviewer pulls can still refresh it.
+export async function saveReviewDecision(h: Household) {
+  const syncedAt = h.syncMeta.syncedAt ?? new Date().toISOString();
+  await db.households.put({ ...h, syncMeta: { ...h.syncMeta, syncedAt } });
+}
+
+// Households per POST /households/sync request. The backend rejects more
+// than 50; 25 keeps each request small on a slow connection.
+const PUSH_CHUNK_SIZE = 25;
+
+// Pushes unsynced households to the backend (see docs/API.md §3 and
+// sukhothaicare-backend/README.md) in chunks of PUSH_CHUNK_SIZE. No-ops
+// cleanly when VITE_API_BASE_URL isn't configured, or when offline. Call it
+// through syncAll() in lib/sync.ts, which orders it with the photo uploads.
+export async function pushPendingHouseholds(): Promise<{ attempted: number; synced: number; error?: string }> {
   if (!navigator.onLine || !apiConfigured) return { attempted: 0, synced: 0 };
   const pending = await db.households.filter((h) => h.syncMeta.syncedAt === null).toArray();
   if (pending.length === 0) return { attempted: 0, synced: 0 };
-  const sentModifiedAt = new Map(pending.map((h) => [h.householdUuid, h.syncMeta.lastModifiedAt]));
 
-  const result = await syncHouseholds(pending);
-  if (!result.ok) return { attempted: pending.length, synced: 0, error: result.error };
+  let synced = 0;
+  let error: string | undefined;
+  for (let i = 0; i < pending.length; i += PUSH_CHUNK_SIZE) {
+    const chunk = await pushChunk(pending.slice(i, i + PUSH_CHUNK_SIZE));
+    synced += chunk.synced;
+    error ??= chunk.error;
+  }
+  return { attempted: pending.length, synced, ...(error ? { error } : {}) };
+}
+
+async function pushChunk(households: Household[]): Promise<{ synced: number; error?: string }> {
+  const sentModifiedAt = new Map(households.map((h) => [h.householdUuid, h.syncMeta.lastModifiedAt]));
+  const result = await syncHouseholds(households);
+  if (!result.ok) return { synced: 0, error: result.error };
 
   let synced = 0;
   for (const r of result.data.results) {
@@ -102,12 +126,12 @@ export async function trySyncPendingHouseholds(): Promise<{ attempted: number; s
       synced++;
     }
   }
-  return { attempted: pending.length, synced };
+  return { synced };
 }
 
 // Root-cause fix for "ข้อมูล รอ sync อยู่เหมือนเดิม" (a household stays
-// stuck showing the "รอ sync" badge forever): trySyncPendingHouseholds()
-// above only ever *pushes* local changes up. Once a household has been
+// stuck showing the "รอ sync" badge forever): the push above only ever
+// sends local changes up. Once a household has been
 // pushed once, syncMeta.syncedAt is set and it's never pending again, so
 // that function has nothing left to do for it — but nothing ever pulls
 // the *server's* side of the story back down. A household's local
@@ -158,7 +182,7 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
 // A reviewer needs to see every household in the system to review it — not
 // just ones that happen to already be in this device's local IndexedDB.
 // Every other function in this file only ever touches records that are
-// already here (trySyncPendingHouseholds pushes what this device created;
+// already here (the push sends what this device created;
 // pullHouseholdReviewUpdates only refreshes an *existing* local record's
 // review state). Nothing anywhere ever brought in a household this device
 // never created itself — which is fine for a surveyor (their own local data

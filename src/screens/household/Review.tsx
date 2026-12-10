@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { WizardHeader } from "../../components/WizardHeader";
 import { useDraftStore } from "../../lib/store";
 import { saveHousehold, logChange } from "../../lib/db";
+import { syncAll } from "../../lib/sync";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
 import { memberFullName, surveyorFullName, householdCaregiverNames } from "../../lib/types";
 
@@ -45,6 +46,7 @@ export default function Review() {
       source: "survey_app_offline",
     });
     resetDraft();
+    void syncAll();
     navigate("/");
   };
 

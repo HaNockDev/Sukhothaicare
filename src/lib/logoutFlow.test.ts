@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./auth", () => ({ logout: vi.fn() }));
-vi.mock("./db", () => ({ trySyncPendingHouseholds: vi.fn() }));
-vi.mock("./photos", () => ({ uploadPendingPhotos: vi.fn() }));
+vi.mock("./sync", () => ({ syncAll: vi.fn() }));
 vi.mock("./localData", () => ({ countPendingHouseholds: vi.fn(), clearLocalData: vi.fn() }));
 
 import { logout } from "./auth";
-import { trySyncPendingHouseholds } from "./db";
-import { uploadPendingPhotos } from "./photos";
+import { syncAll } from "./sync";
 import { clearLocalData, countPendingHouseholds } from "./localData";
 import { confirmAndLogout } from "./logoutFlow";
 
@@ -36,8 +34,7 @@ describe("confirmAndLogout", () => {
     count.mockResolvedValue(3);
     confirmMock.mockReturnValue(false);
     expect(await confirmAndLogout()).toBe(false);
-    expect(trySyncPendingHouseholds).not.toHaveBeenCalled();
-    expect(uploadPendingPhotos).not.toHaveBeenCalled();
+    expect(syncAll).not.toHaveBeenCalled();
     expect(logout).not.toHaveBeenCalled();
     expect(clearLocalData).not.toHaveBeenCalled();
   });
@@ -48,8 +45,7 @@ describe("confirmAndLogout", () => {
     expect(await confirmAndLogout()).toBe(true);
     expect(confirmMock).toHaveBeenCalledTimes(1);
     expect(confirmMock).toHaveBeenCalledWith(FIRST);
-    expect(trySyncPendingHouseholds).toHaveBeenCalledTimes(1);
-    expect(uploadPendingPhotos).toHaveBeenCalledTimes(1);
+    expect(syncAll).toHaveBeenCalledTimes(1);
     expect(logout).toHaveBeenCalledTimes(1);
     expect(clearLocalData).toHaveBeenCalledTimes(1);
   });
@@ -79,7 +75,7 @@ describe("confirmAndLogout", () => {
     expect(await confirmAndLogout()).toBe(true);
     expect(confirmMock).toHaveBeenNthCalledWith(1, FIRST);
     expect(confirmMock).toHaveBeenNthCalledWith(2, SECOND);
-    expect(trySyncPendingHouseholds).not.toHaveBeenCalled();
+    expect(syncAll).not.toHaveBeenCalled();
     expect(logout).toHaveBeenCalledTimes(1);
     expect(clearLocalData).toHaveBeenCalledTimes(1);
   });

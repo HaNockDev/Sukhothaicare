@@ -9,7 +9,7 @@ vi.mock("./api", () => ({
 
 import { uploadPhoto } from "./api";
 import { db } from "./db";
-import { addLocalPhoto, getLocalPhoto, uploadPendingPhotos } from "./photos";
+import { addLocalPhoto, deleteSettledPhotoRows, getLocalPhoto, swapUploadedRefs, uploadNewPhotos } from "./photos";
 import { saveDraft } from "./draftPersistence";
 import { emptyHousehold } from "./types";
 
@@ -44,7 +44,7 @@ describe("local photos", () => {
     const { h } = await syncedHouseholdWithPhoto();
     mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
 
-    expect(await uploadPendingPhotos()).toEqual({ uploaded: 1, failed: 0 });
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 1, failed: 0, swapped: 1 });
 
     const stored = await db.households.get(h.householdUuid);
     expect(stored!.photos[0].assetId).toBe("srv1");
@@ -59,13 +59,14 @@ describe("local photos", () => {
   it("swaps a stale local id saved from an open draft without uploading again", async () => {
     const { h, assetId } = await syncedHouseholdWithPhoto();
     mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
-    await uploadPendingPhotos();
+    await uploadNewPhotos();
 
     const stale = (await db.households.get(h.householdUuid))!;
     stale.photos = [{ assetId, caption: "", takenAt: "" }];
     await db.households.put(stale);
 
-    await uploadPendingPhotos();
+    expect(await swapUploadedRefs()).toBe(1);
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 0, failed: 0, swapped: 0 });
     expect((await db.households.get(h.householdUuid))!.photos[0].assetId).toBe("srv1");
     expect(mockUpload).toHaveBeenCalledTimes(1);
   });
@@ -75,9 +76,9 @@ describe("local photos", () => {
     mockUpload.mockResolvedValueOnce({ ok: false, status: 503, error: "down" });
     mockUpload.mockResolvedValueOnce({ ok: true, assetId: "srv2" });
 
-    expect(await uploadPendingPhotos()).toEqual({ uploaded: 0, failed: 1 });
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 0, failed: 1, swapped: 0 });
     expect(await db.photos.count()).toBe(1);
-    expect(await uploadPendingPhotos()).toEqual({ uploaded: 1, failed: 0 });
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 1, failed: 0, swapped: 1 });
     expect(mockUpload).toHaveBeenCalledTimes(2);
   });
 
@@ -85,9 +86,30 @@ describe("local photos", () => {
     await syncedHouseholdWithPhoto();
     mockUpload.mockResolvedValue({ ok: false, status: 409, error: "PHOTO_LIMIT" });
 
-    await uploadPendingPhotos();
-    await uploadPendingPhotos();
+    await uploadNewPhotos();
+    await uploadNewPhotos();
     expect(mockUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([404, 413, 415])("does not retry a photo rejected with %i", async (status) => {
+    await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: false, status, error: "X" });
+
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 0, failed: 1, swapped: 0 });
+    await uploadNewPhotos();
+    expect(mockUpload).toHaveBeenCalledTimes(1);
+    expect((await db.photos.toArray())[0].failed).toBe(true);
+  });
+
+  it("does not delete settled rows itself", async () => {
+    const { h, assetId } = await syncedHouseholdWithPhoto();
+    mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
+    await uploadNewPhotos();
+    const cur = (await db.households.get(h.householdUuid))!;
+    cur.syncMeta.syncedAt = "2026-02-01T00:00:00Z";
+    await db.households.put(cur);
+    await uploadNewPhotos();
+    expect(await db.photos.get(assetId.slice(6))).toBeDefined();
   });
 
   it("skips households that have not synced yet", async () => {
@@ -96,7 +118,7 @@ describe("local photos", () => {
     h.photos = [{ assetId, caption: "", takenAt: "" }];
     await db.households.put(h);
 
-    expect(await uploadPendingPhotos()).toEqual({ uploaded: 0, failed: 0 });
+    expect(await uploadNewPhotos()).toEqual({ uploaded: 0, failed: 0, swapped: 0 });
     expect(mockUpload).not.toHaveBeenCalled();
   });
 });
@@ -106,7 +128,7 @@ describe("uploaded photo row cleanup", () => {
   async function uploadedAndResynced() {
     const { h, assetId } = await syncedHouseholdWithPhoto();
     mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
-    await uploadPendingPhotos();
+    await uploadNewPhotos();
     return { h, assetId, rowId: assetId.slice(6) };
   }
   async function markSynced(uuid: string) {
@@ -118,13 +140,13 @@ describe("uploaded photo row cleanup", () => {
   it("deletes a row once the synced household holds the server id", async () => {
     const { h, rowId } = await uploadedAndResynced();
     await markSynced(h.householdUuid);
-    await uploadPendingPhotos();
+    await deleteSettledPhotoRows();
     expect(await db.photos.get(rowId)).toBeUndefined();
   });
 
   it("keeps the row while its household is still pending sync", async () => {
     const { rowId } = await uploadedAndResynced();
-    await uploadPendingPhotos();
+    await deleteSettledPhotoRows();
     expect(await db.photos.get(rowId)).toBeDefined();
   });
 
@@ -134,7 +156,7 @@ describe("uploaded photo row cleanup", () => {
     const draft = emptyHousehold();
     draft.photos = [{ assetId, caption: "", takenAt: "" }];
     await saveDraft({ draft, activeMemberIndex: 0 });
-    await uploadPendingPhotos();
+    await deleteSettledPhotoRows();
     expect(await db.photos.get(rowId)).toBeDefined();
   });
 
@@ -144,7 +166,7 @@ describe("uploaded photo row cleanup", () => {
     const other = emptyHousehold();
     other.photos = [{ assetId, caption: "", takenAt: "" }];
     await db.households.put(other);
-    await uploadPendingPhotos();
+    await deleteSettledPhotoRows();
     expect(await db.photos.get(rowId)).toBeDefined();
   });
 });
