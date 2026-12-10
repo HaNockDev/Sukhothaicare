@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db, trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
-import { useDraftStore } from "../lib/store";
+import { useDraftStore, hasUnsavedDraft } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
 import { getProfile, isReviewer } from "../lib/authProfile";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
@@ -102,6 +102,15 @@ export default function Main() {
   // approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
   // Review.tsx, or the "บัญชี" tab), not per household.
   const startNewSurvey = () => {
+    // A draft recovered after a reload/kill is still in the store; let the
+    // user resume it instead of silently deleting it.
+    if (
+      hasUnsavedDraft() &&
+      window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ กด ตกลง เพื่อทำต่อ หรือ ยกเลิก เพื่อเริ่มแบบใหม่ (แบบเดิมจะถูกลบ)")
+    ) {
+      navigate("/survey/pin");
+      return;
+    }
     resetDraft();
     const current = getCurrentSurveyor();
     if (current) {

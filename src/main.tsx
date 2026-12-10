@@ -13,11 +13,15 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 // the user taps อัปเดต, so an update never reloads the page mid-survey.
 // Polling the registration every few minutes makes a long-open installed PWA
 // notice a new deploy at all (the browser only re-checks on navigation).
-let showBanner: () => void = () => {};
+// onNeedRefresh can fire before React mounts, so the flag lives at module
+// level and Root reads it on mount.
+let updateReady = false;
+const updateListeners = new Set<() => void>();
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {
-    showBanner();
+    updateReady = true;
+    updateListeners.forEach((fn) => fn());
   },
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return;
@@ -39,8 +43,15 @@ function onUpdate() {
 }
 
 function Root() {
-  const [needRefresh, setNeedRefresh] = React.useState(false);
-  showBanner = () => setNeedRefresh(true);
+  const [needRefresh, setNeedRefresh] = React.useState(updateReady);
+  React.useEffect(() => {
+    const listener = () => setNeedRefresh(true);
+    updateListeners.add(listener);
+    if (updateReady) setNeedRefresh(true);
+    return () => {
+      updateListeners.delete(listener);
+    };
+  }, []);
   return (
     <>
       {needRefresh && <UpdateBanner onUpdate={onUpdate} />}
@@ -49,15 +60,24 @@ function Root() {
   );
 }
 
-// Restore the saved draft before the first render. If IndexedDB is broken,
-// render with an empty draft rather than blocking the app.
-loadPersistedDraft()
-  .catch((e) => {
-    console.error("loading saved draft failed", e);
-    return undefined;
-  })
-  .then((saved) => {
-    hydrateDraft(saved);
+// Restore the saved draft before the first render, but never wait forever.
+// On error or timeout, render with an empty in-memory draft and leave
+// persistence off for the session (hydrateDraft is never called), so an
+// unread stored draft cannot be overwritten or deleted.
+const DRAFT_LOAD_TIMEOUT_MS = 3000;
+let timer: ReturnType<typeof setTimeout>;
+Promise.race([
+  loadPersistedDraft(),
+  new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("draft load timed out")), DRAFT_LOAD_TIMEOUT_MS);
+  }),
+])
+  .then(
+    (saved) => hydrateDraft(saved),
+    (e) => console.error("loading saved draft failed; draft will not be saved this session", e)
+  )
+  .finally(() => {
+    clearTimeout(timer);
     root.render(
       <React.StrictMode>
         <Root />

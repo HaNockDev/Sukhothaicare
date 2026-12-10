@@ -53,7 +53,8 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     // The subscription below just queued a save of the empty draft; drop it
     // and delete the persisted copy so a finished draft stops pinning photos.
     cancelPendingSave();
-    clearPersistedDraft().catch((e) => console.error("clearing draft failed", e));
+    // Never delete a stored draft that was not read successfully this session.
+    if (hydrated) clearPersistedDraft().catch((e) => console.error("clearing draft failed", e));
   },
 
   loadDraft: (h) => set({ draft: h, activeMemberIndex: 0 }),

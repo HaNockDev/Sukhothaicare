@@ -49,6 +49,28 @@ describe("draft persistence in the store", () => {
     expect((await persistence.loadDraft())!.draft.houseStructure).toBe("stilt_house");
   });
 
+  it("a failed load (never hydrated) followed by an edit writes nothing", async () => {
+    vi.resetModules();
+    const fresh = await import("./store");
+    const persistence = await import("./draftPersistence");
+    fresh.useDraftStore.getState().setDraft((h) => ({ ...h, postalCode: "64000" }));
+    await vi.advanceTimersByTimeAsync(1000);
+    fresh.flushDraftSave();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await persistence.loadDraft()).toBeUndefined();
+    expect(await db.drafts.count()).toBe(0);
+  });
+
+  it("resetDraft while not hydrated does not delete the stored draft", async () => {
+    vi.resetModules();
+    const fresh = await import("./store");
+    const persistence = await import("./draftPersistence");
+    await persistence.saveDraft({ draft: emptyHousehold(), activeMemberIndex: 2 });
+    fresh.useDraftStore.getState().resetDraft();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect((await persistence.loadDraft())!.activeMemberIndex).toBe(2);
+  });
+
   it("resetDraft clears the persisted draft and cancels a pending save", async () => {
     useDraftStore.getState().setDraft((h) => ({ ...h, houseStructure: "two_story" }));
     await vi.advanceTimersByTimeAsync(400);

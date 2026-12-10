@@ -7,7 +7,7 @@ import { WizardHeader } from "../../components/WizardHeader";
 import { RiskDot } from "../../components/StatusPill";
 import { InsetList, InsetListRow } from "../../components/ios/InsetList";
 import { HouseIcon } from "../../components/HouseIcon";
-import { useDraftStore } from "../../lib/store";
+import { useDraftStore, hasUnsavedDraft } from "../../lib/store";
 import { getProfile, isReviewer } from "../../lib/authProfile";
 import {
   memberFullName,
@@ -66,6 +66,12 @@ export default function ApproveDetail() {
   const canDecide = isReviewer(getProfile());
 
   const editAt = (route: string, memberIndex?: number) => {
+    if (
+      hasUnsavedDraft() &&
+      !window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ ถ้าแก้ไขครัวเรือนนี้ แบบเดิมจะถูกลบ ดำเนินการต่อไหม?")
+    ) {
+      return;
+    }
     loadDraft(household);
     if (memberIndex !== undefined) setActiveMemberIndex(memberIndex);
     navigate(route);
