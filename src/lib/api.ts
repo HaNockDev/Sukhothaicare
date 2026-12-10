@@ -32,7 +32,7 @@ function deviceId(): string {
   return id;
 }
 
-type AuthFetchOpts = { method?: string; body?: BodyInit; json?: boolean; userId?: string };
+type AuthFetchOpts = { method?: string; body?: BodyInit; json?: boolean };
 
 async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) {
   return fetch(`${BASE_URL}${path}`, {
@@ -41,7 +41,6 @@ async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) 
       ...(opts.json ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       "X-Device-Id": deviceId(),
-      "X-User-Id": opts.userId ?? "unknown",
     },
     body: opts.body,
   });
@@ -62,13 +61,12 @@ async function authFetch(path: string, opts: AuthFetchOpts): Promise<Response> {
 
 async function call<T>(
   path: string,
-  opts: { method?: string; role?: "surveyor" | "reviewer"; body?: unknown; userId?: string } = {}
+  opts: { method?: string; role?: "surveyor" | "reviewer"; body?: unknown } = {}
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   if (!BASE_URL) return { ok: false, error: "VITE_API_BASE_URL is not set — running fully offline/local" };
   try {
     const res = await authFetch(path, {
       method: opts.method,
-      userId: opts.userId,
       json: true,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
@@ -130,7 +128,6 @@ export async function patchSection(householdUuid: string, sectionKey: string, st
   return call<Household>(`/households/${householdUuid}/sections/${encodeURIComponent(sectionKey)}`, {
     method: "PATCH",
     role: "reviewer",
-    userId: reviewerName,
     body: { status },
   });
 }
@@ -144,7 +141,6 @@ export async function patchStatus(
   return call<Household>(`/households/${householdUuid}/status`, {
     method: "PATCH",
     role: "reviewer",
-    userId: reviewerName,
     body: { status, rejectReason },
   });
 }

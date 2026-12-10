@@ -196,7 +196,9 @@ export async function logout(): Promise<void> {
  * backend's reuse-detection design (see sukhothaicare-backend README) — an
  * old refresh token is only ever valid once.
  */
-export async function refreshAccessToken(): Promise<string | null> {
+let inflight: Promise<string | null> | null = null;
+
+async function doRefresh(): Promise<string | null> {
   const tokens = getTokens();
   if (!tokens) return null;
   const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
@@ -210,6 +212,18 @@ export async function refreshAccessToken(): Promise<string | null> {
   }
   saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
   return res.data.accessToken;
+}
+
+// Single flight: the refresh token is single-use (reuse detection), so
+// concurrent 401s must share one request or the losers would look like a
+// replayed token and kill the session.
+export function refreshAccessToken(): Promise<string | null> {
+  if (!inflight) {
+    inflight = doRefresh().finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight;
 }
 
 /**
