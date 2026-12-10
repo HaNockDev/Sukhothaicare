@@ -41,17 +41,17 @@ logic do not change.
 
 ## Responsive strategy: Mobile vs Tablet/iPad
 
-Every screen is single-source — there is no separate tablet codebase. Layout
+Every screen is single-source, there is no separate tablet codebase. Layout
 forks on Tailwind's custom `tablet:` breakpoint (`>= 768px`, see
 `tailwind.config.ts`):
 
 - **Phone (default, no prefix):** edge-to-edge single column, exactly the
-  wizard flow from the approved Design canvas — one topic per page, big
+  wizard flow from the approved Design canvas, one topic per page, big
   tap targets, bottom tab bar.
 - **Tablet/iPad (`tablet:` prefix, >= 768px):**
   - **Main (household list)** and **ApproveList** switch to a **master-detail**
     layout: the list stays docked in a fixed-width left column, detail renders
-    in a pane on the right — the same pattern iPad Mail/Notes/Settings use,
+    in a pane on the right, the same pattern iPad Mail/Notes/Settings use,
     instead of stretching a phone list full-bleed across a 1024px screen.
   - **Wizard forms** (Step1–5, Member1–5) cap their content at a centered
     `max-w-xl` column with generous side margins, rather than stretching
@@ -72,7 +72,7 @@ already handles the breakpoint), or follow the `tablet:` pattern used in
 | Screen | Route | Notes |
 |---|---|---|
 | Main (household list) | `/` | Master-detail on tablet; FAB starts new survey |
-| Heatmap | `/heatmap` | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น" — toggles between this device's local data and the backend's public approved-only GeoJSON feed |
+| Heatmap | `/heatmap` | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น", toggles between this device's local data and the backend's public approved-only GeoJSON feed |
 | Step1 Surveyor | `/survey/surveyor` | อสม. identity |
 | Step2 Pin | `/survey/pin` | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below) |
 | Step3 House type | `/survey/house-type` | |
@@ -85,7 +85,7 @@ already handles the breakpoint), or follow the `tablet:` pattern used in
 | Step5 Photo | `/survey/photo` | Camera capture, local preview |
 | Review | `/survey/review` | Per-section "แก้ไข" jump links; submit flips status to `submitted` |
 | ApproveList | `/approve` | สสจ. review queue |
-| ApproveDetail | `/approve/:id` | **Per-section** approve/reject (location, house, each member) — whole-household approve is disabled until every section is approved |
+| ApproveDetail | `/approve/:id` | **Per-section** approve/reject (location, house, each member), whole-household approve is disabled until every section is approved |
 
 ## Data model
 
@@ -93,18 +93,18 @@ Local-first in IndexedDB (`src/lib/db.ts`, schema in `src/lib/types.ts`),
 shaped to match 1:1 with the agreed MongoDB backend schema so the sync payload
 is a straight serialization of the local record:
 
-- **`households`** — one document per household, with an **embedded
-  `members[]` array** (not a separate collection) — per the agreed design,
-  "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคนในบ้านนั้น" — this is what lets the
+- **`households`**: one document per household, with an **embedded
+  `members[]` array** (not a separate collection), per the agreed design,
+  "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคนในบ้านนั้น". This is what lets the
   platform's density heatmap aggregate per-pin member counts without a join.
   Each household carries a client-generated `householdUuid` (collision-proof
   across disconnected offline devices) and a `displayCode` the server assigns
   only after sync.
-- **`auditLog`** — a separate append-only collection so "การสำรวจ/แก้ไขล่าสุด"
+- **`auditLog`**: a separate append-only collection so "การสำรวจ/แก้ไขล่าสุด"
   changes are tracked without bloating the household document. Every save in
   this app (survey edits, each approve/reject) writes one entry via
   `logChange()`.
-- **GeoJSON-compatible `location: { lat, lng }`** — maps directly to a Mongo
+- **GeoJSON-compatible `location: { lat, lng }`**: maps directly to a Mongo
   `Point` + `2dsphere` index for the heatmap/proximity queries.
 
 ### Item 13 fix ("ข้อมูลกำกับความช่วยเหลือด่วน")
@@ -139,25 +139,25 @@ See `Step2Pin.tsx`.
   (`healthDataConsent`).
 - Mental-health screening (Member5 Mood) requires its **own** separate
   consent (`mood.consentGiven`) before any category can be recorded, since
-  it's a more sensitive special category than general health data — this
+  it's a more sensitive special category than general health data, this
   was explicit in the agreed design ("เห็นด้วยกับ PDPA").
 - Every consent flip and every review decision is written to `auditLog`.
 
 ## Open items for whoever picks this up next
 
-1. **Backend API** — specified in [`docs/API.md`](docs/API.md) and
+1. **Backend API**: specified in [`docs/API.md`](docs/API.md) and
    implemented in the production backend repo (sync, photos, approvals, audit
    log, public map GeoJSON feed). Use the backend README's environment
    checklist for each deploy. There is no HTTPS API domain for UAT yet, so
    tokens and survey data cross the network unencrypted there until one
    exists. Do not enable HSTS before that.
-2. **Map integration with the live platform** — confirm whether approved
+2. **Map integration with the live platform**: confirm whether approved
    households should render as individual pins, a heatmap layer, or both on
    the existing sukhothaicare.in.th map, and whether that's a new layer on
    the current Leaflet map or a separate endpoint the main site polls.
-3. **Push/alert on critical_red submissions** — not in scope here, likely a
+3. **Push/alert on critical_red submissions**: not in scope here, likely a
    backend concern once the API exists.
-4. **Native app** — only needed if offline web/PWA installation proves
+4. **Native app**: only needed if offline web/PWA installation proves
    insufficient for อสม. devices in the field; see stack table above.
 
 ## Design reference

@@ -5,8 +5,8 @@
 pin/heatmap กลับไปแสดงบนแผนที่สาธารณะที่มีอยู่แล้ว
 
 ฝั่งแอป (client) เก็บข้อมูลแบบ local-first ใน IndexedDB อยู่แล้ว (ดู
-`src/lib/db.ts`, `src/lib/types.ts`) และ sync ขึ้น backend เมื่อมีสัญญาณเท่านั้น
-— API ชุดนี้จึงต้องเป็น **idempotent** และรับ batch ได้ เพราะอุปกรณ์หนึ่งเครื่อง
+`src/lib/db.ts`, `src/lib/types.ts`) และ sync ขึ้น backend เมื่อมีสัญญาณเท่านั้น,
+API ชุดนี้จึงต้องเป็น **idempotent** และรับ batch ได้ เพราะอุปกรณ์หนึ่งเครื่อง
 อาจออฟไลน์หลายวันแล้ว sync ข้อมูลหลายครัวเรือนพร้อมกันทีเดียว
 
 ---
@@ -17,8 +17,8 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 |---|---|
 | Base path แนะนำ | `/api/v1/vulnerable-households/...` (namespace แยกจาก endpoint เดิมของแพลตฟอร์ม เพื่อไม่ชนของเดิม) |
 | รูปแบบข้อมูล | JSON ทั้งหมด |
-| Auth | ใช้ระบบ auth/session เดิมของแพลตฟอร์ม — ดูหัวข้อ [6. Auth & สิทธิ์](#6-auth--สิทธิ์) |
-| Database | แนะนำ MongoDB (NoSQL) ตามที่ตกลงกัน — 2 collections: `households`, `household_audit_log` |
+| Auth | ใช้ระบบ auth/session เดิมของแพลตฟอร์ม, ดูหัวข้อ [6. Auth & สิทธิ์](#6-auth--สิทธิ์) |
+| Database | แนะนำ MongoDB (NoSQL) ตามที่ตกลงกัน, 2 collections: `households`, `household_audit_log` |
 | Timezone | ทุก timestamp เป็น ISO-8601 UTC (`2026-12-06T08:30:00.000Z`) |
 
 ---
@@ -42,7 +42,7 @@ pin/heatmap กลับไปแสดงบนแผนที่สาธา�
 ## 3. `POST /households/sync`
 
 รับจากแอปตอนมีสัญญาณ อาจมีได้ทั้งครัวเรือนใหม่และครัวเรือนที่เคย sync ไปแล้วแต่มี
-การแก้ไขเพิ่ม (offline edit) — ฝั่ง backend ต้อง **upsert ด้วย `householdUuid`**
+การแก้ไขเพิ่ม (offline edit), ฝั่ง backend ต้อง **upsert ด้วย `householdUuid`**
 เป็น key เสมอ (ห้ามใช้ auto-increment id เป็น key หลัก เพราะอุปกรณ์หลายเครื่อง
 สร้างพร้อมกันตอนออฟไลน์ได้)
 
@@ -122,7 +122,7 @@ sync รับเฉพาะฟิลด์ที่ผู้สำรวจเ
 ### ตรรกะฝั่ง backend (upsert)
 
 0. ถ้า `households` array ของ request นี้มีมากกว่า **50 รายการ** → ปฏิเสธทั้ง
-   request ด้วย `413` (ดูรายละเอียดใน §10 ข้อ 4) — ไม่ process บางส่วนแล้วทิ้งที่เหลือ
+   request ด้วย `413` (ดูรายละเอียดใน §10 ข้อ 4), ไม่ process บางส่วนแล้วทิ้งที่เหลือ
 1. หา document ใน `households` ด้วย `householdUuid`
 2. **ไม่พบ** → insert ใหม่ + generate `displayCode` **รันต่อตำบล/หมู่บ้าน** เช่น
    `BAN-MUANG-0042` (ดูรูปแบบเต็มใน §10 ข้อ 1) + set `syncMeta.syncedAt = now()`
@@ -133,7 +133,7 @@ sync รับเฉพาะฟิลด์ที่ผู้สำรวจเ
    - ถ้าเก่ากว่าหรือเท่ากัน → ข้าม ไม่เขียนทับ (กัน offline device เก่าทับข้อมูล
      ที่ สสจ. แก้ไปแล้วหลัง sync รอบก่อน)
 4. **ห้าม sync ทับข้อมูลที่ `review.status` เป็น `approved` หรือ `rejected` แล้ว**
-   จากฝั่งแอปสำรวจ — ครัวเรือนที่ผ่านการตรวจสอบแล้วแก้ไขได้เฉพาะผ่าน endpoint
+   จากฝั่งแอปสำรวจ, ครัวเรือนที่ผ่านการตรวจสอบแล้วแก้ไขได้เฉพาะผ่าน endpoint
    ของฝั่ง สสจ. เท่านั้น (ป้องกันข้อมูลที่อนุมัติแล้วเปลี่ยนโดยไม่มีการตรวจซ้ำ)
 
 ### Response
@@ -178,7 +178,7 @@ Query params: `status` (`submitted|pending_review|approved|rejected`), `riskLeve
 `updatedSince` (ISO timestamp, สำหรับหน้า ApproveList), `bbox` (สำหรับดึงเฉพาะ
 พื้นที่ที่แสดงบนแผนที่ปัจจุบัน)
 
-Response: array ของ household object เดียวกับ schema ใน §3 — ฝั่งแอปใช้ query นี้
+Response: array ของ household object เดียวกับ schema ใน §3, ฝั่งแอปใช้ query นี้
 syncs แบบสองทาง (pull การเปลี่ยนแปลงจาก สสจ. กลับลง local IndexedDB ด้วย เช่น
 กรณี `rejected` แล้วต้องกลับไปแก้)
 
@@ -209,7 +209,7 @@ syncs แบบสองทาง (pull การเปลี่ยนแปล�
 
 **กติกาฝั่ง backend ต้อง enforce (ไม่ใช่แค่ฝั่ง UI):** ปฏิเสธ request นี้ด้วย
 `409 Conflict` ถ้า `sectionStatus` ยังไม่ `approved` ครบทุกส่วน (location, house,
-สมาชิกทุกคน) — ฝั่งแอปมี guard นี้อยู่แล้วแต่ backend ต้องเช็คซ้ำ เพราะ client เชื่อ
+สมาชิกทุกคน), ฝั่งแอปมี guard นี้อยู่แล้วแต่ backend ต้องเช็คซ้ำ เพราะ client เชื่อ
 ไม่ได้ 100%
 
 ---
@@ -217,11 +217,11 @@ syncs แบบสองทาง (pull การเปลี่ยนแปล�
 ## 6. Auth & สิทธิ์
 
 ใช้ auth/session mechanism เดิมของแพลตฟอร์ม (ไม่ได้ออกแบบใหม่ในเอกสารนี้ เพราะ
-ไม่ทราบรายละเอียด auth เดิม) — สิ่งที่ endpoint ชุดนี้ต้องการจากระบบ auth เดิม:
+ไม่ทราบรายละเอียด auth เดิม), สิ่งที่ endpoint ชุดนี้ต้องการจากระบบ auth เดิม:
 
-- **บทบาทใหม่ 2 แบบ** (หรือ map เข้ากับ role เดิมที่มีอยู่): `surveyor` (อสม. — เข้าถึง
+- **บทบาทใหม่ 2 แบบ** (หรือ map เข้ากับ role เดิมที่มีอยู่): `surveyor` (อสม., เข้าถึง
   ได้แค่ `POST /sync` และ `GET /households` เฉพาะที่ตัวเอง sync เอง) และ
-  `reviewer` (สสจ. — เข้าถึง endpoint อนุมัติ/ตีกลับ และเห็นข้อมูลเต็มทุกครัวเรือน)
+  `reviewer` (สสจ., เข้าถึง endpoint อนุมัติ/ตีกลับ และเห็นข้อมูลเต็มทุกครัวเรือน)
 - **endpoint แผนที่สาธารณะ** (`/map/...geojson`, §7) **ไม่ต้อง login** แต่ต้องกรอง
   ฟิลด์อ่อนไหวออกตามที่ระบุด้านล่าง
 
@@ -230,7 +230,7 @@ syncs แบบสองทาง (pull การเปลี่ยนแปล�
 ## 7. `GET /map/vulnerable-households.geojson`
 
 Endpoint นี้คือจุดเชื่อมกับแผนที่สาธารณะที่มีอยู่แล้วบน sukhothaicare.in.th
-(Leaflet + OpenStreetMap tiles) — ตอบกลับเป็น GeoJSON `FeatureCollection` ที่
+(Leaflet + OpenStreetMap tiles), ตอบกลับเป็น GeoJSON `FeatureCollection` ที่
 แผนที่เดิมนำไป plot เป็น pin หรือ heatmap layer ได้ทันที
 
 ```json
@@ -253,7 +253,7 @@ Endpoint นี้คือจุดเชื่อมกับแผนที�
 
 **กฎสำคัญ (PDPA):**
 1. แสดงเฉพาะครัวเรือนที่ `review.status == "approved"` เท่านั้น
-2. **ตัดข้อมูลระบุตัวตนออกทั้งหมด** จาก properties — ห้ามมี ชื่อ, เบอร์โทร, LINE ID,
+2. **ตัดข้อมูลระบุตัวตนออกทั้งหมด** จาก properties, ห้ามมี ชื่อ, เบอร์โทร, LINE ID,
    รายละเอียดสุขภาพจิต, ที่อยู่แบบละเอียด ส่งออกทาง endpoint สาธารณะนี้เด็ดขาด
    มีแค่ `displayCode` / จำนวนสมาชิก / ระดับความเสี่ยงสูงสุด / query มาจาก MongoDB
    aggregation (`$unwind` + `$group`) ไม่ใช่ field ที่เก็บซ้ำไว้
@@ -262,7 +262,7 @@ Endpoint นี้คือจุดเชื่อมกับแผนที�
    ต่อจุดที่ endpoint นี้ส่งไป ไม่ต้องสร้าง endpoint แยกสำหรับ heatmap
 
 Endpoint แบบเดียวกันแต่ **ต้อง login เป็น reviewer** (`GET /households` ปกติ
-ตาม §4) จะได้ข้อมูลเต็มสำหรับหน้าตรวจสอบภายใน — endpoint สาธารณะกับ endpoint
+ตาม §4) จะได้ข้อมูลเต็มสำหรับหน้าตรวจสอบภายใน, endpoint สาธารณะกับ endpoint
 ภายในจึงแยกกันชัดเจนตามหัวข้อนี้
 
 ---
@@ -284,8 +284,8 @@ Endpoint แบบเดียวกันแต่ **ต้อง login เป�
 ]
 ```
 
-`source` เป็นหนึ่งใน `survey_app_offline` | `review_portal` | `admin_correction`
-— ให้ backend เขียน entry ใหม่เสมอ ห้าม update entry เดิม (append-only ตามที่
+`source` เป็นหนึ่งใน `survey_app_offline` | `review_portal` | `admin_correction`,
+ให้ backend เขียน entry ใหม่เสมอ ห้าม update entry เดิม (append-only ตามที่
 ตกลงกัน เพื่อ track การเปลี่ยนแปลงได้ครบ)
 
 ---
@@ -296,28 +296,36 @@ Endpoint แบบเดียวกันแต่ **ต้อง login เป�
 { "error": { "code": "VALIDATION_ERROR", "message": "location.lat is required", "field": "location.lat" } }
 ```
 
-HTTP status ที่แนะนำ: `400` validation, `401` ไม่ได้ login, `403` role ไม่มีสิทธิ์,
-`404` ไม่พบ household (หรือไม่ใช่ของผู้เรียก), `409` section ยังไม่ครบตาม §5 หรือ `PHOTO_LIMIT` (§3.1), `413` batch/รูปใหญ่เกิน, `415` ชนิดไฟล์ไม่รองรับ, `500` unexpected
+HTTP status ที่แนะนำ:
+
+- `400` validation
+- `401` ไม่ได้ login
+- `403` role ไม่มีสิทธิ์
+- `404` ไม่พบ household (หรือไม่ใช่ของผู้เรียก)
+- `409` section ยังไม่ครบตาม §5 หรือ `PHOTO_LIMIT` (§3.1)
+- `413` batch/รูปใหญ่เกิน
+- `415` ชนิดไฟล์ไม่รองรับ
+- `500` unexpected
 
 ---
 
 ## 10. ข้อตัดสินใจที่ยืนยันแล้ว
 
-(เดิมเป็นหัวข้อ "สิ่งที่ต้องตัดสินใจเพิ่ม" — ได้รับการยืนยันจากเจ้าของโปรเจกต์
+(เดิมเป็นหัวข้อ "สิ่งที่ต้องตัดสินใจเพิ่ม", ได้รับการยืนยันจากเจ้าของโปรเจกต์
 แล้วตามด้านล่าง ให้ทีม backend ยึดตามนี้)
 
-1. **รูปแบบ `displayCode`** — **รันต่อตำบล/หมู่บ้าน** เช่น `BAN-MUANG-0007`
-   (ไม่ใช่รันต่ออำเภอ/ปีตามตัวอย่างเดิมในเอกสารนี้ — ตัวอย่าง `STK-2026-00042`
+1. **รูปแบบ `displayCode`**: **รันต่อตำบล/หมู่บ้าน** เช่น `BAN-MUANG-0007`
+   (ไม่ใช่รันต่ออำเภอ/ปีตามตัวอย่างเดิมในเอกสารนี้, ตัวอย่าง `STK-2026-00042`
    ที่เห็นใน §3/§7 ด้านบนเป็นแค่ placeholder รูปแบบ ให้ทีม backend แทนด้วย
    รูปแบบตำบล/หมู่บ้านจริงตอน implement) ต้องมีตารางอ้างอิงรหัสตำบล/หมู่บ้าน
    ที่ตรงกับที่แพลตฟอร์มเดิมใช้อยู่ เพื่อให้รันเลขต่อท้ายไม่ชนกัน
-2. **Object storage สำหรับรูปถ่าย** — **ใช้ object storage เดิมที่แพลตฟอร์มมีอยู่
+2. **Object storage สำหรับรูปถ่าย**: **ใช้ object storage เดิมที่แพลตฟอร์มมีอยู่
    แล้ว** ไม่ต้องตั้งใหม่ ทีม backend ออกแบบ pre-signed upload flow ให้ endpoint
    `POST /households/sync` ใช้ provider เดิมนี้
-3. **Auth role mapping** — **เพิ่ม role ใหม่ 2 ตัว (`surveyor`, `reviewer`) เข้า
+3. **Auth role mapping**: **เพิ่ม role ใหม่ 2 ตัว (`surveyor`, `reviewer`) เข้า
    ในตารางผู้ใช้/ระบบสิทธิ์เดิม** ไม่ทำระบบสิทธิ์แยก
-4. **Rate limit / batch size cap** — `POST /households/sync` **รับได้สูงสุด
+4. **Rate limit / batch size cap**: `POST /households/sync` **รับได้สูงสุด
    50 ครัวเรือนต่อ 1 request** ถ้าอุปกรณ์มีมากกว่านั้นค้างอยู่ (ออฟไลน์นานผิดปกติ)
-   ฝั่งแอปต้องแบ่งส่งเป็นหลาย request เอง (pagination ฝั่ง client) — backend
+   ฝั่งแอปต้องแบ่งส่งเป็นหลาย request เอง (pagination ฝั่ง client), backend
    ตอบกลับ `413 Payload Too Large` พร้อม `{ "error": { "code": "BATCH_TOO_LARGE", "limit": 50 } }`
    ถ้า request เกินจำนวนนี้ ไม่ใช่ process แค่ 50 รายการแรกแล้วเงียบ ๆ ทิ้งที่เหลือ
