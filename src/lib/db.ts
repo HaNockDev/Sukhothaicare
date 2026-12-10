@@ -30,8 +30,16 @@ export async function logChange(entry: Omit<AuditLogEntry, "id" | "changedAt">) 
   await db.auditLog.add({ ...entry, changedAt: new Date().toISOString() });
 }
 
+// A user edit: stamps the modification time and queues the record for sync.
 export async function saveHousehold(h: Household) {
   h.syncMeta.lastModifiedAt = new Date().toISOString();
+  h.syncMeta.syncedAt = null;
+  await db.households.put(h);
+}
+
+// Writes server-derived data (pull, post-sync bookkeeping) without touching
+// syncMeta, so it is not mistaken for a pending edit.
+export async function saveFromServer(h: Household) {
   await db.households.put(h);
 }
 
@@ -52,7 +60,7 @@ export async function trySyncPendingHouseholds(): Promise<{ attempted: number; s
     if (r.status === "created" || r.status === "updated") {
       const h = pending.find((p) => p.householdUuid === r.householdUuid);
       if (h) {
-        await db.households.put({
+        await saveFromServer({
           ...h,
           displayCode: r.displayCode ?? h.displayCode,
           syncMeta: { ...h.syncMeta, syncedAt: new Date().toISOString() },
@@ -98,7 +106,7 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
       existing.displayCode !== server.displayCode ||
       JSON.stringify(existing.review.sectionStatus) !== JSON.stringify(server.review.sectionStatus);
     if (!changed) continue;
-    await db.households.put({
+    await saveFromServer({
       ...existing,
       displayCode: server.displayCode ?? existing.displayCode,
       review: { ...existing.review, ...server.review },
@@ -137,7 +145,7 @@ export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; e
     // never clobbers unsynced work. Everything else is a straight upsert
     // from the server's copy, which is the source of truth once synced.
     if (existing && existing.syncMeta.syncedAt === null) continue;
-    await db.households.put(server);
+    await saveFromServer(server);
   }
   return { count: result.data.length };
 }
