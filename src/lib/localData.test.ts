@@ -24,6 +24,23 @@ describe("countPendingHouseholds", () => {
     await db.households.bulkPut([pending, synced]);
     expect(await countPendingHouseholds()).toBe(1);
   });
+
+  it("also counts synced households that still have unsent photos, once each", async () => {
+    const a = emptyHousehold();
+    a.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
+    const b = emptyHousehold();
+    b.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
+    const c = emptyHousehold();
+    c.syncMeta.syncedAt = null;
+    await db.households.bulkPut([a, b, c]);
+    await db.photos.bulkPut([
+      { id: "1", householdUuid: a.householdUuid, blob: new Blob(["x"]), uploaded: 0 },
+      { id: "2", householdUuid: a.householdUuid, blob: new Blob(["x"]), uploaded: 0 },
+      { id: "3", householdUuid: b.householdUuid, blob: new Blob(["x"]), uploaded: 1 },
+      { id: "4", householdUuid: c.householdUuid, blob: new Blob(["x"]), uploaded: 0 },
+    ]);
+    expect(await countPendingHouseholds()).toBe(2); // a (unsent photos) and c (unsynced)
+  });
 });
 
 describe("clearLocalData", () => {
