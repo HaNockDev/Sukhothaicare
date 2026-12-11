@@ -29,7 +29,7 @@ export function PasswordInput({
 	const [visible, setVisible] = useState(false);
 
 	return (
-		<FieldWell className={className ? BARE_WELL : undefined}>
+		<FieldWell className={className ? BARE_WELL : "px-0! py-0!"}>
 			<div className="relative flex min-w-0 flex-1 items-center">
 				<input
 					autoComplete="current-password"

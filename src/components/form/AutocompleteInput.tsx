@@ -27,7 +27,7 @@ export function AutocompleteInput({
 
 	return (
 		<>
-			<FieldWell>
+			<FieldWell className="px-0! py-0!">
 				<input
 					className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
 					list={listId}

@@ -15,6 +15,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	size?: ButtonSize;
 	variant?: ButtonVariant;
 	isLoading?: boolean;
+	/** Classes for the slot: put width, flex and position here. */
+	slotClassName?: string;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
@@ -35,6 +37,7 @@ const iconSizes: Record<ButtonSize, number> = { sm: 16, md: 20, lg: 24 };
 
 export function Button({
 	className,
+	slotClassName,
 	leftIcon,
 	rightIcon,
 	ref,
@@ -56,13 +59,14 @@ export function Button({
 			className={cx(
 				"relative inline-flex items-center justify-center font-semibold text-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60",
 				variantStyles[variant],
-				variant !== "plain" && sizeStyles[size],
+				sizeStyles[size],
 				className
 			)}
 			disabled={disabled || isLoading}
 			level={variant === "ghost" || variant === "plain" ? "flat" : "raised-2"}
 			pressable={variant !== "ghost" && variant !== "plain"}
 			radius={size === "sm" ? "xs" : size === "lg" ? "md" : "sm"}
+			slotClassName={slotClassName}
 			type={type}
 			{...rest}
 		>

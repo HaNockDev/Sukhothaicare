@@ -70,10 +70,10 @@ export function WizardShell({
 			</div>
 			<div className="shrink-0 bg-surface px-4 py-3 pb-5 tablet:px-8">
 				<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
-					<Button className="flex-1" variant="secondary" onClick={goBack}>
+					<Button slotClassName="flex-1" variant="secondary" onClick={goBack}>
 						ย้อนกลับ
 					</Button>
-					<Button className="flex-2" onClick={handleNext}>
+					<Button slotClassName="flex-2" onClick={handleNext}>
 						{nextLabel}
 					</Button>
 				</div>

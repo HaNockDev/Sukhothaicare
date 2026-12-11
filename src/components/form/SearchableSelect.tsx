@@ -44,7 +44,7 @@ export function SearchableSelect({
 
 	return (
 		<div className="relative">
-			<FieldWell disabled={disabled}>
+			<FieldWell className="px-0! py-0!" disabled={disabled}>
 				<input
 					className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed tablet:py-3"
 					disabled={disabled}
@@ -65,9 +65,10 @@ export function SearchableSelect({
 			</FieldWell>
 			{open && !disabled && (
 				<Clay
-					className="absolute right-0 left-0 z-20 mt-1 max-h-56 overflow-y-auto py-1"
+					className="max-h-56 overflow-y-auto py-1"
 					level="floating"
 					radius="sm"
+					slotClassName="absolute inset-x-0 z-20 mt-1"
 				>
 					{filtered.length === 0 ? (
 						<div className="px-3 py-2.5 text-[0.8125rem] text-ink-400">

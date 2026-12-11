@@ -20,7 +20,7 @@ export function TextInput({
 	disabled?: boolean;
 }) {
 	return (
-		<FieldWell className={className ? BARE_WELL : undefined} disabled={disabled}>
+		<FieldWell className={className ? BARE_WELL : "px-0! py-0!"} disabled={disabled}>
 			<input
 				autoComplete={type === "password" ? "current-password" : undefined}
 				className={`min-w-0 flex-1 text-input text-ink outline-none placeholder:text-ink-3 ${className ?? "bg-transparent px-3 py-2.5 tablet:py-3"}`}

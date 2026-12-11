@@ -24,7 +24,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 
 	return (
 		<div className="shrink-0 bg-surface">
-			<div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
+			<div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-2.5 tablet:px-8 tablet:py-3">
 				<button
 					aria-label="ย้อนกลับ"
 					className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center text-ink-900"
@@ -32,7 +32,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 				>
 					<ChevronLeft size={20} strokeWidth={2} />
 				</button>
-				<div className="min-w-0 flex-1">
+				<div className="min-w-[8rem] flex-1">
 					<div className="truncate text-sm font-bold text-ink-900 tablet:text-base">
 						{title}
 					</div>

@@ -79,12 +79,13 @@ export function SideRail({ active }: { active: Tab }) {
 						<Clay
 							key={item.key}
 							as="button"
-							className={`flex min-h-[var(--tap)] w-full items-center gap-2.5 rounded-clay-xs px-3 py-2 text-left ${
+							className={`flex min-h-[var(--tap)] items-center gap-2.5 rounded-clay-xs px-3 py-2 text-left ${
 								isActive ? "text-accent-ink" : "text-ink-2"
 							}`}
 							level={isActive ? "well" : "flat"}
 							pressable={!isActive}
 							radius="xs"
+							slotClassName="w-full"
 							onClick={() => navigate(item.to)}
 						>
 							<item.icon

@@ -59,8 +59,8 @@ export function SegmentedControl<T extends string>({
 	return (
 		<Clay
 			aria-label={label}
-			className={cx("flex gap-1 p-1", wrap && "max-w-[140%] flex-wrap")}
-			level="well"
+			className={cx("flex gap-1 p-1", wrap && "flex-wrap")}
+			level="raised-2"
 			radius="sm"
 			role="radiogroup"
 		>
@@ -79,7 +79,7 @@ export function SegmentedControl<T extends string>({
 							"inline-flex min-h-[var(--tap)] items-center justify-center gap-2 rounded-clay-xs px-3 font-medium transition-shadow",
 							size === "sm" ? "text-sm" : "text-base",
 							selected
-								? "bg-surface-hi text-accent-ink shadow-[var(--sh-r2),var(--in-r2)]"
+								? "bg-well text-accent-ink shadow-[var(--in-well)]"
 								: "text-ink-2",
 							option.disabled && "opacity-50"
 						)}

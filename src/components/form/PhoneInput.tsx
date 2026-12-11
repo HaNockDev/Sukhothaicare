@@ -30,7 +30,7 @@ export function PhoneInput({
 				: digits;
 
 	return (
-		<FieldWell className={className ? BARE_WELL : undefined}>
+		<FieldWell className={className ? BARE_WELL : "px-0! py-0!"}>
 			<input
 				autoComplete="tel"
 				className={`min-w-0 flex-1 text-input text-ink outline-none placeholder:text-ink-3 ${className ?? "bg-transparent px-3 py-2.5 tablet:py-3"}`}

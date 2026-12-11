@@ -8,6 +8,8 @@ export type IconButtonProps = {
 	icon: ReactNode;
 	variant?: Extract<ButtonVariant, "secondary" | "ghost" | "primary" | "danger">;
 	size?: Extract<ButtonSize, "md" | "lg">;
+	/** Classes for the slot: put width, flex and position here. */
+	slotClassName?: string;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 export function IconButton({ label, icon, size = "md", className, ...props }: IconButtonProps) {
