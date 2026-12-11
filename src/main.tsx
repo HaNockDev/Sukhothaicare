@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 
 import App from "./App";
+
 import UpdateBanner from "@/components/UpdateBanner";
 import { loadDraft as loadPersistedDraft } from "@/lib/draftPersistence";
 import { hydrateDraft, flushDraftSave } from "@/lib/store";
