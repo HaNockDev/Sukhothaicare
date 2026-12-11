@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { Clay } from "@/components/ui/Clay";
 
 /** iOS "insetGrouped" list group: an optional uppercase caption above a white
- * rounded card, rows separated by alternating fill — the Settings-app look,
+ * rounded card, rows separated by alternating fill. It is the Settings-app look,
  * reused for the approve queue, approve detail, and the profile screen. */
 export function InsetList({ caption, children }: { caption?: string; children: ReactNode }) {
 	return (

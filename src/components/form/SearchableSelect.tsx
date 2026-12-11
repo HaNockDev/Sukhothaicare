@@ -52,7 +52,7 @@ export function SearchableSelect({
 					value={open ? query : (selected?.name ?? "")}
 					onBlur={() => {
 						// Delay so a click on an option (onMouseDown below) registers
-						// before the list unmounts — a plain onBlur-triggered close
+						// before the list unmounts; a plain onBlur-triggered close
 						// would beat the click's onClick handler.
 						setTimeout(() => setOpen(false), 120);
 					}}
