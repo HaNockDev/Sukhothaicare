@@ -42,7 +42,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 				<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
 					<button
 						aria-label="ลดขนาดตัวอักษร"
-						className="h-[18px] w-[18px] text-[0.6875rem] font-bold text-ink-500"
+						className="h-[1.125rem] w-[1.125rem] text-[0.6875rem] font-bold text-ink-500"
 						onClick={() => bumpFontSize(-10)}
 					>
 						&minus;
@@ -52,7 +52,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 					</span>
 					<button
 						aria-label="เพิ่มขนาดตัวอักษร"
-						className="h-[18px] w-[18px] text-xs font-bold text-ink-500"
+						className="h-[1.125rem] w-[1.125rem] text-xs font-bold text-ink-500"
 						onClick={() => bumpFontSize(10)}
 					>
 						A+

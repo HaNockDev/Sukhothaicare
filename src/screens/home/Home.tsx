@@ -253,7 +253,7 @@ export default function Home() {
 							<SyncStatus />
 							<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
 								<button
-									className="h-[18px] w-[18px] text-[0.6875rem] font-bold text-white"
+									className="h-[1.125rem] w-[1.125rem] text-[0.6875rem] font-bold text-white"
 									onClick={() => bumpFontSize(-10)}
 								>
 									&minus;
@@ -262,7 +262,7 @@ export default function Home() {
 									A {fontSize}%
 								</span>
 								<button
-									className="h-[18px] w-[18px] text-xs font-bold text-white"
+									className="h-[1.125rem] w-[1.125rem] text-xs font-bold text-white"
 									onClick={() => bumpFontSize(10)}
 								>
 									A+

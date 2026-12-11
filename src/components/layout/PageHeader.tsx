@@ -42,8 +42,8 @@ export function PageHeader({
 
 	return (
 		<div className="shrink-0 rounded-b-[28px] bg-primary px-4 pt-4 pb-4 shadow-lg tablet:px-8 tablet:pt-5 tablet:pb-5">
-			<div className="mb-3 flex items-center justify-between gap-2">
-				<div className="flex min-w-0 items-center gap-2">
+			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+				<div className="flex min-w-0 flex-1 basis-9 items-center gap-2">
 					<img
 						alt=""
 						className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-card"
@@ -53,7 +53,7 @@ export function PageHeader({
 						Sukhothaicare
 					</div>
 				</div>
-				<div className="flex shrink-0 items-center gap-1.5">
+				<div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5">
 					{trailing}
 					<button
 						aria-label="การแจ้งเตือน"
