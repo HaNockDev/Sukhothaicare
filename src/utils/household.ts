@@ -16,7 +16,7 @@ export function caregiverFullName(c: Pick<Caregiver, "firstName" | "lastName">):
 }
 
 /**
- * A household list (Main.tsx's home screen, ApproveList.tsx's review queue)
+ * A household list (Home.tsx's home screen, ApproveList.tsx's review queue)
  * is a list of *households*, not of the people in them — each row used to
  * lead with members[0]'s name as its bold heading, which read exactly like
  * a one-person-per-row directory instead. These two give a row its
@@ -59,7 +59,7 @@ export function householdCaregiverNames(h: Pick<Household, "caregivers">): strin
 /**
  * A household's overall review.status is now derived from each member's
  * own sectionStatus (sectionKey = memberId) rather than set directly —
- * ApproveDetail.tsx approves/rejects members one at a time, so "has this
+ * HouseholdDetail.tsx approves/rejects members one at a time, so "has this
  * household been dealt with" has to be computed from all of them:
  *   - any member rejected          -> household "rejected"
  *   - every member approved        -> household "approved"
@@ -71,7 +71,7 @@ export function householdCaregiverNames(h: Pick<Household, "caregivers">): strin
  * "member:<memberId>" (not the bare memberId) — it reuses the same map
  * that used to also hold "location"/"house" keys for the old per-section
  * design, and `member:` disambiguates a memberId from those. Both
- * householdDerivedReviewStatus and ApproveDetail.tsx's patchSection calls
+ * householdDerivedReviewStatus and HouseholdDetail.tsx's patchSection calls
  * must use this exact key or they'll silently talk past the backend's own
  * copy of the same map. */
 export function memberSectionKey(memberId: string): string {

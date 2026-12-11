@@ -26,7 +26,7 @@ export interface SurveyorProfile {
 	email: string;
 	lineId: string;
 	// Address split the same way household records are (see
-	// ThaiAddressPicker / Step2Pin): free-text house number/moo/street, then
+	// ThaiAddressPicker / LocationStep): free-text house number/moo/street, then
 	// the three cascading จังหวัด/อำเภอ/ตำบล codes + the postal code that
 	// comes with the subdistrict, instead of one free-text "ที่อยู่" field.
 	addressText: string;

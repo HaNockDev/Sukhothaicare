@@ -49,7 +49,7 @@ export interface VulnerableMember {
  * `members`, with its own name/phone fields. A caregiver is often not
  * one of the people being surveyed as vulnerable in this household at
  * all (a neighbor, a relative who isn't themselves vulnerable), so this
- * is never a reference into `members` — see StepCaregivers.tsx. */
+ * is never a reference into `members` — see CaregiversStep.tsx. */
 export interface Caregiver {
 	caregiverId: string; // uuid, local key within the household
 	firstName: string;
@@ -109,7 +109,7 @@ export interface Household {
 	// one of the people being surveyed — but a caregiver is often someone
 	// else entirely (a neighbor, a relative who isn't themselves
 	// vulnerable), so caregivers are their own household-level roster
-	// instead, managed on its own step (StepCaregivers.tsx).
+	// instead, managed on its own step (CaregiversStep.tsx).
 	caregivers: Caregiver[];
 
 	review: {
@@ -117,7 +117,7 @@ export interface Household {
 		reviewedBy: string | null;
 		reviewedAt: string | null;
 		rejectReason: string | null;
-		// Per-section approval. ApproveDetail.tsx uses this to approve/reject
+		// Per-section approval. HouseholdDetail.tsx uses this to approve/reject
 		// each vulnerable member individually (key = memberSectionKey(memberId),
 		// i.e. "member:<memberId>" — matches the backend's own convention,
 		// which also used "location"/"house" keys under an earlier, now-

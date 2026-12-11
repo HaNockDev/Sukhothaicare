@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { AppShell } from "@/components/AppShell";
-import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
-import { InsetList, InsetListRow } from "@/components/ios/InsetList";
-import { StatusPill } from "@/components/StatusPill";
+import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { InsetList, InsetListRow } from "@/components/ui/InsetList";
+import { StatusPill } from "@/components/domain/StatusPill";
 import { NAME_PREFIXES } from "@/utils/namePrefixes";
 import { SURVEYOR_ROLES } from "@/utils/roles";
 import {
@@ -122,7 +122,7 @@ export default function AdminUsers() {
 	return (
 		<AppShell active="admin">
 			<div className="flex min-h-0 flex-1 flex-col bg-ink-50">
-				<LargeTitleBar subtitle="คำขอลงทะเบียน อสม./อปพร." title="อนุมัติผู้ใช้งาน" />
+				<PageHeader subtitle="คำขอลงทะเบียน อสม./อปพร." title="อนุมัติผู้ใช้งาน" />
 
 				<div className="flex-shrink-0 px-4 pt-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					<div className="flex gap-2">

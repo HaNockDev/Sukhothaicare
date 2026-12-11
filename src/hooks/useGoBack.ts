@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 /**
  * Bug fix: every wizard screen's "ย้อนกลับ" used a hardcoded `backTo` route
  * pointing at "the previous step in a fresh new-household survey"
- * (Step2Pin -> "/", Step3HouseType -> "/survey/pin", ...). That's fine
+ * (LocationStep -> "/", HouseTypeStep -> "/survey/pin", ...). That's fine
  * for the normal front-to-back survey flow, but the "แก้ไข" buttons added to
- * ApproveDetail jump *directly* into the middle of that chain (e.g. straight
- * to Member1Info to edit one member) — so back from there went to
- * "/survey/go-bag" (the step before Member1Info in a fresh survey), not back
+ * HouseholdDetail jump *directly* into the middle of that chain (e.g. straight
+ * to MemberInfoStep to edit one member) — so back from there went to
+ * "/survey/go-bag" (the step before MemberInfoStep in a fresh survey), not back
  * to the approve screen the surveyor actually came from. From there, every
  * further "back" tap kept walking the fixed chain instead of retracing the
  * user's real path, which is what made it feel like you could never get
