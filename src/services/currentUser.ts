@@ -10,7 +10,7 @@ import { findSubdistrict, loadThaiAddress } from "@/utils/thaiAddress";
  * survey screens want — they only ever call `getCurrentSurveyor()` and
  * don't need to know that it's reading localStorage today.
  *
- * App.tsx gates every survey/approve route behind having an approved
+ * app/App.tsx gates every survey/approve route behind having an approved
  * profile (redirects to /register otherwise), so in practice this should
  * never return null where it's called from — but the type stays honest
  * about it instead of asserting.
@@ -29,8 +29,17 @@ export async function getCurrentSurveyor(): Promise<CurrentSurveyor | null> {
 	const profile = getProfile();
 
 	if (!isApproved(profile)) return null;
-	// The subdistrict name comes from the on-demand address dataset.
-	await loadThaiAddress();
+	// The subdistrict name comes from the on-demand address dataset. If it
+	// cannot load, leave the address out entirely: never a partial one.
+	let addressReady = true;
+
+	try {
+		await loadThaiAddress();
+	} catch (e) {
+		addressReady = false;
+		// eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
+		console.error("address data failed to load; not prefilling the address", e);
+	}
 	// Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
 	// ตำบล codes (see authProfile.ts), same shape as a household's own
 	// address — join it back into one display string for the places (like
@@ -40,7 +49,9 @@ export async function getCurrentSurveyor(): Promise<CurrentSurveyor | null> {
 		profile.districtCode,
 		profile.subdistrictCode
 	);
-	const address = [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
+	const address = !addressReady
+		? ""
+		: [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
 
 	return {
 		userId: profile.userId,

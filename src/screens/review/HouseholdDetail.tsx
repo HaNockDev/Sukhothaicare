@@ -36,7 +36,7 @@ import {
  * This screen itself is reachable by *any* signed-in, approved account —
  * it's also every surveyor's only way to view/edit a household's own data
  * after the initial survey (Home.tsx's household rows link here, on both
- * mobile and tablet; see App.tsx's route comment). What's reviewer-only is
+ * mobile and tablet; see app/App.tsx's route comment). What's reviewer-only is
  * the approve/reject UI inside it (`canDecide`, gated by isReviewer()) and
  * the shared /approve queue list — a plain surveyor doesn't even see the
  * "ตรวจสอบ" tab (BottomNav/SideRail) that leads to that queue, but can
@@ -63,7 +63,7 @@ export default function HouseholdDetail() {
 		surveyorFullName(getProfile() ?? { firstName: "", lastName: "" }) || "ผู้ตรวจสอบ";
 	// This screen is reachable by every surveyor (it's their only way to
 	// view/edit a household's own data after the initial survey — see
-	// App.tsx), not just reviewers — but the approve/reject controls below
+	// app/App.tsx), not just reviewers — but the approve/reject controls below
 	// stay reviewer-only; a surveyor sees the same cards read-only, plus
 	// the "แก้ไข"/edit-via-tap links, which is the part they actually need.
 	const canDecide = isReviewer(getProfile());

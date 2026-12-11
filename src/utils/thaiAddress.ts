@@ -36,11 +36,19 @@ let provinces: ThaiProvince[] = [];
 let loadPromise: Promise<ThaiProvince[]> | null = null;
 
 export function loadThaiAddress(): Promise<ThaiProvince[]> {
-	loadPromise ??= import("@/data/thaiAddress.json").then((m) => {
-		provinces = m.default as ThaiProvince[];
+	// A failed import (offline, chunk missing) must not stay cached, or every
+	// later call would reject too: clear it so the next call retries.
+	loadPromise ??= import("@/data/thaiAddress.json").then(
+		(m) => {
+			provinces = m.default as ThaiProvince[];
 
-		return provinces;
-	});
+			return provinces;
+		},
+		(e) => {
+			loadPromise = null;
+			throw e;
+		}
+	);
 
 	return loadPromise;
 }

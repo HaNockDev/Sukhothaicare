@@ -34,7 +34,7 @@ interface DraftState {
 // desktop mockup. We don't have a reliable per-breakpoint CSS mechanism for
 // adjusting that (every screen uses fixed-px Tailwind arbitrary values like
 // text-[13px], which don't respond to the html root font-size), so the
-// whole app is scaled with CSS `zoom` — see App.tsx — driven by this store
+// whole app is scaled with CSS `zoom` — see app/App.tsx — driven by this store
 // value instead. An earlier revision defaulted this above 100% (115%
 // mobile / 105% tablet) from field feedback that the authored sizes read
 // too small; later feedback asked for the A+/A- control to simply start

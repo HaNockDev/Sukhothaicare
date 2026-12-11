@@ -10,7 +10,7 @@ import { syncAll } from "@/services/sync";
  * online and there's unsynced data, actively syncs and shows progress
  * instead of just waiting for the next 'online' browser event.
  *
- * App.tsx already calls syncAll() on load and on the
+ * app/App.tsx already calls syncAll() on load and on the
  * 'online' event — that covers "just came back online". This component
  * additionally re-checks periodically while online, so data saved *while
  * already connected* (no online/offline transition to trigger off of)

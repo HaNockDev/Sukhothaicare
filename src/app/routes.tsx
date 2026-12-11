@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 
 import { RequireApprovedSurveyor, RequireReviewer } from "@/app/guards";
 import { PATHS } from "@/app/paths";
+import { RouteErrorBoundary } from "@/components/layout/RouteErrorBoundary";
 
 // Every screen is its own chunk, fetched when its route is first visited.
 const Login = lazy(() => import("@/screens/auth/Login"));
@@ -39,33 +40,34 @@ function RouteFallback() {
 
 export function AppRoutes() {
 	return (
-		<Suspense fallback={<RouteFallback />}>
-			<Routes>
-				<Route element={<Login />} path={PATHS.login} />
-				<Route element={<ForgotPassword />} path={PATHS.forgotPassword} />
-				<Route element={<Register />} path={PATHS.register} />
+		<RouteErrorBoundary>
+			<Suspense fallback={<RouteFallback />}>
+				<Routes>
+					<Route element={<Login />} path={PATHS.login} />
+					<Route element={<ForgotPassword />} path={PATHS.forgotPassword} />
+					<Route element={<Register />} path={PATHS.register} />
 
-				{/* Everything else needs a logged-in, approved surveyor — see
+					{/* Everything else needs a logged-in, approved surveyor — see
                 RequireApprovedSurveyor, which redirects to /login or
                 /register as appropriate. */}
-				<Route element={<RequireApprovedSurveyor />}>
-					<Route element={<Home />} path={PATHS.home} />
-					<Route element={<Heatmap />} path={PATHS.heatmap} />
+					<Route element={<RequireApprovedSurveyor />}>
+						<Route element={<Home />} path={PATHS.home} />
+						<Route element={<Heatmap />} path={PATHS.heatmap} />
 
-					<Route element={<LocationStep />} path={PATHS.surveyPin} />
-					<Route element={<HouseTypeStep />} path={PATHS.surveyHouseType} />
-					<Route element={<GoBagStep />} path={PATHS.surveyGoBag} />
-					<Route element={<CaregiversStep />} path={PATHS.surveyCaregivers} />
-					<Route element={<PhotoStep />} path={PATHS.surveyPhoto} />
-					<Route element={<Review />} path={PATHS.surveyReview} />
+						<Route element={<LocationStep />} path={PATHS.surveyPin} />
+						<Route element={<HouseTypeStep />} path={PATHS.surveyHouseType} />
+						<Route element={<GoBagStep />} path={PATHS.surveyGoBag} />
+						<Route element={<CaregiversStep />} path={PATHS.surveyCaregivers} />
+						<Route element={<PhotoStep />} path={PATHS.surveyPhoto} />
+						<Route element={<Review />} path={PATHS.surveyReview} />
 
-					<Route element={<MemberInfoStep />} path={PATHS.memberInfo} />
-					<Route element={<MemberMedicalStep />} path={PATHS.memberMedical} />
-					<Route element={<MemberRiskStep />} path={PATHS.memberRisk} />
-					<Route element={<MemberEvacStep />} path={PATHS.memberEvac} />
-					<Route element={<MemberMoodStep />} path={PATHS.memberMood} />
+						<Route element={<MemberInfoStep />} path={PATHS.memberInfo} />
+						<Route element={<MemberMedicalStep />} path={PATHS.memberMedical} />
+						<Route element={<MemberRiskStep />} path={PATHS.memberRisk} />
+						<Route element={<MemberEvacStep />} path={PATHS.memberEvac} />
+						<Route element={<MemberMoodStep />} path={PATHS.memberMood} />
 
-					{/* NOT reviewer-only: this is also every surveyor's only way to
+						{/* NOT reviewer-only: this is also every surveyor's only way to
                   view/edit a household's own data after the initial survey
                   (Home.tsx's household rows link here, on both mobile and
                   tablet) — HouseholdDetail.tsx itself hides the approve/reject
@@ -75,11 +77,11 @@ export function AppRoutes() {
                   "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep.
                   /households/:id is an alias of /approve/:id: same screen,
                   same guard. */}
-					<Route element={<HouseholdDetail />} path={PATHS.approveDetail} />
-					<Route element={<HouseholdDetail />} path={PATHS.householdDetail} />
-				</Route>
+						<Route element={<HouseholdDetail />} path={PATHS.approveDetail} />
+						<Route element={<HouseholdDetail />} path={PATHS.householdDetail} />
+					</Route>
 
-				{/* Reviewer-only: approving/rejecting a submitted household (or a
+					{/* Reviewer-only: approving/rejecting a submitted household (or a
                 new อสม./อปพร. registration) is not a surveyor action — a
                 surveyor can only add/edit/delete their own survey data (item
                 5's explicit feedback). See RequireReviewer for the exact
@@ -91,11 +93,12 @@ export function AppRoutes() {
                 pending household) stays reviewer-only — a surveyor reaches
                 one specific household only through their own home list,
                 never this shared queue. */}
-				<Route element={<RequireReviewer />}>
-					<Route element={<ApproveList />} path={PATHS.approveList} />
-					<Route element={<AdminUsers />} path={PATHS.adminUsers} />
-				</Route>
-			</Routes>
-		</Suspense>
+					<Route element={<RequireReviewer />}>
+						<Route element={<ApproveList />} path={PATHS.approveList} />
+						<Route element={<AdminUsers />} path={PATHS.adminUsers} />
+					</Route>
+				</Routes>
+			</Suspense>
+		</RouteErrorBoundary>
 	);
 }

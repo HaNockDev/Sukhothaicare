@@ -12,7 +12,7 @@ html,
 body {
 	/*
    * Safety net against horizontal scrollbars on mobile. The app scales via
-   * CSS `zoom` on its root wrapper (App.tsx) so the A+/A- control works —
+   * CSS `zoom` on its root wrapper (app/App.tsx) so the A+/A- control works —
    * but zoom inflates the *rendered* size of a box beyond its CSS width,
    * so a flex row that fits exactly at 100% can spill a few px past the
    * real viewport at 110-150% zoom. Rather than relying on every row's

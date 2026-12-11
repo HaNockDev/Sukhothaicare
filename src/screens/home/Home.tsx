@@ -1,5 +1,5 @@
 import { Plus, TriangleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 
@@ -135,7 +135,9 @@ export default function Home() {
 	// happens once, on the account's own profile screen (/register's
 	// approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
 	// Review.tsx, or the "บัญชี" tab), not per household.
+	const starting = useRef(false);
 	const startNewSurvey = async () => {
+		if (starting.current) return;
 		// A draft recovered after a reload/kill is still in the store; let the
 		// user resume it instead of silently deleting it. An edit draft resumes
 		// at the review step, where it is saved back over its household. A draft
@@ -150,29 +152,34 @@ export default function Home() {
 
 			return;
 		}
-		const current = await getCurrentSurveyor();
+		starting.current = true;
+		try {
+			const current = await getCurrentSurveyor();
 
-		startNewDraft(
-			current
-				? (h) => ({
-						...h,
-						surveyor: {
-							...h.surveyor,
-							userId: current.userId,
-							firstName: current.firstName,
-							lastName: current.lastName,
-							role: h.surveyor.role ?? current.defaultRole,
-							phone: h.surveyor.phone || current.phone,
-							lineId: h.surveyor.lineId || current.lineId,
-							address: h.surveyor.address || current.address,
-						},
-					})
-				: undefined
-		);
-		navigate("/survey/pin");
+			startNewDraft(
+				current
+					? (h) => ({
+							...h,
+							surveyor: {
+								...h.surveyor,
+								userId: current.userId,
+								firstName: current.firstName,
+								lastName: current.lastName,
+								role: h.surveyor.role ?? current.defaultRole,
+								phone: h.surveyor.phone || current.phone,
+								lineId: h.surveyor.lineId || current.lineId,
+								address: h.surveyor.address || current.address,
+							},
+						})
+					: undefined
+			);
+			navigate("/survey/pin");
+		} finally {
+			starting.current = false;
+		}
 	};
 
-	// App.tsx's background sync only ever runs once on app boot and on the
+	// app/App.tsx's background sync only ever runs once on app boot and on the
 	// browser's 'online' *event* — a transition from offline to online, not
 	// "is currently online". So if the very first attempt silently failed
 	// (slow/cold backend, a token not refreshed in time, ...) and the
