@@ -1,32 +1,32 @@
 import { useEffect, useReducer, type ReactNode } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 
-import { useDraftStore } from "./lib/store";
-import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
-import { syncAll } from "./lib/sync";
-import { hasSession, refreshProfile } from "./lib/auth";
-import { getProfile, isReviewer } from "./lib/authProfile";
-import Main from "./screens/Main";
-import Heatmap from "./screens/Heatmap";
-import Step2Pin from "./screens/household/Step2Pin";
-import Step3HouseType from "./screens/household/Step3HouseType";
-import Step4GoBag from "./screens/household/Step4GoBag";
-import Step5Photo from "./screens/household/Step5Photo";
-import StepCaregivers from "./screens/household/StepCaregivers";
-import Review from "./screens/household/Review";
-import Member1Info from "./screens/member/Member1Info";
-import Member2Medical from "./screens/member/Member2Medical";
-import Member3Risk from "./screens/member/Member3Risk";
-import Member4Evac from "./screens/member/Member4Evac";
-import Member5Mood from "./screens/member/Member5Mood";
-import ApproveList from "./screens/approve/ApproveList";
-import ApproveDetail from "./screens/approve/ApproveDetail";
-import Register from "./screens/Register";
-import Login from "./screens/Login";
-import ForgotPassword from "./screens/ForgotPassword";
-import { RequireApprovedSurveyor } from "./components/RequireApprovedSurveyor";
-import { RequireReviewer } from "./components/RequireReviewer";
-import AdminUsers from "./screens/admin/AdminUsers";
+import { useDraftStore } from "@/lib/store";
+import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/lib/db";
+import { syncAll } from "@/lib/sync";
+import { hasSession, refreshProfile } from "@/lib/auth";
+import { getProfile, isReviewer } from "@/lib/authProfile";
+import Main from "@/screens/Main";
+import Heatmap from "@/screens/Heatmap";
+import Step2Pin from "@/screens/household/Step2Pin";
+import Step3HouseType from "@/screens/household/Step3HouseType";
+import Step4GoBag from "@/screens/household/Step4GoBag";
+import Step5Photo from "@/screens/household/Step5Photo";
+import StepCaregivers from "@/screens/household/StepCaregivers";
+import Review from "@/screens/household/Review";
+import Member1Info from "@/screens/member/Member1Info";
+import Member2Medical from "@/screens/member/Member2Medical";
+import Member3Risk from "@/screens/member/Member3Risk";
+import Member4Evac from "@/screens/member/Member4Evac";
+import Member5Mood from "@/screens/member/Member5Mood";
+import ApproveList from "@/screens/approve/ApproveList";
+import ApproveDetail from "@/screens/approve/ApproveDetail";
+import Register from "@/screens/Register";
+import Login from "@/screens/Login";
+import ForgotPassword from "@/screens/ForgotPassword";
+import { RequireApprovedSurveyor } from "@/components/RequireApprovedSurveyor";
+import { RequireReviewer } from "@/components/RequireReviewer";
+import AdminUsers from "@/screens/admin/AdminUsers";
 
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.

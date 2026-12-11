@@ -3,10 +3,10 @@ import ReactDOM from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 
 import App from "./App";
-import UpdateBanner from "./components/UpdateBanner";
-import { loadDraft as loadPersistedDraft } from "./lib/draftPersistence";
-import { hydrateDraft, flushDraftSave } from "./lib/store";
-import { confirmAndUpdate } from "./lib/updateFlow";
+import UpdateBanner from "@/components/UpdateBanner";
+import { loadDraft as loadPersistedDraft } from "@/lib/draftPersistence";
+import { hydrateDraft, flushDraftSave } from "@/lib/store";
+import { confirmAndUpdate } from "@/lib/updateFlow";
 import "./styles/index.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
@@ -50,7 +50,7 @@ navigator.storage?.persist?.().catch((e) => {
 	console.error("persistent storage request failed", e);
 });
 
-// eslint-disable-next-line react-refresh/only-export-components -- moved in Task 7/8
+// eslint-disable-next-line react-refresh/only-export-components -- entry file; Root is not exported; component moves out in Task 7/8
 function Root() {
 	const [needRefresh, setNeedRefresh] = React.useState(updateReady);
 	// ภายหลัง hides the banner for this session; the update still applies on

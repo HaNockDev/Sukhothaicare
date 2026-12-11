@@ -199,7 +199,7 @@ export default function Main() {
 	useEffect(() => {
 		// eslint-disable-next-line react-hooks/set-state-in-effect -- initial sync on mount, as before
 		runSync();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only sync: runSync is recreated every render, adding it would re-run sync each render
 	}, []);
 
 	// Reviewer cares about review outcome (what still needs a decision, what
