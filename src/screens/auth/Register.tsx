@@ -245,7 +245,7 @@ export default function Register() {
 							แก้ไขข้อมูลส่วนตัว
 						</div>
 					</div>
-					<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
+					<div className="flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 						<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">
 							<Section required title="คำนำหน้าชื่อ">
 								<PillGroup
@@ -381,7 +381,7 @@ export default function Register() {
 						แก้ไข
 					</button>
 				</div>
-				<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:mx-auto tablet:w-full tablet:max-w-xl tablet:px-8">
+				<div className="flex-1 overflow-y-auto px-4 py-4 tablet:mx-auto tablet:w-full tablet:max-w-xl tablet:px-8">
 					<div className="mb-5 flex items-center gap-3">
 						<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
 							{profile.firstName.charAt(0)}
@@ -500,7 +500,7 @@ export default function Register() {
 					กรอกข้อมูลเพื่อขอสิทธิ์สำรวจครัวเรือนกลุ่มเปราะบาง
 				</div>
 			</div>
-			<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
+			<div className="flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">
 					<Section required title="คำนำหน้าชื่อ">
 						<PillGroup options={NAME_PREFIXES} value={prefix} onChange={setPrefix} />

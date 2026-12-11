@@ -65,7 +65,7 @@ export function SideRail({ active }: { active: Tab }) {
 				</div>
 			</div>
 
-			<div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">
+			<div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">
 				{visibleItems.map((item) => {
 					const isActive = item.key === active;
 

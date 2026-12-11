@@ -157,7 +157,7 @@ export default function AdminUsers() {
 					)}
 				</div>
 
-				<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
+				<div className="flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					{loading ? (
 						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							กำลังโหลด...

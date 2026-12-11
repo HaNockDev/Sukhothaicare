@@ -72,13 +72,14 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* hide scrollbars on the mobile-style scroll columns, keep them scrollable */
-.no-scrollbar::-webkit-scrollbar {
-	width: 0;
-	height: 0;
-}
+/* Hide the scrollbar on horizontal chip rows only */
 .no-scrollbar {
 	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
 }
 
 /*

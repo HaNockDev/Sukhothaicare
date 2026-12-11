@@ -165,7 +165,7 @@ export default function HouseholdDetail() {
 				subtitle={`${household.members.length} คนในครัวเรือน · ${canDecide ? "ตรวจสอบและอนุมัติ" : "ดู/แก้ไขข้อมูล"}`}
 				title={householdTitle}
 			/>
-			<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
+			<div className="flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">
 					<div className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-3 shadow-card">
 						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint">

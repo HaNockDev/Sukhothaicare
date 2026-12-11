@@ -64,7 +64,7 @@ export function WizardShell({
 					</span>
 				</div>
 			)}
-			<div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
+			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">{children}</div>
 			</div>
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">

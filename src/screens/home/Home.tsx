@@ -334,7 +334,7 @@ export default function Home() {
             the "tap to open HouseholdDetail" flow are identical. */}
 				<div className="flex min-h-0 flex-1 overflow-hidden">
 					<div
-						className={`no-scrollbar min-w-0 flex-1 overflow-y-auto px-4 ${reviewer ? "pb-6" : "pb-24"} tablet:w-[340px] tablet:flex-none tablet:border-r tablet:border-ink-100 tablet:px-8 tablet:pb-6`}
+						className={`min-w-0 flex-1 overflow-y-auto px-4 ${reviewer ? "pb-6" : "pb-24"} tablet:w-[340px] tablet:flex-none tablet:border-r tablet:border-ink-100 tablet:px-8 tablet:pb-6`}
 					>
 						{filtered.length === 0 && (
 							<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
@@ -387,7 +387,7 @@ export default function Home() {
 					</div>
 
 					{/* tablet detail pane */}
-					<div className="no-scrollbar hidden min-w-0 flex-1 overflow-y-auto px-8 py-6 tablet:block">
+					<div className="hidden min-w-0 flex-1 overflow-y-auto px-8 py-6 tablet:block">
 						{selected ? (
 							<div className="max-w-xl">
 								<div className="mb-1 flex items-center gap-2">

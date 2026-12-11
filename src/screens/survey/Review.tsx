@@ -63,7 +63,7 @@ export default function Review() {
 	return (
 		<div className="flex h-full flex-col bg-ink-50">
 			<WizardHeader backTo="/survey/photo" subtitle="ขั้นสุดท้าย" title="ตรวจทานก่อนบันทึก" />
-			<div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
+			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-3 tablet:mx-auto tablet:max-w-xl">
 					{/* ผู้สำรวจ info comes from the logged-in account (see Home.tsx's
               startNewSurvey) and is no longer edited per-household — "แก้ไข"
