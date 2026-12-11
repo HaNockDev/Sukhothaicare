@@ -1,34 +1,91 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./fonts.css";
 
-html, body, #root {
-  height: 100%;
+/* Input text never renders below 16px, even when the root font size is 80-90%. */
+@utility text-input {
+	font-size: max(1rem, 16px);
 }
 
-html, body {
-  /*
-   * Safety net against horizontal scrollbars on mobile. The app scales via
-   * CSS `zoom` on its root wrapper (App.tsx) so the A+/A- control works —
-   * but zoom inflates the *rendered* size of a box beyond its CSS width,
-   * so a flex row that fits exactly at 100% can spill a few px past the
-   * real viewport at 110-150% zoom. Rather than relying on every row's
-   * contents always fitting with zero margin, clip at the document level:
-   * any stray overflow gets cut off instead of producing a sideways-
-   * scrolling page.
-   */
-  overflow-x: hidden;
-  width: 100%;
+@theme {
+	--font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
+
+	--color-brand: #c9972c;
+
+	--color-primary: #0a6cbf;
+	--color-primary-tint: #eaf3fb;
+
+	--color-pending-bg: #fef3c7;
+	--color-pending-text: #92400e;
+
+	--color-success-bg: #dcfce7;
+	--color-success: #15803d;
+
+	--color-danger-bg: #fee2e2;
+	--color-danger: #dc2626;
+	--color-danger-text: #c62828;
+
+	--color-riskHigh: #ca8a04;
+
+	--color-ink-50: #f2f2f7;
+	--color-ink-100: #e5e5ea;
+	--color-ink-200: #d1d1d6;
+	--color-ink-400: #8e8e93;
+	--color-ink-500: #6e6e73;
+	--color-ink-700: #3a3a3c;
+	--color-ink-900: #1c1c1e;
+
+	--shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+	--breakpoint-tablet: 48rem; /* iPad portrait and up -> master-detail layouts */
+}
+
+/*
+ * Tailwind v4 changed a few base defaults. These restore the v3 look the app
+ * was designed against (official upgrade guide, "Preflight changes").
+ */
+@layer base {
+	/* v3: border-color gray-200 (v4: currentcolor) */
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentcolor);
+	}
+
+	/* v3: placeholder gray-400 (v4: currentcolor at 50%) */
+	input::placeholder,
+	textarea::placeholder {
+		color: var(--color-gray-400);
+	}
+
+	/* v3: buttons and role=button used the pointer cursor (v4: default) */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+}
+
+html,
+body,
+#root {
+	height: 100%;
 }
 
 body {
-  @apply font-sans text-ink-900;
-  -webkit-tap-highlight-color: transparent;
+	@apply font-sans text-ink-900;
+	-webkit-tap-highlight-color: transparent;
 }
 
-/* hide scrollbars on the mobile-style scroll columns, keep them scrollable */
-.no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
-.no-scrollbar { scrollbar-width: none; }
+/* Hide the scrollbar on horizontal chip rows only */
+.no-scrollbar {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
 
 /*
  * Slow sideways drift for the Login hero's wave bands (Login.tsx): each
@@ -38,14 +95,20 @@ body {
  * effect. Disabled for anyone who's asked for less motion.
  */
 @keyframes lw-drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
 }
 .lw-wave {
-  animation-name: lw-drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+	animation-name: lw-drift;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .lw-wave { animation: none; }
+	.lw-wave {
+		animation: none;
+	}
 }

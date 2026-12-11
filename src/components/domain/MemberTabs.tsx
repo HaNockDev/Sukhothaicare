@@ -1,0 +1,37 @@
+import { useDraftStore } from "@/stores/draft";
+
+/**
+ * Horizontal tab strip shown under the progress bar on every Member* step,
+ * so a household with several vulnerable people can switch between them
+ * without losing progress on the others ("สมาชิกคนที่ 1/2/3...").
+ */
+export function MemberTabs() {
+	const { draft, activeMemberIndex, setActiveMemberIndex, addMember } = useDraftStore();
+
+	return (
+		<div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto px-4 pb-2.5 tablet:justify-center tablet:px-8">
+			{draft.members.map((m, i) => (
+				<button
+					key={m.memberId}
+					className={`shrink-0 rounded-full px-3 py-1.5 text-[0.75rem] font-semibold ${
+						i === activeMemberIndex
+							? "bg-primary text-white"
+							: "bg-ink-100 text-ink-500"
+					}`}
+					onClick={() => setActiveMemberIndex(i)}
+				>
+					{/* Always "สมาชิกคนที่ N", never the member's name: a long real name
+              breaks this pill strip's layout, and the tab only needs to be
+              enough to switch between people, not identify them by name. */}
+					สมาชิกคนที่ {i + 1}
+				</button>
+			))}
+			<button
+				className="shrink-0 rounded-full border border-dashed border-primary px-3 py-1.5 text-[0.75rem] font-semibold text-primary"
+				onClick={addMember}
+			>
+				+ เพิ่มคน
+			</button>
+		</div>
+	);
+}
