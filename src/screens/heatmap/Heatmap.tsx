@@ -195,7 +195,7 @@ export default function Heatmap() {
 					title="แผนที่ความหนาแน่น"
 				/>
 
-				<div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
+				<div className="shrink-0 px-4 py-2.5 tablet:px-8">
 					<SegmentedControl
 						options={[
 							{ value: "local" as const, label: "ข้อมูลในเครื่องนี้" },
@@ -211,12 +211,12 @@ export default function Heatmap() {
 				</div>
 
 				{!apiConfigured && (
-					<div className="mx-4 mb-2 flex-shrink-0 text-[11px] text-ink-400 tablet:mx-8">
+					<div className="mx-4 mb-2 shrink-0 text-[11px] text-ink-400 tablet:mx-8">
 						ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
 					</div>
 				)}
 				{showServerApproved && serverError && (
-					<div className="mx-4 mb-2 flex-shrink-0 text-[11px] text-danger tablet:mx-8">
+					<div className="mx-4 mb-2 shrink-0 text-[11px] text-danger tablet:mx-8">
 						{serverError}
 					</div>
 				)}
@@ -225,7 +225,7 @@ export default function Heatmap() {
 					<div ref={mapElRef} className="absolute inset-0" />
 					<button
 						aria-label="ใช้ตำแหน่งปัจจุบัน"
-						className="absolute bottom-4 right-4 z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-ink-100 bg-white text-primary shadow-lg disabled:opacity-60"
+						className="absolute right-4 bottom-4 z-1000 flex h-11 w-11 items-center justify-center rounded-full border border-ink-100 bg-white text-primary shadow-lg disabled:opacity-60"
 						disabled={locating}
 						type="button"
 						onClick={useCurrentLocation}
@@ -233,7 +233,7 @@ export default function Heatmap() {
 						<LocateFixed size={20} strokeWidth={2} />
 					</button>
 					{locationError && (
-						<div className="absolute bottom-[72px] left-4 right-4 z-[1000] rounded-xl border border-danger/30 bg-white px-3 py-2 text-[11px] text-danger shadow-card">
+						<div className="absolute right-4 bottom-[72px] left-4 z-1000 rounded-xl border border-danger/30 bg-white px-3 py-2 text-[11px] text-danger shadow-card">
 							{locationError}
 						</div>
 					)}

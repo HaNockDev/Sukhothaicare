@@ -41,30 +41,30 @@ export function PageHeader({
 	const displayTitle = greeting && profile ? `สวัสดี, ${profile.firstName}` : title;
 
 	return (
-		<div className="flex-shrink-0 rounded-b-[28px] bg-primary px-4 pb-4 pt-4 shadow-lg tablet:px-8 tablet:pb-5 tablet:pt-5">
+		<div className="shrink-0 rounded-b-[28px] bg-primary px-4 pt-4 pb-4 shadow-lg tablet:px-8 tablet:pt-5 tablet:pb-5">
 			<div className="mb-3 flex items-center justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-2">
 					<img
 						alt=""
-						className="h-9 w-9 flex-shrink-0 rounded-xl object-cover shadow-card"
+						className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-card"
 						src={appLogo}
 					/>
 					<div className="truncate text-[10.5px] font-semibold tracking-wide text-white/70">
 						Sukhothaicare
 					</div>
 				</div>
-				<div className="flex flex-shrink-0 items-center gap-1.5">
+				<div className="flex shrink-0 items-center gap-1.5">
 					{trailing}
 					<button
 						aria-label="การแจ้งเตือน"
-						className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white/15"
+						className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15"
 					>
 						<Bell color="white" size={16} strokeWidth={2} />
 					</button>
 				</div>
 			</div>
 			<div className="min-w-0">
-				<div className="truncate text-[20px] font-bold leading-tight tracking-tight text-white">
+				<div className="truncate text-[20px] leading-tight font-bold tracking-tight text-white">
 					{displayTitle}
 				</div>
 				{subtitle && (

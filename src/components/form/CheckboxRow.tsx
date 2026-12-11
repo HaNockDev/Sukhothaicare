@@ -26,7 +26,7 @@ export function CheckboxRow({
 				onClick={onToggle}
 			>
 				<div
-					className={`flex h-[17px] w-[17px] flex-shrink-0 items-center justify-center rounded-[5px] border-[1.5px] ${
+					className={`flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] ${
 						checked ? "border-primary bg-primary" : "border-ink-200 bg-white"
 					}`}
 				>

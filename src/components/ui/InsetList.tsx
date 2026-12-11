@@ -9,7 +9,7 @@ export function InsetList({ caption, children }: { caption?: string; children: R
 	return (
 		<div>
 			{caption && (
-				<div className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+				<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
 					{caption}
 				</div>
 			)}
@@ -51,12 +51,7 @@ export function InsetListRow({
 			</div>
 			{trailing}
 			{chevron && (
-				<ChevronRight
-					className="flex-shrink-0"
-					color="#C7C7CC"
-					size={16}
-					strokeWidth={2.5}
-				/>
+				<ChevronRight className="shrink-0" color="#C7C7CC" size={16} strokeWidth={2.5} />
 			)}
 		</Tag>
 	);

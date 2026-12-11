@@ -240,7 +240,7 @@ export default function Register() {
 		if (editing) {
 			return (
 				<div className="flex h-full flex-col bg-ink-50">
-					<div className="flex-shrink-0 border-b border-ink-100 bg-white px-4 pb-3 pt-4 tablet:px-8">
+					<div className="shrink-0 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
 						<div className="text-[22px] font-bold tracking-tight text-ink-900">
 							แก้ไขข้อมูลส่วนตัว
 						</div>
@@ -347,7 +347,7 @@ export default function Register() {
 							)}
 						</div>
 					</div>
-					<div className="flex-shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
+					<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 						<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
 							<button
 								className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[13.5px] font-semibold text-ink-700"
@@ -356,7 +356,7 @@ export default function Register() {
 								ยกเลิก
 							</button>
 							<button
-								className="flex-[2] rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white disabled:opacity-60"
+								className="flex-2 rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white disabled:opacity-60"
 								disabled={editBusy}
 								onClick={saveProfileEdit}
 							>
@@ -370,12 +370,12 @@ export default function Register() {
 
 		return (
 			<div className="flex h-full flex-col bg-ink-50">
-				<div className="flex flex-shrink-0 items-start justify-between gap-2 border-b border-ink-100 bg-white px-4 pb-3 pt-4 tablet:px-8">
+				<div className="flex shrink-0 items-start justify-between gap-2 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
 					<div className="text-[28px] font-bold tracking-tight text-ink-900">
 						บัญชีของฉัน
 					</div>
 					<button
-						className="mt-1.5 flex-shrink-0 text-[13px] font-bold text-primary"
+						className="mt-1.5 shrink-0 text-[13px] font-bold text-primary"
 						onClick={() => startEditing(profile)}
 					>
 						แก้ไข
@@ -383,7 +383,7 @@ export default function Register() {
 				</div>
 				<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:mx-auto tablet:w-full tablet:max-w-xl tablet:px-8">
 					<div className="mb-5 flex items-center gap-3">
-						<div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
+						<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
 							{profile.firstName.charAt(0)}
 						</div>
 						<div className="min-w-0">
@@ -396,7 +396,7 @@ export default function Register() {
 					</div>
 
 					{/* iOS "insetGrouped" list: uppercase section label above a white rounded card of divided rows */}
-					<div className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+					<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
 						ข้อมูลติดต่อ
 					</div>
 					<div className="mb-5 overflow-hidden rounded-xl bg-white shadow-card">
@@ -485,7 +485,7 @@ export default function Register() {
 	return (
 		<div className="flex h-full flex-col bg-ink-50">
 			<BackToLoginHeader />
-			<div className="flex-shrink-0 border-b border-ink-100 bg-white px-4 pb-3 pt-3 tablet:px-8">
+			<div className="shrink-0 border-b border-ink-100 bg-white px-4 pt-3 pb-3 tablet:px-8">
 				{/* Was "ลงทะเบียน อสม." — misleading since the role picker below
             already covers อปพร., ผู้นำชุมชน, นักศึกษา/ผู้ช่วยลงพื้นที่, and อื่น ๆ
             too, not just อสม. "ผู้สำรวจ" (surveyor) is the actual account
@@ -599,7 +599,7 @@ export default function Register() {
 					{error && <div className="text-[12px] text-danger">{error}</div>}
 				</div>
 			</div>
-			<div className="flex-shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
+			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
 					<button
 						className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white disabled:opacity-60"
@@ -625,7 +625,7 @@ function BackToLoginHeader() {
 	const navigate = useNavigate();
 
 	return (
-		<div className="flex-shrink-0 bg-white px-4 pt-3 tablet:px-8">
+		<div className="shrink-0 bg-white px-4 pt-3 tablet:px-8">
 			<button
 				aria-label="ยกเลิกและกลับไปหน้าเข้าสู่ระบบ"
 				className="flex items-center gap-1 py-1 text-[13px] font-semibold text-ink-500"

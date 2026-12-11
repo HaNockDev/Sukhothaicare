@@ -13,12 +13,12 @@ export function RoleBadge() {
 
 	return (
 		<div
-			className={`flex flex-shrink-0 items-center gap-1 rounded-full border px-1.5 py-1 ${
+			className={`flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-1 ${
 				reviewer ? "border-brand/30 bg-brand/10" : "border-ink-100 bg-ink-50"
 			}`}
 		>
 			<span
-				className={`whitespace-nowrap text-[9.5px] font-semibold ${reviewer ? "text-brand" : "text-ink-600"}`}
+				className={`text-[9.5px] font-semibold whitespace-nowrap ${reviewer ? "text-brand" : "text-ink-600"}`}
 			>
 				สิทธิ์: {reviewer ? "ผู้ตรวจสอบ" : "ผู้สำรวจ"}
 			</span>

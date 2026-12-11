@@ -124,7 +124,7 @@ export default function AdminUsers() {
 			<div className="flex min-h-0 flex-1 flex-col bg-ink-50">
 				<PageHeader subtitle="คำขอลงทะเบียน อสม./อปพร." title="อนุมัติผู้ใช้งาน" />
 
-				<div className="flex-shrink-0 px-4 pt-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
+				<div className="shrink-0 px-4 pt-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					<div className="flex gap-2">
 						{TABS.map((t) => (
 							<button
@@ -150,10 +150,7 @@ export default function AdminUsers() {
 							}`}
 						>
 							<span className="flex-1">{banner.text}</span>
-							<button
-								className="flex-shrink-0 font-bold"
-								onClick={() => setBanner(null)}
-							>
+							<button className="shrink-0 font-bold" onClick={() => setBanner(null)}>
 								✕
 							</button>
 						</div>

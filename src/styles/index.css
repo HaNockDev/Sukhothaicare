@@ -1,6 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+	--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Thai", sans-serif;
+
+	--color-brand: #c9972c;
+
+	--color-primary: #0a6cbf;
+	--color-primary-tint: #eaf3fb;
+
+	--color-pending-bg: #fef3c7;
+	--color-pending-text: #92400e;
+
+	--color-success-bg: #dcfce7;
+	--color-success: #15803d;
+
+	--color-danger-bg: #fee2e2;
+	--color-danger: #dc2626;
+	--color-danger-text: #c62828;
+
+	--color-riskHigh: #ca8a04;
+
+	--color-ink-50: #f2f2f7;
+	--color-ink-100: #e5e5ea;
+	--color-ink-200: #d1d1d6;
+	--color-ink-400: #8e8e93;
+	--color-ink-500: #6e6e73;
+	--color-ink-700: #3a3a3c;
+	--color-ink-900: #1c1c1e;
+
+	--shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+	--breakpoint-tablet: 48rem; /* iPad portrait and up -> master-detail layouts */
+}
+
+/*
+ * Tailwind v4 changed a few base defaults. These restore the v3 look the app
+ * was designed against (official upgrade guide, "Preflight changes").
+ */
+@layer base {
+	/* v3: border-color gray-200 (v4: currentcolor) */
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentcolor);
+	}
+
+	/* v3: placeholder gray-400 (v4: currentcolor at 50%) */
+	input::placeholder,
+	textarea::placeholder {
+		color: var(--color-gray-400);
+	}
+
+	/* v3: buttons and role=button used the pointer cursor (v4: default) */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+}
 
 html,
 body,

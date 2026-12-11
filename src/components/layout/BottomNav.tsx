@@ -70,7 +70,7 @@ export function BottomNav({ active }: { active: Tab }) {
 		: TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
 
 	return (
-		<div className="flex-shrink-0 px-3 pb-3 pt-1 tablet:hidden">
+		<div className="shrink-0 px-3 pt-1 pb-3 tablet:hidden">
 			<div
 				className="flex items-center justify-around rounded-full border border-ink-100 bg-white px-2 py-1.5"
 				style={{ boxShadow: "0 10px 28px rgba(28,28,30,0.14)" }}

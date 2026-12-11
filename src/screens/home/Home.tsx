@@ -249,7 +249,7 @@ export default function Home() {
 						<>
 							<RoleBadge />
 							<SyncStatus />
-							<div className="flex flex-shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
+							<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
 								<button
 									className="h-[18px] w-[18px] text-[11px] font-bold text-white"
 									onClick={() => bumpFont(-0.1)}
@@ -271,10 +271,10 @@ export default function Home() {
 				/>
 
 				{!reviewer && unsyncedCount > 0 && (
-					<div className="mx-4 mt-2.5 flex-shrink-0 rounded-xl border border-pending-text/20 bg-pending-bg px-2.5 py-2 tablet:mx-8">
+					<div className="mx-4 mt-2.5 shrink-0 rounded-xl border border-pending-text/20 bg-pending-bg px-2.5 py-2 tablet:mx-8">
 						<div className="flex items-center gap-2">
 							<TriangleAlert
-								className="flex-shrink-0"
+								className="shrink-0"
 								color="#92400E"
 								size={15}
 								strokeWidth={2.3}
@@ -283,7 +283,7 @@ export default function Home() {
 								มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
 							</span>
 							<button
-								className="flex-shrink-0 rounded-full bg-pending-text px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
+								className="shrink-0 rounded-full bg-pending-text px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
 								disabled={syncing}
 								onClick={runSync}
 							>
@@ -298,7 +298,7 @@ export default function Home() {
 					</div>
 				)}
 
-				<div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
+				<div className="shrink-0 px-4 py-2.5 tablet:px-8">
 					<SegmentedControl options={FILTERS} value={filter} onChange={setFilter} />
 				</div>
 
@@ -306,7 +306,7 @@ export default function Home() {
             district among the loaded households, since a single-district
             dataset has nothing to filter by. */}
 				{districtOptions.length > 0 && (
-					<div className="grid flex-shrink-0 grid-cols-2 gap-2 px-4 pb-2.5 tablet:px-8">
+					<div className="grid shrink-0 grid-cols-2 gap-2 px-4 pb-2.5 tablet:px-8">
 						<SearchableSelect
 							options={[{ code: "", name: "ทุกอำเภอ" }, ...districtOptions]}
 							placeholder="กรองตามอำเภอ"
@@ -360,7 +360,7 @@ export default function Home() {
                         not a person row — the risk dot still carries the
                         severity color, the house icon carries "this is a
                         household." */}
-										<div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary-tint">
+										<div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-tint">
 											<HouseIcon className="h-4 w-4 text-primary" />
 										</div>
 										<div className="min-w-0 flex-1">
@@ -389,7 +389,7 @@ export default function Home() {
 						{selected ? (
 							<div className="max-w-xl">
 								<div className="mb-1 flex items-center gap-2">
-									<div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-primary-tint">
+									<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-tint">
 										<HouseIcon className="h-3.5 w-3.5 text-primary" />
 									</div>
 									<RiskDot level={householdRiskLevel(selected)} />
@@ -440,7 +440,7 @@ export default function Home() {
 				{!reviewer && (
 					<button
 						aria-label="เริ่มสำรวจครัวเรือนใหม่"
-						className="fixed bottom-20 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg tablet:bottom-8 tablet:right-8"
+						className="fixed right-5 bottom-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg tablet:right-8 tablet:bottom-8"
 						style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
 						onClick={startNewSurvey}
 					>

@@ -59,7 +59,7 @@ export function SearchableSelect({
 				}}
 			/>
 			{open && !disabled && (
-				<div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-ink-200 bg-white py-1 shadow-lg">
+				<div className="absolute right-0 left-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-ink-200 bg-white py-1 shadow-lg">
 					{filtered.length === 0 ? (
 						<div className="px-3 py-2.5 text-[13px] text-ink-400">ไม่พบรายการที่ตรงกัน</div>
 					) : (

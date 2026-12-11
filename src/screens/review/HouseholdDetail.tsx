@@ -168,7 +168,7 @@ export default function HouseholdDetail() {
 			<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">
 					<div className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-3 shadow-card">
-						<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-tint">
+						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-tint">
 							<HouseIcon className="h-[18px] w-[18px] text-primary" />
 						</div>
 						<div className="min-w-0">
@@ -219,7 +219,7 @@ export default function HouseholdDetail() {
 					</InsetList>
 
 					<div>
-						<div className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+						<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
 							สมาชิกกลุ่มเปราะบางในครัวเรือน ({household.members.length})
 						</div>
 						<div className="flex flex-col gap-2.5">
@@ -248,7 +248,7 @@ export default function HouseholdDetail() {
 												</div>
 											</div>
 											<span
-												className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+												className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
 													decision === "approved"
 														? "bg-success-bg text-success"
 														: decision === "rejected"

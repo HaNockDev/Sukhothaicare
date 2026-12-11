@@ -9,11 +9,11 @@ export function MemberTabs() {
 	const { draft, activeMemberIndex, setActiveMemberIndex, addMember } = useDraftStore();
 
 	return (
-		<div className="no-scrollbar flex flex-shrink-0 gap-2 overflow-x-auto px-4 pb-2.5 tablet:justify-center tablet:px-8">
+		<div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto px-4 pb-2.5 tablet:justify-center tablet:px-8">
 			{draft.members.map((m, i) => (
 				<button
 					key={m.memberId}
-					className={`flex-shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold ${
+					className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold ${
 						i === activeMemberIndex
 							? "bg-primary text-white"
 							: "bg-ink-100 text-ink-500"
@@ -27,7 +27,7 @@ export function MemberTabs() {
 				</button>
 			))}
 			<button
-				className="flex-shrink-0 rounded-full border border-dashed border-primary px-3 py-1.5 text-[12px] font-semibold text-primary"
+				className="shrink-0 rounded-full border border-dashed border-primary px-3 py-1.5 text-[12px] font-semibold text-primary"
 				onClick={addMember}
 			>
 				+ เพิ่มคน

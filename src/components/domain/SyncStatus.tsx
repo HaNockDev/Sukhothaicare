@@ -67,9 +67,9 @@ export function SyncStatus() {
 			: "bg-success";
 
 	return (
-		<div className="flex flex-shrink-0 items-center gap-1 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
-			<span className={`h-[6px] w-[6px] flex-shrink-0 rounded-full ${dotClass}`} />
-			<span className="text-ink-600 whitespace-nowrap text-[9.5px] font-semibold">
+		<div className="flex shrink-0 items-center gap-1 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
+			<span className={`h-[6px] w-[6px] shrink-0 rounded-full ${dotClass}`} />
+			<span className="text-ink-600 text-[9.5px] font-semibold whitespace-nowrap">
 				{label}
 			</span>
 		</div>

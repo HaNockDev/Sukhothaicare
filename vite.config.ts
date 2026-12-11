@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 // SukhothaiCare อสม. Survey App — offline-first PWA, responsive mobile + tablet/iPad.
@@ -9,6 +10,7 @@ export default defineConfig({
 	resolve: { alias: { "@": path.resolve(__dirname, "src") } },
 	plugins: [
 		react(),
+		tailwindcss(),
 		VitePWA({
 			registerType: "prompt",
 			// Registered explicitly in main.tsx instead (so it can also poll for

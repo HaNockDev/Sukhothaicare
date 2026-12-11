@@ -81,9 +81,7 @@ export default function MemberRiskStep() {
 									}))
 								}
 							>
-								<span
-									className={`mt-0.5 h-3 w-3 flex-shrink-0 rounded-full ${l.dot}`}
-								/>
+								<span className={`mt-0.5 h-3 w-3 shrink-0 rounded-full ${l.dot}`} />
 								<div>
 									<div className="text-[13px] font-bold text-ink-900">
 										{l.label}

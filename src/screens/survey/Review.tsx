@@ -10,7 +10,7 @@ import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/uti
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return (
 		<div className="flex justify-between gap-3 border-b border-ink-50 py-1.5 last:border-0">
-			<span className="flex-shrink-0 text-[12px] text-ink-400">{label}</span>
+			<span className="shrink-0 text-[12px] text-ink-400">{label}</span>
 			<span className="text-right text-[12.5px] text-ink-900">{value || "—"}</span>
 		</div>
 	);
@@ -118,7 +118,7 @@ export default function Review() {
 					</div>
 				</div>
 			</div>
-			<div className="flex-shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
+			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
 					<button
 						className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white"

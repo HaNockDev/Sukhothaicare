@@ -63,7 +63,7 @@ export default function MemberMoodStep() {
 					/>
 				</Section>
 			) : (
-				<div className="text-[12px] italic text-ink-400">
+				<div className="text-[12px] text-ink-400 italic">
 					จะสามารถบันทึกผลการประเมินสุขภาพจิตได้ หลังได้รับความยินยอมด้านบน
 				</div>
 			)}

@@ -80,7 +80,7 @@ export default function Login() {
 	return (
 		<div className="h-full overflow-y-auto bg-white">
 			{/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
-			<div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pb-36 pt-10">
+			<div className="relative overflow-hidden bg-linear-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-36">
 				{/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop.
             One cubic bezier spans the *whole* 440-unit tile (one tile ≈ one screen width),
             so each band reads as a single bold S-sweep across the screen rather than a
@@ -129,7 +129,7 @@ export default function Login() {
 					<div className="mt-3 text-[14px] font-semibold tracking-wide text-white/80">
 						Sukhothaicare
 					</div>
-					<div className="mt-0.5 text-center text-[22px] font-bold leading-tight tracking-tight text-white drop-shadow-sm">
+					<div className="mt-0.5 text-center text-[22px] leading-tight font-bold tracking-tight text-white drop-shadow-xs">
 						ระบบสำรวจกลุ่มเปราะบาง
 					</div>
 				</div>
@@ -161,20 +161,20 @@ export default function Login() {
 
 					<div className="mb-1 flex flex-col gap-3">
 						<PhoneInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-none focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-hidden focus:border-primary"
 							placeholder="เบอร์โทรศัพท์"
 							value={phone}
 							onChange={setPhone}
 						/>
 						<PasswordInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-none focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-hidden focus:border-primary"
 							placeholder="รหัสผ่าน"
 							value={password}
 							onChange={setPassword}
 						/>
 					</div>
 
-					<div className="mb-1 mt-2 flex justify-end">
+					<div className="mt-2 mb-1 flex justify-end">
 						<button
 							className="text-[12.5px] font-semibold text-primary"
 							onClick={() => navigate("/forgot-password")}

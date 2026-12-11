@@ -52,11 +52,11 @@ export function SideRail({ active }: { active: Tab }) {
 		: ITEMS.filter((item) => item.key !== "admin" && item.key !== "approve");
 
 	return (
-		<div className="hidden h-full w-[240px] flex-shrink-0 flex-col border-r border-ink-100 bg-ink-50 tablet:flex">
-			<div className="flex items-center gap-2.5 px-4 pb-4 pt-5">
-				<div className="h-8 w-8 flex-shrink-0 rounded-full bg-brand" />
+		<div className="hidden h-full w-[240px] shrink-0 flex-col border-r border-ink-100 bg-ink-50 tablet:flex">
+			<div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
+				<div className="h-8 w-8 shrink-0 rounded-full bg-brand" />
 				<div className="min-w-0">
-					<div className="truncate text-[15px] font-bold leading-tight text-ink-900">
+					<div className="truncate text-[15px] leading-tight font-bold text-ink-900">
 						Sukhothaicare
 					</div>
 					<div className="truncate text-[10.5px] leading-tight text-ink-400">
@@ -78,7 +78,7 @@ export function SideRail({ active }: { active: Tab }) {
 							onClick={() => navigate(item.to)}
 						>
 							<item.icon
-								className="flex-shrink-0"
+								className="shrink-0"
 								size={19}
 								strokeWidth={isActive ? 2.4 : 2}
 							/>
@@ -93,10 +93,10 @@ export function SideRail({ active }: { active: Tab }) {
 			</div>
 
 			<button
-				className="flex flex-shrink-0 items-center gap-2.5 border-t border-ink-100 px-4 py-3 text-left"
+				className="flex shrink-0 items-center gap-2.5 border-t border-ink-100 px-4 py-3 text-left"
 				onClick={() => navigate("/register")}
 			>
-				<div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
+				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
 					{profile?.firstName?.charAt(0) ?? "?"}
 				</div>
 				<div className="min-w-0">

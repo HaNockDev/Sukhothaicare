@@ -5,6 +5,7 @@ import react from "eslint-plugin-react";
 import _import from "eslint-plugin-import";
 import jsxA11Y from "eslint-plugin-jsx-a11y";
 import prettier from "eslint-plugin-prettier";
+import tailwind from "eslint-plugin-tailwindcss";
 import unusedImports from "eslint-plugin-unused-imports";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -23,6 +24,14 @@ const compat = new FlatCompat({
 });
 
 export default [
+	...tailwind.configs["flat/recommended"],
+	{
+		settings: {
+			tailwindcss: {
+				config: path.join(__dirname, "src/styles/index.css"),
+			},
+		},
+	},
 	{
 		ignores: [
 			".now/*",
@@ -158,6 +167,11 @@ export default [
 				"warn",
 				{ prefer: "type-imports", fixStyle: "inline-type-imports" },
 			],
+
+			"tailwindcss/classnames-order": "warn",
+			"tailwindcss/enforces-shorthand": "warn",
+			"tailwindcss/no-contradicting-classname": "off",
+			"tailwindcss/no-custom-classname": "off",
 
 			"react/self-closing-comp": "warn",
 			"react/function-component-definition": [

@@ -57,8 +57,8 @@ export function WizardShell({
 			<WizardHeader backTo={backTo} progress={progress} subtitle={subtitle} title={title} />
 			{extra}
 			{offlineNotice && (
-				<div className="mx-4 mt-2.5 flex flex-shrink-0 items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-2.5 py-2 tablet:mx-8">
-					<Check className="flex-shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
+				<div className="mx-4 mt-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-2.5 py-2 tablet:mx-8">
+					<Check className="shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
 					<span className="text-[11.5px] text-success">
 						บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
 					</span>
@@ -67,7 +67,7 @@ export function WizardShell({
 			<div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">{children}</div>
 			</div>
-			<div className="flex-shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
+			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
 					<button
 						className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[13.5px] font-semibold text-ink-700"
@@ -76,7 +76,7 @@ export function WizardShell({
 						ย้อนกลับ
 					</button>
 					<button
-						className="flex-[2] rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white"
+						className="flex-2 rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white"
 						onClick={handleNext}
 					>
 						{nextLabel}

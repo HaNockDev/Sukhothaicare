@@ -22,11 +22,11 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 	const { fontScale, bumpFont } = useDraftStore();
 
 	return (
-		<div className="flex-shrink-0 border-b border-ink-100 bg-white">
+		<div className="shrink-0 border-b border-ink-100 bg-white">
 			<div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
 				<button
 					aria-label="ย้อนกลับ"
-					className="flex h-8 w-8 flex-shrink-0 items-center justify-center text-ink-900"
+					className="flex h-8 w-8 shrink-0 items-center justify-center text-ink-900"
 					onClick={goBack}
 				>
 					<ChevronLeft size={20} strokeWidth={2} />
@@ -39,7 +39,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 						{subtitle}
 					</div>
 				</div>
-				<div className="flex flex-shrink-0 items-center gap-0.5 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
+				<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
 					<button
 						aria-label="ลดขนาดตัวอักษร"
 						className="h-[18px] w-[18px] text-[11px] font-bold text-ink-500"

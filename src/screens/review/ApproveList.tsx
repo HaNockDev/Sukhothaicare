@@ -44,7 +44,7 @@ export default function ApproveList() {
 									last={i === households.length - 1}
 									leading={
 										<div className="flex items-center gap-1.5">
-											<HouseIcon className="h-4 w-4 flex-shrink-0 text-primary" />
+											<HouseIcon className="h-4 w-4 shrink-0 text-primary" />
 											<RiskDot level={householdRiskLevel(h)} />
 										</div>
 									}

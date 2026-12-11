@@ -39,7 +39,7 @@ export function PasswordInput({
 			/>
 			<button
 				aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-				className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400"
+				className="absolute top-1/2 right-3 -translate-y-1/2 text-ink-400"
 				type="button"
 				onClick={() => setVisible((v) => !v)}
 			>
