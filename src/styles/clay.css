@@ -1,0 +1,174 @@
+/*
+ * Clay surfaces and the squircle fallback. Shared byte for byte with
+ * sukhothaicare (scripts/check-design-sync.mjs).
+ *
+ * .sq-slot   the layout box around a face. It carries the focus ring and, in
+ *            fallback mode, the outer shadow as a filter, because clip-path
+ *            cuts box-shadow.
+ * .clay      the face: fill, inset light and shape.
+ * --r        corner extent of the squircle, set by <Clay> on the slot.
+ *
+ * html.sq-native    corner-shape: squircle draws the corners.
+ * html.sq-fallback  squircle.ts clips each face with an SVG path.
+ */
+
+/* Layers: base and components sit under Tailwind utilities, so a utility on a
+   face (bg-danger-tint, outline-none) wins without "!". */
+@layer base {
+	body {
+		background-color: var(--color-ground);
+		color: var(--color-ink);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	.sq-slot {
+		--r: var(--radius-clay-md);
+		position: relative;
+		display: grid;
+		min-width: 0;
+		border-radius: calc(var(--r) + 4px);
+		corner-shape: squircle;
+	}
+
+	/* Buttons, chips and links keep their content width in a flex row, as a
+	   plain button would; only block slots (cards, panels) may shrink. */
+	.sq-slot.sq-inline,
+	.sq-slot.sq-inline > .clay {
+		min-width: auto;
+	}
+
+	.sq-slot.sq-inline {
+		display: inline-grid;
+	}
+
+	.clay {
+		position: relative;
+		min-width: 0;
+		border: 0;
+		border-radius: var(--r);
+		corner-shape: squircle;
+		background: var(--color-surface);
+	}
+
+	.clay-raised-1 {
+		background: var(--color-surface);
+		box-shadow: var(--sh-r1), var(--in-r1);
+	}
+
+	.clay-raised-2 {
+		background: var(--color-surface-hi);
+		box-shadow: var(--sh-r2), var(--in-r2);
+	}
+
+	.clay-floating {
+		background: var(--color-surface);
+		box-shadow: var(--sh-fl), var(--in-r1);
+	}
+
+	.clay-well {
+		background: var(--color-well);
+		box-shadow: var(--in-well);
+	}
+
+	.clay-flat {
+		background: transparent;
+		box-shadow: none;
+	}
+
+	/* Fallback: the inset light stays on the clipped face; the outer shadow moves
+	   to the slot. A smaller border-radius keeps the inset light inside the clip. */
+	.sq-fallback .clay {
+		border-radius: calc(var(--r) * 0.54);
+	}
+
+	.sq-fallback .sq-slot {
+		border-radius: calc(var(--r) * 0.54 + 4px);
+		transition: filter 150ms var(--ease-press);
+	}
+
+	.sq-fallback .clay-raised-1,
+	.sq-fallback .clay-floating {
+		box-shadow: var(--in-r1);
+	}
+
+	.sq-fallback .clay-raised-2 {
+		box-shadow: var(--in-r2);
+	}
+
+	.sq-fallback .sq-slot:has(> .clay-raised-1) {
+		filter: var(--ds-r1);
+	}
+
+	.sq-fallback .sq-slot:has(> .clay-raised-2) {
+		filter: var(--ds-r2);
+	}
+
+	.sq-fallback .sq-slot:has(> .clay-floating) {
+		filter: var(--ds-fl);
+	}
+
+	/* Focus: a 2px accent ring with offset, never a shadow. On a clay face the
+	   ring sits on the slot, so the clip never cuts it. A focusable element inside
+	   a face keeps the global ring; faces pad their content by at least 0.75rem, so
+	   the 3px offset stays inside the clip. */
+	.sq-slot:has(> :focus-visible),
+	.sq-slot.is-focus {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.sq-slot > :focus-visible {
+		outline: none;
+	}
+
+	/* Press: the shadow shrinks and the face moves 1px down. */
+	.pressable {
+		transition:
+			box-shadow 150ms var(--ease-press),
+			transform 150ms var(--ease-press),
+			background-color 150ms var(--ease-press);
+	}
+
+	.pressable:active:not(:disabled, [aria-disabled="true"]),
+	.pressable.is-pressed {
+		transform: translateY(1px);
+		box-shadow: var(--sh-press), var(--in-press);
+	}
+
+	.sq-fallback .pressable:active:not(:disabled, [aria-disabled="true"]),
+	.sq-fallback .pressable.is-pressed {
+		box-shadow: var(--in-press);
+	}
+
+	.sq-fallback .sq-slot:has(> .pressable:active:not(:disabled, [aria-disabled="true"])),
+	.sq-fallback .sq-slot:has(> .pressable.is-pressed) {
+		filter: var(--ds-press);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pressable,
+		.sq-fallback .sq-slot {
+			transition: none;
+		}
+
+		.pressable:active:not(:disabled, [aria-disabled="true"]),
+		.pressable.is-pressed {
+			transform: none;
+		}
+	}
+
+	/* Page states: the 404/403 numeral never outgrows a narrow card. */
+	.page-state {
+		container-type: inline-size;
+	}
+
+	.page-state .page-numeral {
+		font-size: min(var(--text-display-numeral), 46cqi);
+	}
+}

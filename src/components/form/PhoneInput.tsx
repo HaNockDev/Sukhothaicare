@@ -26,17 +26,17 @@ export function PhoneInput({
 				: digits;
 
 	return (
-		<input
-			autoComplete="tel"
-			className={
-				className ??
-				"box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input text-ink-900 tablet:py-3"
-			}
-			inputMode="numeric"
-			placeholder={placeholder}
-			type="tel"
-			value={display}
-			onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
-		/>
+		<FieldWell className={className}>
+			<input
+				autoComplete="tel"
+				className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
+				inputMode="numeric"
+				placeholder={placeholder}
+				type="tel"
+				value={display}
+				onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
+			/>
+		</FieldWell>
 	);
 }
+import { FieldWell } from "@/components/ui/Field";

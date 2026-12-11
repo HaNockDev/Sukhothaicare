@@ -1,5 +1,7 @@
 import { useRef } from "react";
 
+import { FieldWell } from "@/components/ui/Field";
+
 let autocompleteIdSeq = 0;
 
 /**
@@ -25,13 +27,15 @@ export function AutocompleteInput({
 
 	return (
 		<>
-			<input
-				className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input text-ink-900 tablet:py-3"
-				list={listId}
-				placeholder={placeholder}
-				value={value}
-				onChange={(e) => onChange(e.target.value)}
-			/>
+			<FieldWell>
+				<input
+					className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
+					list={listId}
+					placeholder={placeholder}
+					value={value}
+					onChange={(e) => onChange(e.target.value)}
+				/>
+			</FieldWell>
 			<datalist id={listId}>
 				{options.map((o) => (
 					<option key={o} value={o} />

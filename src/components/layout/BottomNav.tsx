@@ -2,6 +2,7 @@ import { House, Map as MapIcon, SquareCheckBig, User, Users, type LucideIcon } f
 import { useNavigate } from "react-router-dom";
 
 import { getProfile, isReviewer } from "@/services/authProfile";
+import { Clay } from "@/components/ui/Clay";
 
 type Tab = "home" | "heatmap" | "approve" | "admin" | "account";
 
@@ -71,9 +72,10 @@ export function BottomNav({ active }: { active: Tab }) {
 
 	return (
 		<div className="shrink-0 px-3 pt-1 pb-3 tablet:hidden">
-			<div
-				className="flex items-center justify-around rounded-full border border-ink-100 bg-white px-2 py-1.5"
-				style={{ boxShadow: "0 10px 28px rgba(28,28,30,0.14)" }}
+			<Clay
+				className="flex items-center justify-around px-2 py-1.5"
+				level="floating"
+				radius="lg"
 			>
 				{visibleTabs.map((t) => {
 					const isActive = t.key === active;
@@ -81,8 +83,8 @@ export function BottomNav({ active }: { active: Tab }) {
 					return (
 						<button
 							key={t.key}
-							className={`flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 ${
-								isActive ? "bg-primary-tint text-primary" : "text-ink-400"
+							className={`flex min-h-[var(--tap)] flex-1 flex-col items-center justify-center gap-0.5 rounded-clay-xs py-1.5 ${
+								isActive ? "bg-accent-tint text-accent-ink" : "text-ink-2"
 							}`}
 							onClick={() => navigate(t.to)}
 						>
@@ -91,7 +93,7 @@ export function BottomNav({ active }: { active: Tab }) {
 						</button>
 					);
 				})}
-			</div>
+			</Clay>
 		</div>
 	);
 }

@@ -2,6 +2,7 @@ import { House, Map as MapIcon, SquareCheckBig, Users, type LucideIcon } from "l
 import { useNavigate } from "react-router-dom";
 
 import { getProfile, isReviewer } from "@/services/authProfile";
+import { Clay } from "@/components/ui/Clay";
 
 type Tab = "home" | "heatmap" | "approve" | "admin";
 
@@ -52,14 +53,19 @@ export function SideRail({ active }: { active: Tab }) {
 		: ITEMS.filter((item) => item.key !== "admin" && item.key !== "approve");
 
 	return (
-		<div className="hidden h-full w-[240px] shrink-0 flex-col border-r border-ink-100 bg-ink-50 tablet:flex">
-			<div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
-				<div className="h-8 w-8 shrink-0 rounded-full bg-brand" />
-				<div className="min-w-0">
-					<div className="truncate text-[0.9375rem] leading-tight font-bold text-ink-900">
+		<aside
+			className="hidden h-full w-[240px] shrink-0 flex-col bg-ground tablet:flex"
+			data-app="scf"
+		>
+			<div className="flex items-center gap-3 px-4 pt-5 pb-4">
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-clay-xs bg-accent font-bold text-on-accent">
+					S
+				</div>
+				<div className="brand-name min-w-0">
+					<div className="text-[0.9375rem] leading-tight font-bold whitespace-nowrap text-ink">
 						Sukhothaicare
 					</div>
-					<div className="truncate text-[0.65625rem] leading-tight text-ink-400">
+					<div className="text-[0.65625rem] leading-tight whitespace-nowrap text-ink-2">
 						กลุ่มเปราะบาง
 					</div>
 				</div>
@@ -70,11 +76,15 @@ export function SideRail({ active }: { active: Tab }) {
 					const isActive = item.key === active;
 
 					return (
-						<button
+						<Clay
 							key={item.key}
-							className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-left ${
-								isActive ? "bg-primary-tint text-primary" : "text-ink-700"
+							as="button"
+							className={`flex min-h-[var(--tap)] w-full items-center gap-2.5 rounded-clay-xs px-3 py-2 text-left ${
+								isActive ? "text-accent-ink" : "text-ink-2"
 							}`}
+							level={isActive ? "well" : "flat"}
+							pressable={!isActive}
+							radius="xs"
 							onClick={() => navigate(item.to)}
 						>
 							<item.icon
@@ -87,7 +97,7 @@ export function SideRail({ active }: { active: Tab }) {
 							>
 								{item.label}
 							</span>
-						</button>
+						</Clay>
 					);
 				})}
 			</div>
@@ -106,6 +116,6 @@ export function SideRail({ active }: { active: Tab }) {
 					<div className="text-[0.65625rem] text-ink-400">ดูโปรไฟล์</div>
 				</div>
 			</button>
-		</div>
+		</aside>
 	);
 }

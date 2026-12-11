@@ -1,5 +1,8 @@
 import { useState } from "react";
 
+import { Clay } from "@/components/ui/Clay";
+import { FieldWell } from "@/components/ui/Field";
+
 /**
  * Typeahead select: a text input that filters a custom, self-rendered
  * dropdown list as you type, and sets a *code* on selecting a row (not
@@ -41,25 +44,31 @@ export function SearchableSelect({
 
 	return (
 		<div className="relative">
-			<input
-				className="box-border w-full rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-input text-ink-900 disabled:bg-ink-50 disabled:text-ink-400 tablet:py-3"
-				disabled={disabled}
-				placeholder={disabled ? disabledPlaceholder : placeholder}
-				value={open ? query : (selected?.name ?? "")}
-				onBlur={() => {
-					// Delay so a click on an option (onMouseDown below) registers
-					// before the list unmounts — a plain onBlur-triggered close
-					// would beat the click's onClick handler.
-					setTimeout(() => setOpen(false), 120);
-				}}
-				onChange={(e) => setQuery(e.target.value)}
-				onFocus={() => {
-					setQuery("");
-					setOpen(true);
-				}}
-			/>
+			<FieldWell disabled={disabled}>
+				<input
+					className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed tablet:py-3"
+					disabled={disabled}
+					placeholder={disabled ? disabledPlaceholder : placeholder}
+					value={open ? query : (selected?.name ?? "")}
+					onBlur={() => {
+						// Delay so a click on an option (onMouseDown below) registers
+						// before the list unmounts — a plain onBlur-triggered close
+						// would beat the click's onClick handler.
+						setTimeout(() => setOpen(false), 120);
+					}}
+					onChange={(e) => setQuery(e.target.value)}
+					onFocus={() => {
+						setQuery("");
+						setOpen(true);
+					}}
+				/>
+			</FieldWell>
 			{open && !disabled && (
-				<div className="absolute right-0 left-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-ink-200 bg-white py-1 shadow-lg">
+				<Clay
+					className="absolute right-0 left-0 z-20 mt-1 max-h-56 overflow-y-auto py-1"
+					level="floating"
+					radius="sm"
+				>
 					{filtered.length === 0 ? (
 						<div className="px-3 py-2.5 text-[0.8125rem] text-ink-400">
 							ไม่พบรายการที่ตรงกัน
@@ -85,7 +94,7 @@ export function SearchableSelect({
 							</button>
 						))
 					)}
-				</div>
+				</Clay>
 			)}
 		</div>
 	);

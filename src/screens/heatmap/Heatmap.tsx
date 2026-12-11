@@ -197,6 +197,7 @@ export default function Heatmap() {
 
 				<div className="shrink-0 px-4 py-2.5 tablet:px-8">
 					<SegmentedControl
+						label="แหล่งข้อมูลแผนที่"
 						options={[
 							{ value: "local" as const, label: "ข้อมูลในเครื่องนี้" },
 							{

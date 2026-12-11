@@ -1,6 +1,8 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
+import { FieldWell } from "@/components/ui/Field";
+
 /**
  * Password field with a show/hide ("eye") toggle — every `type="password"`
  * field in the app (Login, Register, ForgotPassword) should use this
@@ -23,15 +25,12 @@ export function PasswordInput({
 	className?: string;
 }) {
 	const [visible, setVisible] = useState(false);
-	const base =
-		className ??
-		"w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-input text-ink-900 tablet:py-3";
 
 	return (
-		<div className="relative">
+		<FieldWell className={`relative ${className ?? ""}`}>
 			<input
 				autoComplete="current-password"
-				className={`${base} pr-11`}
+				className="min-w-0 flex-1 bg-transparent px-3 py-2.5 pr-11 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
 				placeholder={placeholder}
 				type={visible ? "text" : "password"}
 				value={value}
@@ -39,12 +38,12 @@ export function PasswordInput({
 			/>
 			<button
 				aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-				className="absolute top-1/2 right-3 -translate-y-1/2 text-ink-400"
+				className="flex min-h-[var(--tap)] min-w-[var(--tap)] items-center justify-center text-ink-2"
 				type="button"
 				onClick={() => setVisible((v) => !v)}
 			>
 				{visible ? <Eye size={19} strokeWidth={2} /> : <EyeOff size={19} strokeWidth={2} />}
 			</button>
-		</div>
+		</FieldWell>
 	);
 }

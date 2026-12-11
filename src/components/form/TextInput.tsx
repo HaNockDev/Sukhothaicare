@@ -1,3 +1,5 @@
+import { FieldWell } from "@/components/ui/Field";
+
 export function TextInput({
 	value,
 	onChange,
@@ -16,18 +18,18 @@ export function TextInput({
 	disabled?: boolean;
 }) {
 	return (
-		<input
-			autoComplete={type === "password" ? "current-password" : undefined}
-			className={
-				(className ??
-					"box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input text-ink-900 tablet:py-3") +
-				(disabled ? " bg-ink-50 text-ink-400" : "")
-			}
-			disabled={disabled}
-			placeholder={placeholder}
-			type={type}
-			value={value}
-			onChange={(e) => onChange(e.target.value)}
-		/>
+		<FieldWell className={className} disabled={disabled}>
+			<input
+				autoComplete={type === "password" ? "current-password" : undefined}
+				className={
+					"min-w-0 flex-1 bg-transparent px-3 py-2.5 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
+				}
+				disabled={disabled}
+				placeholder={placeholder}
+				type={type}
+				value={value}
+				onChange={(e) => onChange(e.target.value)}
+			/>
+		</FieldWell>
 	);
 }

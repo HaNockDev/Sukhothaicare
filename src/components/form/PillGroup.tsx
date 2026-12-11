@@ -1,3 +1,5 @@
+import { Chip } from "@/components/ui/Chip";
+
 /** pill chips, single-select (used for access type, insurance type, etc.) */
 export function PillGroup<T extends string>({
 	options,
@@ -14,18 +16,13 @@ export function PillGroup<T extends string>({
 				const sel = o.value === value;
 
 				return (
-					<button
+					<Chip
 						key={o.value}
-						className={`rounded-full border px-3.5 py-2 text-[0.78125rem] font-semibold ${
-							sel
-								? "border-primary bg-primary text-white"
-								: "border-ink-200 bg-white text-ink-700"
-						}`}
-						type="button"
-						onClick={() => onChange(o.value)}
+						selected={sel}
+						onSelectedChange={(next) => next && onChange(o.value)}
 					>
 						{o.label}
-					</button>
+					</Chip>
 				);
 			})}
 		</div>

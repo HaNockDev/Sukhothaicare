@@ -26,6 +26,7 @@ import { HouseIcon } from "@/components/domain/HouseIcon";
 import { SegmentedControl } from "@/components/ui";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
+import { FontSizeControl } from "@/components/ui/FontSizeControl";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved" | "rejected";
 
@@ -251,23 +252,13 @@ export default function Home() {
 						<>
 							<RoleBadge />
 							<SyncStatus />
-							<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
-								<button
-									className="h-[1.125rem] w-[1.125rem] text-[0.6875rem] font-bold text-white"
-									onClick={() => bumpFontSize(-10)}
-								>
-									&minus;
-								</button>
-								<span className="px-0.5 text-[0.5625rem] font-semibold text-white">
-									A {fontSize}%
-								</span>
-								<button
-									className="h-[1.125rem] w-[1.125rem] text-xs font-bold text-white"
-									onClick={() => bumpFontSize(10)}
-								>
-									A+
-								</button>
-							</div>
+							<FontSizeControl
+								max={140}
+								min={80}
+								step={10}
+								value={fontSize}
+								onChange={(next) => bumpFontSize(next > fontSize ? 10 : -10)}
+							/>
 						</>
 					}
 				/>
@@ -301,7 +292,12 @@ export default function Home() {
 				)}
 
 				<div className="shrink-0 px-4 py-2.5 tablet:px-8">
-					<SegmentedControl options={FILTERS} value={filter} onChange={setFilter} />
+					<SegmentedControl
+						label="ตัวกรองครัวเรือน"
+						options={FILTERS}
+						value={filter}
+						onChange={setFilter}
+					/>
 				</div>
 
 				{/* Item 1: area filter — only shown once there's more than one

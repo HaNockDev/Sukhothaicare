@@ -1,5 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 
+import { FontSizeControl } from "@/components/ui/FontSizeControl";
 import { useSettingsStore } from "@/stores/settings";
 import { useGoBack } from "@/hooks/useGoBack";
 
@@ -22,7 +23,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 	const { fontSize, bumpFontSize } = useSettingsStore();
 
 	return (
-		<div className="shrink-0 border-b border-ink-100 bg-white">
+		<div className="shrink-0 bg-surface">
 			<div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
 				<button
 					aria-label="ย้อนกลับ"
@@ -39,25 +40,13 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 						{subtitle}
 					</div>
 				</div>
-				<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
-					<button
-						aria-label="ลดขนาดตัวอักษร"
-						className="h-[1.125rem] w-[1.125rem] text-[0.6875rem] font-bold text-ink-500"
-						onClick={() => bumpFontSize(-10)}
-					>
-						&minus;
-					</button>
-					<span className="px-0.5 text-[0.5625rem] font-semibold text-ink-500">
-						A {fontSize}%
-					</span>
-					<button
-						aria-label="เพิ่มขนาดตัวอักษร"
-						className="h-[1.125rem] w-[1.125rem] text-xs font-bold text-ink-500"
-						onClick={() => bumpFontSize(10)}
-					>
-						A+
-					</button>
-				</div>
+				<FontSizeControl
+					max={140}
+					min={80}
+					step={10}
+					value={fontSize}
+					onChange={(next) => bumpFontSize(next > fontSize ? 10 : -10)}
+				/>
 			</div>
 			{progress && (
 				<div className="flex gap-1.5 px-4 pb-2.5 tablet:px-8">

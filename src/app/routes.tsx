@@ -25,6 +25,7 @@ const MemberMoodStep = lazy(() => import("@/screens/survey/member/MemberMoodStep
 const ApproveList = lazy(() => import("@/screens/review/ApproveList"));
 const HouseholdDetail = lazy(() => import("@/screens/review/HouseholdDetail"));
 const AdminUsers = lazy(() => import("@/screens/admin/AdminUsers"));
+const DesignSystemPage = import.meta.env.DEV ? lazy(() => import("@/dev/DesignSystemPage")) : null;
 
 function RouteFallback() {
 	return (
@@ -43,6 +44,9 @@ export function AppRoutes() {
 		<RouteErrorBoundary>
 			<Suspense fallback={<RouteFallback />}>
 				<Routes>
+					{DesignSystemPage && (
+						<Route element={<DesignSystemPage />} path="/dev/design" />
+					)}
 					<Route element={<Login />} path={PATHS.login} />
 					<Route element={<ForgotPassword />} path={PATHS.forgotPassword} />
 					<Route element={<Register />} path={PATHS.register} />

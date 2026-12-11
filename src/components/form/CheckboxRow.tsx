@@ -1,5 +1,8 @@
 import { Check } from "lucide-react";
 
+import { Clay } from "@/components/ui/Clay";
+import { FieldWell } from "@/components/ui/Field";
+
 /** a single checkbox row, optionally with a conditional "specify" input underneath */
 export function CheckboxRow({
 	label,
@@ -18,29 +21,31 @@ export function CheckboxRow({
 }) {
 	return (
 		<div>
-			<button
-				className={`flex w-full items-center gap-2.5 rounded-xl border bg-white px-3 py-2.5 text-left ${
-					checked ? "border-primary" : "border-ink-100"
-				}`}
+			<Clay
+				as="button"
+				className="flex min-h-[var(--tap)] w-full items-center gap-2.5 rounded-clay-xs px-3 py-2.5 text-left text-ink"
+				level={checked ? "well" : "raised-1"}
+				pressable={!checked}
+				radius="sm"
 				type="button"
 				onClick={onToggle}
 			>
 				<div
-					className={`flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px] ${
-						checked ? "border-primary bg-primary" : "border-ink-200 bg-white"
-					}`}
+					className={`flex size-[17px] shrink-0 items-center justify-center rounded-[5px] ${checked ? "bg-accent text-on-accent" : "bg-well"}`}
 				>
-					{checked && <Check color="#fff" size={11} strokeWidth={3} />}
+					{checked && <Check size={11} strokeWidth={3} />}
 				</div>
 				<span className="flex-1 text-[0.78125rem] text-ink-900">{label}</span>
-			</button>
+			</Clay>
 			{checked && note !== undefined && (
-				<input
-					className="mt-1.5 box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-input text-ink-900"
-					placeholder={note}
-					value={noteValue ?? ""}
-					onChange={(e) => onNoteChange?.(e.target.value)}
-				/>
+				<FieldWell className="mt-1.5">
+					<input
+						className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-input text-ink outline-none"
+						placeholder={note}
+						value={noteValue ?? ""}
+						onChange={(e) => onNoteChange?.(e.target.value)}
+					/>
+				</FieldWell>
 			)}
 		</div>
 	);
