@@ -13,7 +13,7 @@ import {
 	householdSubtitle,
 	householdRiskLevel,
 	memberFullName,
-} from "@/types/household";
+} from "@/utils/household";
 import { findDistrict, findSubdistrict } from "@/utils/thaiAddress";
 import { StatusPill, RiskDot } from "@/components/StatusPill";
 import { AppShell } from "@/components/AppShell";
@@ -49,7 +49,7 @@ export default function Main() {
 	// uses to view their own), just sourced from every household in the
 	// system instead of only this device's own, and filtered by review
 	// outcome instead of sync/risk (see FILTERS below). See
-	// lib/db.ts#pullAllHouseholdsForReviewer for how a reviewer's local
+	// db/households.ts#pullAllHouseholdsForReviewer for how a reviewer's local
 	// IndexedDB actually gets populated with every household — without that,
 	// a reviewer's own device (never used to survey anything) would have
 	// nothing in it to show here at all.
@@ -192,11 +192,11 @@ export default function Main() {
 		// Also pull: a household this device already pushed can have been
 		// approved/rejected by a reviewer elsewhere since — without this, the
 		// "รอ sync" badge never clears even though the push itself succeeded
-		// and there's nothing actually still pending. See lib/db.ts.
+		// and there's nothing actually still pending. See db/households.ts.
 		await pullHouseholdReviewUpdates();
 		// A reviewer additionally needs every household in the system, not
 		// just ones already in this device's local IndexedDB — see
-		// lib/db.ts#pullAllHouseholdsForReviewer.
+		// db/households.ts#pullAllHouseholdsForReviewer.
 		if (reviewer) await pullAllHouseholdsForReviewer();
 		setSyncing(false);
 		if (result.error) setSyncError(result.error);

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { db } from "@/db/schema";
 import { DRAFT_KEY, loadDraft } from "@/db/drafts";
-import { emptyHousehold } from "@/types/household";
+import { emptyHousehold } from "@/utils/household";
 
 // Guards on-device survey data: rows written by a raw Dexie opened with the
 // stores strings of the CURRENT (v3) schema, copied here as literals, must read
@@ -28,6 +28,17 @@ describe("Dexie schema compatibility", () => {
 			key: DRAFT_KEY,
 			value: { draft: emptyHousehold(), activeMemberIndex: 1, mode: "new" as const },
 		};
+
+		// Pin the key path and every index string of all four tables against the
+		// literal v3 schema above, so a changed stores() string fails here.
+		await raw.open();
+		for (const name of ["households", "auditLog", "photos", "drafts"]) {
+			const expected = raw.table(name).schema;
+			const actual = db.table(name).schema;
+
+			expect(actual.primKey.src).toBe(expected.primKey.src);
+			expect(actual.indexes.map((i) => i.src)).toEqual(expected.indexes.map((i) => i.src));
+		}
 
 		await raw.table("households").put(household);
 		await raw

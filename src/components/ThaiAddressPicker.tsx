@@ -9,7 +9,7 @@ import {
 
 /**
  * Three dependent pickers — จังหวัด → อำเภอ → ตำบล — reading from the
- * standard Thai administrative-division dataset (lib/thaiAddress.ts), per
+ * standard Thai administrative-division dataset (utils/thaiAddress.ts), per
  * item 5. Picking a subdistrict also fills in its postal code automatically.
  * Changing an earlier level clears the ones after it, same as every other
  * cascading-address picker (Shopee, government e-service forms, etc.).

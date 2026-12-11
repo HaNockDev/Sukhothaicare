@@ -1,11 +1,8 @@
+import type { Household, VulnerableMember } from "@/types/household";
+
 import { create } from "zustand";
 
-import {
-	emptyHousehold,
-	emptyMember,
-	type Household,
-	type VulnerableMember,
-} from "@/types/household";
+import { emptyHousehold, emptyMember } from "@/utils/household";
 import {
 	saveDraft as persistDraft,
 	clearDraft as clearPersistedDraft,

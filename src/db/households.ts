@@ -1,4 +1,5 @@
-import type { Household, AuditLogEntry } from "@/types/household";
+import type { Household } from "@/types/household";
+import type { AuditLogEntry } from "@/types/audit";
 
 import { db } from "@/db/schema";
 import { apiConfigured, syncHouseholds, fetchHouseholds } from "@/services/api";
@@ -37,7 +38,7 @@ const PUSH_CHUNK_SIZE = 25;
 // Pushes unsynced households to the backend (see docs/API.md §3 and
 // sukhothaicare-backend/README.md) in chunks of PUSH_CHUNK_SIZE. No-ops
 // cleanly when VITE_API_BASE_URL isn't configured, or when offline. Call it
-// through syncAll() in lib/sync.ts, which orders it with the photo uploads.
+// through syncAll() in services/sync.ts, which orders it with the photo uploads.
 export async function pushPendingHouseholds(): Promise<{
 	attempted: number;
 	synced: number;

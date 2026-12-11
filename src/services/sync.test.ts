@@ -1,3 +1,5 @@
+import type { Household } from "@/types/household";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/api", () => ({
@@ -10,9 +12,9 @@ vi.mock("@/services/api", () => ({
 import { syncHouseholds, uploadPhoto } from "@/services/api";
 import { db } from "@/db/schema";
 import { saveHousehold } from "@/db/households";
-import { addLocalPhoto } from "@/services/photoUpload";
+import { addLocalPhoto } from "@/db/photos";
 import { syncAll } from "@/services/sync";
-import { emptyHousehold, type Household } from "@/types/household";
+import { emptyHousehold } from "@/utils/household";
 
 const mockSync = vi.mocked(syncHouseholds);
 const mockUpload = vi.mocked(uploadPhoto);

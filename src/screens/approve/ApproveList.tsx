@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
 import { InsetList, InsetListRow } from "@/components/ios/InsetList";
 import { HouseIcon } from "@/components/HouseIcon";
-import { householdTitle, householdSubtitle, householdRiskLevel } from "@/types/household";
+import { householdTitle, householdSubtitle, householdRiskLevel } from "@/utils/household";
 
 /**
  * สสจ. review queue, styled as an iOS inset-grouped list (chevron-right per

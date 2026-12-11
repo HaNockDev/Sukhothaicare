@@ -17,13 +17,13 @@ import {
 	householdCaregiverNames,
 	householdDerivedReviewStatus,
 	memberSectionKey,
-} from "@/types/household";
+} from "@/utils/household";
 
 /**
  * Item 5 rework: approving/rejecting is per *member* again, not the whole
  * household in one shot — a household's own review.status is now derived
  * from each member's own decision (review.sectionStatus, keyed by
- * "member:<memberId>" — see lib/types.ts's memberSectionKey and
+ * "member:<memberId>" — see utils/household.ts's memberSectionKey and
  * householdDerivedReviewStatus): any member
  * rejected makes the household "rejected", every member approved makes it
  * "approved", anything in between (including nobody decided yet) keeps it

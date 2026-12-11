@@ -7,7 +7,7 @@ import { getAccessToken, refreshAccessToken } from "@/services/auth";
 // its own boundary — the app is offline-first, so a failed network call
 // just means "stays local, try again next sync" rather than a crash.
 //
-// Auth is now the real session from lib/auth.ts (JWT access token, 20 min)
+// Auth is now the real session from services/auth.ts (JWT access token, 20 min)
 // instead of the old fixed VITE_TEST_SURVEYOR_TOKEN/VITE_TEST_REVIEWER_TOKEN
 // — those stopped working once the backend switched households.ts over to
 // requireAuth (see sukhothaicare-backend README's "Auth" section). The
@@ -154,7 +154,7 @@ export async function fetchHouseholds(params: { status?: string; updatedSince?: 
 	// this by the signed-in token — a surveyor gets back only the households
 	// they own (ownerUserId from the token), a reviewer gets everything — so
 	// this is safe to call from either kind of account, and
-	// pullHouseholdReviewUpdates() in lib/db.ts relies on exactly that.
+	// pullHouseholdReviewUpdates() in db/households.ts relies on exactly that.
 	const qs = new URLSearchParams(params as Record<string, string>).toString();
 
 	return call<Household[]>(`/households${qs ? `?${qs}` : ""}`);
@@ -194,7 +194,7 @@ export async function fetchAuditLog(householdUuid: string) {
 }
 
 // --- Admin: approving new surveyor/อสม. registrations (reviewer-only; see
-// sukhothaicare-backend's routes/admin.ts and lib/authProfile.ts's
+// sukhothaicare-backend's routes/admin.ts and services/authProfile.ts's
 // isReviewer()) ---
 
 export interface AdminSurveyor {

@@ -1,4 +1,4 @@
-import type { SurveyorRole } from "@/types/household";
+import type { SurveyorRole } from "@/types/surveyor";
 import type { NamePrefix } from "@/utils/namePrefixes";
 
 import {

@@ -5,7 +5,7 @@ import { useDraftStore } from "@/stores/draft";
 import { saveHousehold, logChange } from "@/db/households";
 import { syncAll } from "@/services/sync";
 import { StatusPill, RiskDot } from "@/components/StatusPill";
-import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/types/household";
+import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/utils/household";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return (

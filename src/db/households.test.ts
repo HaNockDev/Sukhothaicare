@@ -8,7 +8,7 @@ vi.mock("@/services/api", () => ({
 
 import { db } from "@/db/schema";
 import { saveFromServer, saveHousehold, saveReviewDecision } from "@/db/households";
-import { emptyHousehold } from "@/types/household";
+import { emptyHousehold } from "@/utils/household";
 
 describe("saveHousehold / saveFromServer / saveReviewDecision", () => {
 	it("queues a user edit for sync again", async () => {

@@ -18,7 +18,7 @@ import { hasSession } from "@/services/auth";
  *      edge case) -> /register, which shows the right status screen.
  *   3. session + approved -> let them through.
  *
- * A session only exists at all (see lib/auth.ts) once /auth/login has
+ * A session only exists at all (see services/auth.ts) once /auth/login has
  * actually issued tokens, which only happens once the account is
  * approved — so in practice (2) mostly covers a profile cached from
  * /auth/register that hasn't gone through /login yet, not a stale

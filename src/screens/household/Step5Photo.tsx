@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { WizardShell } from "@/components/WizardShell";
 import { Section, TextArea } from "@/components/FormPrimitives";
 import { useDraftStore } from "@/stores/draft";
-import { MAX_PHOTOS, addLocalPhoto } from "@/services/photoUpload";
+import { MAX_PHOTOS, addLocalPhoto } from "@/db/photos";
 import { resizeImage } from "@/services/resizeImage";
 import { usePhotoUrl } from "@/hooks/usePhotoUrl";
 

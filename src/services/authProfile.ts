@@ -1,11 +1,11 @@
-import type { SurveyorRole } from "@/types/household";
+import type { SurveyorRole } from "@/types/surveyor";
 import type { NamePrefix } from "@/utils/namePrefixes";
 
 /**
  * On-device cache of the signed-in surveyor's profile, as last returned by
  * the real backend (sukhothaicare-backend's /auth/register, /auth/login,
- * /auth/me — see lib/auth.ts). This file no longer decides who's logged in
- * or approved — that's the access/refresh token pair in lib/auth.ts. This
+ * /auth/me — see services/auth.ts). This file no longer decides who's logged in
+ * or approved — that's the access/refresh token pair in services/auth.ts. This
  * is just "what the profile screen shows without waiting on a network
  * round-trip", refreshed every time auth.ts gets a fresh copy from the
  * server.

@@ -1,10 +1,10 @@
-import type { SurveyorRole } from "@/types/household";
+import type { SurveyorRole } from "@/types/surveyor";
 
 import { getProfile, isApproved } from "@/services/authProfile";
 import { findSubdistrict } from "@/utils/thaiAddress";
 
 /**
- * The Register screen now owns real account state (lib/authProfile.ts):
+ * The Register screen now owns real account state (services/authProfile.ts):
  * sign up → pending → admin-approved, stored on-device until there's a
  * real backend for it. This module just adapts that shape to what the
  * survey screens want — they only ever call `getCurrentSurveyor()` and

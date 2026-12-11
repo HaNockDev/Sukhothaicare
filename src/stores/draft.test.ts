@@ -1,9 +1,11 @@
+import type { Household } from "@/types/household";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@/db/schema";
 import { loadDraft } from "@/db/drafts";
 import { useDraftStore, hydrateDraft, hasUnsavedDraft, flushDraftSave } from "@/stores/draft";
-import { emptyHousehold, type Household } from "@/types/household";
+import { emptyHousehold } from "@/utils/household";
 
 beforeEach(async () => {
 	await db.drafts.clear();

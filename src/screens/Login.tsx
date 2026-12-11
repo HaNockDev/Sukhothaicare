@@ -30,7 +30,7 @@ import { login } from "@/services/auth";
  * the brand gold, per the design system's own rule (tailwind.config.ts:
  * "brand ... never on buttons").
  *
- * Calls the real backend (lib/auth.ts -> POST /auth/login):
+ * Calls the real backend (services/auth.ts -> POST /auth/login):
  *   - wrong phone/password                -> generic error (backend
  *     doesn't say which one was wrong, so a guesser can't tell)
  *   - correct, but not yet approved        -> no tokens issued; go to

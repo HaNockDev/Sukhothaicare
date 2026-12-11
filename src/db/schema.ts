@@ -1,4 +1,5 @@
-import type { AuditLogEntry, Household } from "@/types/household";
+import type { AuditLogEntry } from "@/types/audit";
+import type { Household } from "@/types/household";
 import type { DraftRow } from "@/db/drafts";
 import type { PhotoRow } from "@/db/photos";
 

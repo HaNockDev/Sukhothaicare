@@ -14,10 +14,10 @@ import {
 	deleteSettledPhotoRows,
 	getLocalPhoto,
 	swapUploadedRefs,
-	uploadNewPhotos,
-} from "@/services/photoUpload";
+} from "@/db/photos";
+import { uploadNewPhotos } from "@/services/photoUpload";
 import { saveDraft } from "@/db/drafts";
-import { emptyHousehold } from "@/types/household";
+import { emptyHousehold } from "@/utils/household";
 
 const mockUpload = vi.mocked(uploadPhoto);
 
@@ -41,16 +41,7 @@ async function syncedHouseholdWithPhoto() {
 	return { h, assetId };
 }
 
-describe("local photos", () => {
-	it("stores a blob locally and reads it back", async () => {
-		const id = await addLocalPhoto("hh1", new Blob(["hello"], { type: "image/jpeg" }));
-
-		expect(id.startsWith("local:")).toBe(true);
-		const blob = await getLocalPhoto(id);
-
-		expect(blob!.size).toBe(5);
-	});
-
+describe("photo upload", () => {
 	it("uploads pending photos and swaps in the server id", async () => {
 		const { h } = await syncedHouseholdWithPhoto();
 

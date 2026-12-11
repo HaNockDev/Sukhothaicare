@@ -1,4 +1,4 @@
-import type { SurveyorRole } from "@/types/household";
+import type { SurveyorRole } from "@/types/surveyor";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -21,8 +21,8 @@ import { confirmAndLogout } from "@/services/logoutFlow";
 
 /**
  * Register / account-status screen. One route (/register), three views
- * depending on the cached profile (lib/authProfile.ts, last synced from
- * the real backend by lib/auth.ts):
+ * depending on the cached profile (services/authProfile.ts, last synced from
+ * the real backend by services/auth.ts):
  *   1. no profile yet            -> registration form
  *   2. profile, pending_approval -> "รอการอนุมัติ" status screen
  *   3. profile, approved         -> read-only profile ("my account"),
