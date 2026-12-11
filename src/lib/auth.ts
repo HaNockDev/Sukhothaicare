@@ -106,9 +106,9 @@ async function post<T>(
   path: string,
   body: unknown,
   accessToken?: string
-): Promise<{ ok: true; data: T } | { ok: false; error: ApiError }> {
+): Promise<{ ok: true; data: T } | { ok: false; error: ApiError; status: number }> {
   if (!BASE_URL) {
-    return { ok: false, error: { code: "NO_BACKEND", message: "VITE_API_BASE_URL ยังไม่ได้ตั้งค่า" } };
+    return { ok: false, status: 0, error: { code: "NO_BACKEND", message: "VITE_API_BASE_URL ยังไม่ได้ตั้งค่า" } };
   }
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
@@ -123,6 +123,7 @@ async function post<T>(
     if (!res.ok) {
       return {
         ok: false,
+        status: res.status,
         error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
       };
     }
@@ -130,6 +131,7 @@ async function post<T>(
   } catch (e) {
     return {
       ok: false,
+      status: 0,
       error: { code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" },
     };
   }
@@ -196,20 +198,36 @@ export async function logout(): Promise<void> {
  * backend's reuse-detection design (see sukhothaicare-backend README) — an
  * old refresh token is only ever valid once.
  */
-export async function refreshAccessToken(): Promise<string | null> {
+let inflight: Promise<string | null> | null = null;
+
+async function doRefresh(): Promise<string | null> {
   const tokens = getTokens();
   if (!tokens) return null;
   const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
     refreshToken: tokens.refreshToken,
   });
   if (!res.ok) {
-    // Refresh token is dead (expired, revoked, or reused) — the session is
-    // over; clear it so the app falls back to /login instead of looping.
-    clearTokens();
+    // Only a definite "no" from the server (400/401/403: expired, revoked or
+    // reused) ends the session; clear it so the app falls back to /login.
+    // A network error or a 5xx keeps the tokens: a volunteer with a weak
+    // signal must not be logged out (and lose local data) because of it.
+    if (res.status === 400 || res.status === 401 || res.status === 403) clearTokens();
     return null;
   }
   saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
   return res.data.accessToken;
+}
+
+// Single flight: the refresh token is single-use (reuse detection), so
+// concurrent 401s must share one request or the losers would look like a
+// replayed token and kill the session.
+export function refreshAccessToken(): Promise<string | null> {
+  if (!inflight) {
+    inflight = doRefresh().finally(() => {
+      inflight = null;
+    });
+  }
+  return inflight;
 }
 
 /**

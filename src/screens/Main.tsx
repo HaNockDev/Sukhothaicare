@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { db, trySyncPendingHouseholds, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
-import { useDraftStore } from "../lib/store";
+import { db, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
+import { syncAll } from "../lib/sync";
+import { useDraftStore, hasUnsavedDraft } from "../lib/store";
 import { getCurrentSurveyor } from "../lib/currentUser";
 import { getProfile, isReviewer } from "../lib/authProfile";
 import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
@@ -46,7 +47,7 @@ export default function Main() {
   // a reviewer's own device (never used to survey anything) would have
   // nothing in it to show here at all.
   const reviewer = isReviewer(getProfile());
-  const { resetDraft, setDraft, fontScale, bumpFont } = useDraftStore();
+  const { startNewDraft, fontScale, bumpFont } = useDraftStore();
   const [filter, setFilter] = useState<Filter>("all");
   // Item 1: a finer-grained area filter alongside the status/risk one
   // above — independent dimensions, so both can be active together
@@ -102,23 +103,35 @@ export default function Main() {
   // approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
   // Review.tsx, or the "บัญชี" tab), not per household.
   const startNewSurvey = () => {
-    resetDraft();
-    const current = getCurrentSurveyor();
-    if (current) {
-      setDraft((h) => ({
-        ...h,
-        surveyor: {
-          ...h.surveyor,
-          userId: current.userId,
-          firstName: current.firstName,
-          lastName: current.lastName,
-          role: h.surveyor.role ?? current.defaultRole,
-          phone: h.surveyor.phone || current.phone,
-          lineId: h.surveyor.lineId || current.lineId,
-          address: h.surveyor.address || current.address,
-        },
-      }));
+    // A draft recovered after a reload/kill is still in the store; let the
+    // user resume it instead of silently deleting it. An edit draft resumes
+    // at the review step, where it is saved back over its household. A draft
+    // nobody changed (including an untouched edit) is replaced silently.
+    if (
+      hasUnsavedDraft() &&
+      window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ กด ตกลง เพื่อทำต่อ หรือ ยกเลิก เพื่อเริ่มแบบใหม่ (แบบเดิมจะถูกลบ)")
+    ) {
+      navigate(useDraftStore.getState().mode === "edit" ? "/survey/review" : "/survey/pin");
+      return;
     }
+    const current = getCurrentSurveyor();
+    startNewDraft(
+      current
+        ? (h) => ({
+            ...h,
+            surveyor: {
+              ...h.surveyor,
+              userId: current.userId,
+              firstName: current.firstName,
+              lastName: current.lastName,
+              role: h.surveyor.role ?? current.defaultRole,
+              phone: h.surveyor.phone || current.phone,
+              lineId: h.surveyor.lineId || current.lineId,
+              address: h.surveyor.address || current.address,
+            },
+          })
+        : undefined
+    );
     navigate("/survey/pin");
   };
 
@@ -141,7 +154,7 @@ export default function Main() {
       setSyncError("อุปกรณ์นี้ออฟไลน์อยู่ — เครื่องคิดว่ายังไม่มีสัญญาณอินเทอร์เน็ต");
       return;
     }
-    const result = await trySyncPendingHouseholds();
+    const result = await syncAll();
     // Also pull: a household this device already pushed can have been
     // approved/rejected by a reviewer elsewhere since — without this, the
     // "รอ sync" badge never clears even though the push itself succeeded

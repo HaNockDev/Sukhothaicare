@@ -6,7 +6,8 @@ import { SURVEYOR_ROLES } from "../lib/roles";
 import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
 import { findSubdistrict } from "../lib/thaiAddress";
 import { getProfile, clearProfile, type SurveyorProfile } from "../lib/authProfile";
-import { register, logout, updateProfile } from "../lib/auth";
+import { register, updateProfile } from "../lib/auth";
+import { confirmAndLogout } from "../lib/logoutFlow";
 import type { SurveyorRole } from "../lib/types";
 
 /**
@@ -172,7 +173,7 @@ export default function Register() {
   };
 
   const startOver = async () => {
-    await logout();
+    if (!(await confirmAndLogout())) return;
     clearProfile();
     setProfile(null);
     setPrefix(null);
@@ -336,8 +337,7 @@ export default function Register() {
           </button>
           <button
             onClick={async () => {
-              await logout();
-              navigate("/login");
+              if (await confirmAndLogout()) navigate("/login");
             }}
             className="w-full bg-white border border-ink-200 text-ink-700 rounded-xl py-3 text-[13.5px] font-bold mb-2.5"
           >

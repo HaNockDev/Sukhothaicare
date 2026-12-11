@@ -32,40 +32,80 @@ function deviceId(): string {
   return id;
 }
 
-async function doFetch(path: string, opts: { method?: string; body?: unknown; userId?: string }, token: string | null) {
+type AuthFetchOpts = { method?: string; body?: BodyInit; json?: boolean };
+
+async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) {
   return fetch(`${BASE_URL}${path}`, {
     method: opts.method ?? "GET",
     headers: {
-      "Content-Type": "application/json",
+      ...(opts.json ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       "X-Device-Id": deviceId(),
-      "X-User-Id": opts.userId ?? "unknown",
     },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    body: opts.body,
   });
+}
+
+// Shared by JSON and binary calls: same base URL and bearer token, and on a
+// 401 (access token is only good for 20 minutes — see backend's lib/jwt.ts)
+// refresh once and retry once, so a sync in progress doesn't fail on
+// something this transparent to the person doing the survey. If another
+// request already refreshed while this one was in flight, retry with that
+// token instead of spending the new refresh token on a second refresh.
+async function authFetch(path: string, opts: AuthFetchOpts): Promise<Response> {
+  const used = getAccessToken();
+  let res = await doFetch(path, opts, used);
+  if (res.status === 401) {
+    const current = getAccessToken();
+    const fresh = current && current !== used ? current : await refreshAccessToken();
+    if (fresh) res = await doFetch(path, opts, fresh);
+  }
+  return res;
 }
 
 async function call<T>(
   path: string,
-  opts: { method?: string; role?: "surveyor" | "reviewer"; body?: unknown; userId?: string } = {}
+  opts: { method?: string; role?: "surveyor" | "reviewer"; body?: unknown } = {}
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   if (!BASE_URL) return { ok: false, error: "VITE_API_BASE_URL is not set — running fully offline/local" };
   try {
-    let res = await doFetch(path, opts, getAccessToken());
-    // Access token is only good for 20 minutes (see backend's lib/jwt.ts) —
-    // a 401 here almost always just means it expired mid-session, not that
-    // the surveyor was never logged in. Get a fresh one and retry once
-    // before giving up, so a sync in progress doesn't fail on something
-    // this transparent to the person doing the survey.
-    if (res.status === 401) {
-      const fresh = await refreshAccessToken();
-      if (fresh) res = await doFetch(path, opts, fresh);
-    }
+    const res = await authFetch(path, {
+      method: opts.method,
+      json: true,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
     const data = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: data?.error?.message ?? `HTTP ${res.status}` };
     return { ok: true, data };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "network error" };
+  }
+}
+
+export type UploadPhotoResult = { ok: true; assetId: string } | { ok: false; status: number; error: string };
+
+export async function uploadPhoto(householdUuid: string, blob: Blob, clientPhotoId: string): Promise<UploadPhotoResult> {
+  if (!BASE_URL) return { ok: false, status: 0, error: "VITE_API_BASE_URL is not set" };
+  try {
+    const form = new FormData();
+    form.append("clientPhotoId", clientPhotoId); // idempotency key: a retry after a lost 201 returns 200 with the same assetId
+    form.append("photo", blob, "photo.jpg");
+    const res = await authFetch(`/households/${householdUuid}/photos`, { method: "POST", body: form });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.assetId) return { ok: true, assetId: String(data.assetId) };
+    return { ok: false, status: res.status, error: data?.error?.code ?? data?.error?.message ?? `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, status: 0, error: e instanceof Error ? e.message : "network error" };
+  }
+}
+
+export async function fetchPhotoBlob(householdUuid: string, assetId: string): Promise<Blob | null> {
+  if (!BASE_URL) return null;
+  try {
+    const res = await authFetch(`/households/${householdUuid}/photos/${encodeURIComponent(assetId)}`, {});
+    return res.ok ? await res.blob() : null;
+  } catch {
+    return null;
   }
 }
 
@@ -80,9 +120,9 @@ export async function syncHouseholds(households: Household[]) {
 export async function fetchHouseholds(params: { status?: string; updatedSince?: string } = {}) {
   // No `role` tag here on purpose (see the comment up top: it's a
   // client-side hint only, never actually sent). The backend itself scopes
-  // this per the signed-in token's real accessRole — a surveyor gets back
-  // only their own device's households (via X-Device-Id), a reviewer gets
-  // everything — so this is safe to call from either kind of account, and
+  // this by the signed-in token — a surveyor gets back only the households
+  // they own (ownerUserId from the token), a reviewer gets everything — so
+  // this is safe to call from either kind of account, and
   // pullHouseholdReviewUpdates() in lib/db.ts relies on exactly that.
   const qs = new URLSearchParams(params as Record<string, string>).toString();
   return call<Household[]>(`/households${qs ? `?${qs}` : ""}`);
@@ -92,7 +132,6 @@ export async function patchSection(householdUuid: string, sectionKey: string, st
   return call<Household>(`/households/${householdUuid}/sections/${encodeURIComponent(sectionKey)}`, {
     method: "PATCH",
     role: "reviewer",
-    userId: reviewerName,
     body: { status },
   });
 }
@@ -106,7 +145,6 @@ export async function patchStatus(
   return call<Household>(`/households/${householdUuid}/status`, {
     method: "PATCH",
     role: "reviewer",
-    userId: reviewerName,
     body: { status, rejectReason },
   });
 }

@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { WizardHeader } from "../../components/WizardHeader";
 import { useDraftStore } from "../../lib/store";
 import { saveHousehold, logChange } from "../../lib/db";
+import { syncAll } from "../../lib/sync";
 import { StatusPill, RiskDot } from "../../components/StatusPill";
 import { memberFullName, surveyorFullName, householdCaregiverNames } from "../../lib/types";
 
@@ -30,7 +31,7 @@ function Card({ title, onEdit, children }: { title: string; onEdit: () => void; 
 
 export default function Review() {
   const navigate = useNavigate();
-  const { draft, resetDraft } = useDraftStore();
+  const { draft, resetDraft, setActiveMemberIndex } = useDraftStore();
 
   const submit = async () => {
     const h = { ...draft, review: { ...draft.review, status: "submitted" as const } };
@@ -45,6 +46,7 @@ export default function Review() {
       source: "survey_app_offline",
     });
     resetDraft();
+    void syncAll();
     navigate("/");
   };
 
@@ -74,7 +76,7 @@ export default function Review() {
           </Card>
 
           {draft.members.map((m, i) => (
-            <Card key={m.memberId} title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`} onEdit={() => navigate("/survey/member/1/info")}>
+            <Card key={m.memberId} title={`สมาชิกคนที่ ${i + 1}: ${memberFullName(m) || "(ไม่ระบุชื่อ)"}`} onEdit={() => { setActiveMemberIndex(i); navigate("/survey/member/1/info"); }}>
               <div className="flex items-center gap-1.5 py-1">
                 <RiskDot level={m.riskLevel} />
                 <span className="text-[12.5px] text-ink-900">{m.riskLevel ?? "ยังไม่ระบุความเสี่ยง"}</span>

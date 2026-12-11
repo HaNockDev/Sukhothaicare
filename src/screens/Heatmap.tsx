@@ -128,6 +128,8 @@ export default function Heatmap() {
     const map = L.map(mapElRef.current).setView(SUKHOTHAI_CENTER, 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
+      // CORS, so the service worker caches a readable 200 (see PinMap.tsx).
+      crossOrigin: "anonymous",
     }).addTo(map);
     mapRef.current = map;
     markersRef.current = L.layerGroup().addTo(map);
