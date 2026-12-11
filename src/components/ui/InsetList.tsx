@@ -9,7 +9,7 @@ export function InsetList({ caption, children }: { caption?: string; children: R
 	return (
 		<div>
 			{caption && (
-				<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
+				<div className="mb-1.5 px-1 text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase">
 					{caption}
 				</div>
 			)}
@@ -44,9 +44,9 @@ export function InsetListRow({
 		>
 			{leading}
 			<div className="min-w-0 flex-1">
-				<div className="truncate text-[13.5px] font-semibold text-ink-900">{title}</div>
+				<div className="truncate text-[0.84375rem] font-semibold text-ink-900">{title}</div>
 				{subtitle && (
-					<div className="mt-0.5 truncate text-[11.5px] text-ink-400">{subtitle}</div>
+					<div className="mt-0.5 truncate text-[0.71875rem] text-ink-400">{subtitle}</div>
 				)}
 			</div>
 			{trailing}

@@ -16,7 +16,7 @@ export function PillGroup<T extends string>({
 				return (
 					<button
 						key={o.value}
-						className={`rounded-full border px-3.5 py-2 text-[12.5px] font-semibold ${
+						className={`rounded-full border px-3.5 py-2 text-[0.78125rem] font-semibold ${
 							sel
 								? "border-primary bg-primary text-white"
 								: "border-ink-200 bg-white text-ink-700"

@@ -26,7 +26,7 @@ export function RadioCardGroup<T extends string>({
 						type="button"
 						onClick={() => onChange(o.value)}
 					>
-						<div className="flex-1 text-[13.5px] font-semibold text-ink-900">
+						<div className="flex-1 text-[0.84375rem] font-semibold text-ink-900">
 							{o.label}
 						</div>
 						{sel ? (

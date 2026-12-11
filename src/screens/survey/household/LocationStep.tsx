@@ -79,7 +79,7 @@ export default function LocationStep() {
 					onPick={(lat, lng) => setDraft((h) => ({ ...h, location: { lat, lng } }))}
 				/>
 				<button
-					className="mt-2 flex items-center gap-1 text-[12px] font-semibold text-primary disabled:opacity-50"
+					className="mt-2 flex items-center gap-1 text-[0.75rem] font-semibold text-primary disabled:opacity-50"
 					disabled={locating}
 					type="button"
 					onClick={useCurrentLocation}
@@ -88,10 +88,10 @@ export default function LocationStep() {
 					{locating ? "กำลังค้นหาตำแหน่ง..." : "ใช้ตำแหน่งปัจจุบัน"}
 				</button>
 				{locationError && (
-					<div className="mt-1 text-[11px] text-danger">{locationError}</div>
+					<div className="mt-1 text-[0.6875rem] text-danger">{locationError}</div>
 				)}
 				{draft.location.lat && (
-					<div className="mt-1 text-[11px] text-ink-400">
+					<div className="mt-1 text-[0.6875rem] text-ink-400">
 						{draft.location.lat.toFixed(5)}, {draft.location.lng?.toFixed(5)}
 					</div>
 				)}
@@ -112,7 +112,9 @@ export default function LocationStep() {
 				onChange={(next) => setDraft((h) => ({ ...h, ...next }))}
 			/>
 			{draft.postalCode && (
-				<div className="-mt-2 text-[11px] text-ink-400">รหัสไปรษณีย์: {draft.postalCode}</div>
+				<div className="-mt-2 text-[0.6875rem] text-ink-400">
+					รหัสไปรษณีย์: {draft.postalCode}
+				</div>
 			)}
 
 			<Section required title="ลักษณะทางเข้าบ้าน">

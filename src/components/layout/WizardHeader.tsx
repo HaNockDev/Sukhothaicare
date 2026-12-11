@@ -35,19 +35,19 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 					<div className="truncate text-sm font-bold text-ink-900 tablet:text-base">
 						{title}
 					</div>
-					<div className="truncate text-[11px] text-ink-400 tablet:text-xs">
+					<div className="truncate text-[0.6875rem] text-ink-400 tablet:text-xs">
 						{subtitle}
 					</div>
 				</div>
 				<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
 					<button
 						aria-label="ลดขนาดตัวอักษร"
-						className="h-[18px] w-[18px] text-[11px] font-bold text-ink-500"
+						className="h-[18px] w-[18px] text-[0.6875rem] font-bold text-ink-500"
 						onClick={() => bumpFontSize(-10)}
 					>
 						&minus;
 					</button>
-					<span className="px-0.5 text-[9px] font-semibold text-ink-500">
+					<span className="px-0.5 text-[0.5625rem] font-semibold text-ink-500">
 						A {fontSize}%
 					</span>
 					<button

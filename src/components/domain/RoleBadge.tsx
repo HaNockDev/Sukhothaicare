@@ -18,7 +18,7 @@ export function RoleBadge() {
 			}`}
 		>
 			<span
-				className={`text-[9.5px] font-semibold whitespace-nowrap ${reviewer ? "text-brand" : "text-ink-600"}`}
+				className={`text-[0.59375rem] font-semibold whitespace-nowrap ${reviewer ? "text-brand" : "text-ink-600"}`}
 			>
 				สิทธิ์: {reviewer ? "ผู้ตรวจสอบ" : "ผู้สำรวจ"}
 			</span>

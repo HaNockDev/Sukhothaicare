@@ -126,10 +126,10 @@ export default function Login() {
 							src={loginLogo}
 						/>
 					</div>
-					<div className="mt-3 text-[14px] font-semibold tracking-wide text-white/80">
+					<div className="mt-3 text-[0.875rem] font-semibold tracking-wide text-white/80">
 						Sukhothaicare
 					</div>
-					<div className="mt-0.5 text-center text-[22px] leading-tight font-bold tracking-tight text-white drop-shadow-xs">
+					<div className="mt-0.5 text-center text-[1.375rem] leading-tight font-bold tracking-tight text-white drop-shadow-xs">
 						ระบบสำรวจกลุ่มเปราะบาง
 					</div>
 				</div>
@@ -155,7 +155,7 @@ export default function Login() {
 			{/* Form sheet */}
 			<div className="relative -mt-3 px-6 pb-10">
 				<div className="mx-auto w-full max-w-xs tablet:max-w-sm">
-					<div className="mb-6 text-center text-[22px] font-bold text-ink-900">
+					<div className="mb-6 text-center text-[1.375rem] font-bold text-ink-900">
 						<span className="font-normal">ยินดีต้อนรับ</span> กลับ!
 					</div>
 
@@ -176,7 +176,7 @@ export default function Login() {
 
 					<div className="mt-2 mb-1 flex justify-end">
 						<button
-							className="text-[12.5px] font-semibold text-primary"
+							className="text-[0.78125rem] font-semibold text-primary"
 							onClick={() => navigate("/forgot-password")}
 						>
 							ลืมรหัสผ่าน?
@@ -184,18 +184,18 @@ export default function Login() {
 					</div>
 
 					{error && (
-						<div className="mb-2 text-center text-[12px] text-danger">{error}</div>
+						<div className="mb-2 text-center text-[0.75rem] text-danger">{error}</div>
 					)}
 
 					<button
-						className="mt-3 w-full rounded-full bg-primary py-3.5 text-[14px] font-bold text-white shadow-lg shadow-primary/30 transition-shadow disabled:opacity-60 disabled:shadow-none"
+						className="mt-3 w-full rounded-full bg-primary py-3.5 text-[0.875rem] font-bold text-white shadow-lg shadow-primary/30 transition-shadow disabled:opacity-60 disabled:shadow-none"
 						disabled={busy}
 						onClick={submit}
 					>
 						{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
 					</button>
 
-					<div className="mt-5 flex items-center justify-center gap-1.5 text-[13px]">
+					<div className="mt-5 flex items-center justify-center gap-1.5 text-[0.8125rem]">
 						<span className="text-ink-400">ยังไม่มีบัญชี?</span>
 						<button
 							className="font-bold text-primary"
@@ -208,7 +208,7 @@ export default function Login() {
 					{/* Item 1: credits the research project this app was built for,
               on the one screen every user — even one who never registers —
               definitely sees. */}
-					<div className="mt-8 px-2 text-center text-[10.5px] leading-relaxed text-ink-400">
+					<div className="mt-8 px-2 text-center text-[0.65625rem] leading-relaxed text-ink-400">
 						โครงการวิจัยการพัฒนาระบบและกลไกความร่วมมือเพื่อบริหารจัดการภัยพิบัติในพื้นที่เสี่ยงภัย
 						<br />
 						กรณีศึกษา จังหวัดสุโขทัย

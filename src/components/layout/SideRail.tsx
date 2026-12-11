@@ -56,10 +56,10 @@ export function SideRail({ active }: { active: Tab }) {
 			<div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
 				<div className="h-8 w-8 shrink-0 rounded-full bg-brand" />
 				<div className="min-w-0">
-					<div className="truncate text-[15px] leading-tight font-bold text-ink-900">
+					<div className="truncate text-[0.9375rem] leading-tight font-bold text-ink-900">
 						Sukhothaicare
 					</div>
-					<div className="truncate text-[10.5px] leading-tight text-ink-400">
+					<div className="truncate text-[0.65625rem] leading-tight text-ink-400">
 						กลุ่มเปราะบาง
 					</div>
 				</div>
@@ -83,7 +83,7 @@ export function SideRail({ active }: { active: Tab }) {
 								strokeWidth={isActive ? 2.4 : 2}
 							/>
 							<span
-								className={`text-[13.5px] ${isActive ? "font-bold" : "font-medium"}`}
+								className={`text-[0.84375rem] ${isActive ? "font-bold" : "font-medium"}`}
 							>
 								{item.label}
 							</span>
@@ -96,14 +96,14 @@ export function SideRail({ active }: { active: Tab }) {
 				className="flex shrink-0 items-center gap-2.5 border-t border-ink-100 px-4 py-3 text-left"
 				onClick={() => navigate("/register")}
 			>
-				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">
+				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[0.6875rem] font-bold text-white">
 					{profile?.firstName?.charAt(0) ?? "?"}
 				</div>
 				<div className="min-w-0">
-					<div className="truncate text-[12.5px] font-semibold text-ink-900">
+					<div className="truncate text-[0.78125rem] font-semibold text-ink-900">
 						{profile ? `${profile.firstName} ${profile.lastName}` : "บัญชีของฉัน"}
 					</div>
-					<div className="text-[10.5px] text-ink-400">ดูโปรไฟล์</div>
+					<div className="text-[0.65625rem] text-ink-400">ดูโปรไฟล์</div>
 				</div>
 			</button>
 		</div>

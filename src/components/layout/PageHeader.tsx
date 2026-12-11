@@ -49,7 +49,7 @@ export function PageHeader({
 						className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-card"
 						src={appLogo}
 					/>
-					<div className="truncate text-[10.5px] font-semibold tracking-wide text-white/70">
+					<div className="truncate text-[0.65625rem] font-semibold tracking-wide text-white/70">
 						Sukhothaicare
 					</div>
 				</div>
@@ -64,11 +64,13 @@ export function PageHeader({
 				</div>
 			</div>
 			<div className="min-w-0">
-				<div className="truncate text-[20px] leading-tight font-bold tracking-tight text-white">
+				<div className="truncate text-[1.25rem] leading-tight font-bold tracking-tight text-white">
 					{displayTitle}
 				</div>
 				{subtitle && (
-					<div className="mt-0.5 truncate text-[12.5px] text-white/75">{subtitle}</div>
+					<div className="mt-0.5 truncate text-[0.78125rem] text-white/75">
+						{subtitle}
+					</div>
 				)}
 			</div>
 		</div>

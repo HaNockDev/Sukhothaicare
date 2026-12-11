@@ -83,10 +83,12 @@ export default function MemberRiskStep() {
 							>
 								<span className={`mt-0.5 h-3 w-3 shrink-0 rounded-full ${l.dot}`} />
 								<div>
-									<div className="text-[13px] font-bold text-ink-900">
+									<div className="text-[0.8125rem] font-bold text-ink-900">
 										{l.label}
 									</div>
-									<div className="mt-0.5 text-[11px] text-ink-400">{l.desc}</div>
+									<div className="mt-0.5 text-[0.6875rem] text-ink-400">
+										{l.desc}
+									</div>
 								</div>
 							</button>
 						);

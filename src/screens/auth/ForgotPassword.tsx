@@ -82,28 +82,30 @@ export default function ForgotPassword() {
 	return (
 		<div className="flex h-full flex-col items-center justify-center bg-ink-50 px-6">
 			<div className="w-full max-w-xs tablet:max-w-sm">
-				<div className="mb-1 text-[19px] font-bold text-ink-900">ลืมรหัสผ่าน</div>
-				<div className="mb-5 text-[13px] text-ink-400">
+				<div className="mb-1 text-[1.1875rem] font-bold text-ink-900">ลืมรหัสผ่าน</div>
+				<div className="mb-5 text-[0.8125rem] text-ink-400">
 					{step === "phone"
 						? "กรอกเบอร์โทรศัพท์ที่ใช้ลงทะเบียน"
 						: "กรอกรหัสที่ได้รับทางอีเมล และตั้งรหัสผ่านใหม่"}
 				</div>
 
 				{notice && (
-					<div className="text-ink-600 mb-3 rounded-xl border border-ink-100 bg-white p-3 text-[12px]">
+					<div className="text-ink-600 mb-3 rounded-xl border border-ink-100 bg-white p-3 text-[0.75rem]">
 						{notice}
 					</div>
 				)}
-				{error && <div className="mb-2 text-[12px] text-danger">{error}</div>}
+				{error && <div className="mb-2 text-[0.75rem] text-danger">{error}</div>}
 
 				{step === "phone" ? (
 					<>
 						<div className="mb-4 flex flex-col gap-1.5">
-							<div className="text-[13px] font-bold text-ink-900">เบอร์โทรศัพท์</div>
+							<div className="text-[0.8125rem] font-bold text-ink-900">
+								เบอร์โทรศัพท์
+							</div>
 							<PhoneInput value={phone} onChange={setPhone} />
 						</div>
 						<button
-							className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white disabled:opacity-60"
+							className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
 							disabled={busy}
 							onClick={submitPhone}
 						>
@@ -113,13 +115,13 @@ export default function ForgotPassword() {
 				) : (
 					<>
 						<div className="mb-3 flex flex-col gap-1.5">
-							<div className="text-[13px] font-bold text-ink-900">
+							<div className="text-[0.8125rem] font-bold text-ink-900">
 								รหัส 6 หลักจากอีเมล
 							</div>
 							<TextInput placeholder="000000" value={code} onChange={setCode} />
 						</div>
 						<div className="mb-3 flex flex-col gap-1.5">
-							<div className="text-[13px] font-bold text-ink-900">รหัสผ่านใหม่</div>
+							<div className="text-[0.8125rem] font-bold text-ink-900">รหัสผ่านใหม่</div>
 							<PasswordInput
 								placeholder="อย่างน้อย 8 ตัวอักษร"
 								value={newPassword}
@@ -127,7 +129,9 @@ export default function ForgotPassword() {
 							/>
 						</div>
 						<div className="mb-4 flex flex-col gap-1.5">
-							<div className="text-[13px] font-bold text-ink-900">ยืนยันรหัสผ่านใหม่</div>
+							<div className="text-[0.8125rem] font-bold text-ink-900">
+								ยืนยันรหัสผ่านใหม่
+							</div>
 							<PasswordInput
 								placeholder="กรอกอีกครั้ง"
 								value={newPasswordConfirm}
@@ -135,7 +139,7 @@ export default function ForgotPassword() {
 							/>
 						</div>
 						<button
-							className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white disabled:opacity-60"
+							className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
 							disabled={busy}
 							onClick={submitReset}
 						>
@@ -144,7 +148,7 @@ export default function ForgotPassword() {
 					</>
 				)}
 
-				<div className="mt-5 flex items-center justify-center text-[13px]">
+				<div className="mt-5 flex items-center justify-center text-[0.8125rem]">
 					<button className="font-bold text-primary" onClick={() => navigate("/login")}>
 						กลับไปหน้าเข้าสู่ระบบ
 					</button>

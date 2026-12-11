@@ -211,12 +211,12 @@ export default function Heatmap() {
 				</div>
 
 				{!apiConfigured && (
-					<div className="mx-4 mb-2 shrink-0 text-[11px] text-ink-400 tablet:mx-8">
+					<div className="mx-4 mb-2 shrink-0 text-[0.6875rem] text-ink-400 tablet:mx-8">
 						ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
 					</div>
 				)}
 				{showServerApproved && serverError && (
-					<div className="mx-4 mb-2 shrink-0 text-[11px] text-danger tablet:mx-8">
+					<div className="mx-4 mb-2 shrink-0 text-[0.6875rem] text-danger tablet:mx-8">
 						{serverError}
 					</div>
 				)}
@@ -233,7 +233,7 @@ export default function Heatmap() {
 						<LocateFixed size={20} strokeWidth={2} />
 					</button>
 					{locationError && (
-						<div className="absolute right-4 bottom-[72px] left-4 z-1000 rounded-xl border border-danger/30 bg-white px-3 py-2 text-[11px] text-danger shadow-card">
+						<div className="absolute right-4 bottom-[72px] left-4 z-1000 rounded-xl border border-danger/30 bg-white px-3 py-2 text-[0.6875rem] text-danger shadow-card">
 							{locationError}
 						</div>
 					)}

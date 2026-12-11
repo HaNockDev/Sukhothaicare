@@ -241,7 +241,7 @@ export default function Register() {
 			return (
 				<div className="flex h-full flex-col bg-ink-50">
 					<div className="shrink-0 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
-						<div className="text-[22px] font-bold tracking-tight text-ink-900">
+						<div className="text-[1.375rem] font-bold tracking-tight text-ink-900">
 							แก้ไขข้อมูลส่วนตัว
 						</div>
 					</div>
@@ -320,7 +320,7 @@ export default function Register() {
 								}}
 							/>
 							{editPostalCode && (
-								<div className="-mt-2 text-[11px] text-ink-400">
+								<div className="-mt-2 text-[0.6875rem] text-ink-400">
 									รหัสไปรษณีย์: {editPostalCode}
 								</div>
 							)}
@@ -343,20 +343,20 @@ export default function Register() {
 							</Section>
 
 							{editError && (
-								<div className="text-[12px] text-danger">{editError}</div>
+								<div className="text-[0.75rem] text-danger">{editError}</div>
 							)}
 						</div>
 					</div>
 					<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 						<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
 							<button
-								className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[13.5px] font-semibold text-ink-700"
+								className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[0.84375rem] font-semibold text-ink-700"
 								onClick={() => setEditing(false)}
 							>
 								ยกเลิก
 							</button>
 							<button
-								className="flex-2 rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white disabled:opacity-60"
+								className="flex-2 rounded-xl bg-primary py-3 text-[0.84375rem] font-bold text-white disabled:opacity-60"
 								disabled={editBusy}
 								onClick={saveProfileEdit}
 							>
@@ -371,11 +371,11 @@ export default function Register() {
 		return (
 			<div className="flex h-full flex-col bg-ink-50">
 				<div className="flex shrink-0 items-start justify-between gap-2 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
-					<div className="text-[28px] font-bold tracking-tight text-ink-900">
+					<div className="text-[1.75rem] font-bold tracking-tight text-ink-900">
 						บัญชีของฉัน
 					</div>
 					<button
-						className="mt-1.5 shrink-0 text-[13px] font-bold text-primary"
+						className="mt-1.5 shrink-0 text-[0.8125rem] font-bold text-primary"
 						onClick={() => startEditing(profile)}
 					>
 						แก้ไข
@@ -387,16 +387,18 @@ export default function Register() {
 							{profile.firstName.charAt(0)}
 						</div>
 						<div className="min-w-0">
-							<div className="truncate text-[17px] font-bold text-ink-900">
+							<div className="truncate text-[1.0625rem] font-bold text-ink-900">
 								{prefixLabel(profile)}
 								{profile.firstName} {profile.lastName}
 							</div>
-							<div className="truncate text-[13px] text-ink-400">{roleLabel}</div>
+							<div className="truncate text-[0.8125rem] text-ink-400">
+								{roleLabel}
+							</div>
 						</div>
 					</div>
 
 					{/* iOS "insetGrouped" list: uppercase section label above a white rounded card of divided rows */}
-					<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
+					<div className="mb-1.5 px-1 text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase">
 						ข้อมูลติดต่อ
 					</div>
 					<div className="mb-5 overflow-hidden rounded-xl bg-white shadow-card">
@@ -407,13 +409,13 @@ export default function Register() {
 					</div>
 
 					<button
-						className="mb-2.5 w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white"
+						className="mb-2.5 w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white"
 						onClick={() => navigate("/")}
 					>
 						เข้าสู่แอป
 					</button>
 					<button
-						className="mb-2.5 w-full rounded-xl border border-ink-200 bg-white py-3 text-[13.5px] font-bold text-ink-700"
+						className="mb-2.5 w-full rounded-xl border border-ink-200 bg-white py-3 text-[0.84375rem] font-bold text-ink-700"
 						onClick={async () => {
 							if (await confirmAndLogout()) navigate("/login");
 						}}
@@ -421,7 +423,7 @@ export default function Register() {
 						ออกจากระบบ
 					</button>
 					<button
-						className="w-full py-1 text-[12.5px] font-semibold text-danger"
+						className="w-full py-1 text-[0.78125rem] font-semibold text-danger"
 						onClick={startOver}
 					>
 						ล้างข้อมูลในเครื่องนี้ (ไม่ลบบัญชีจริง)
@@ -450,10 +452,10 @@ export default function Register() {
 							<X color="#DC2626" size={34} strokeWidth={2} />
 						)}
 					</div>
-					<div className="mb-1.5 text-[19px] font-bold text-ink-900">
+					<div className="mb-1.5 text-[1.1875rem] font-bold text-ink-900">
 						{pending ? "รอการอนุมัติจากแอดมิน" : "คำขอลงทะเบียนถูกปฏิเสธ"}
 					</div>
-					<div className="mb-6 max-w-xs text-[13px] text-ink-500">
+					<div className="mb-6 max-w-xs text-[0.8125rem] text-ink-500">
 						{pending
 							? `ส่งคำขอลงทะเบียนในนาม ${prefixLabel(profile)}${profile.firstName} ${profile.lastName} แล้ว เมื่อแอดมินอนุมัติ บัญชีจะใช้งานได้ทันที`
 							: (profile.rejectReason ?? "กรุณาตรวจสอบข้อมูลและลงทะเบียนใหม่")}
@@ -461,7 +463,7 @@ export default function Register() {
 
 					{!pending && (
 						<button
-							className="mb-8 rounded-xl bg-primary px-5 py-3 text-[13.5px] font-bold text-white"
+							className="mb-8 rounded-xl bg-primary px-5 py-3 text-[0.84375rem] font-bold text-white"
 							onClick={startOver}
 						>
 							ลงทะเบียนใหม่
@@ -470,7 +472,7 @@ export default function Register() {
 
 					{pending && (
 						<button
-							className="mb-2 rounded-xl bg-primary px-5 py-3 text-[13.5px] font-bold text-white"
+							className="mb-2 rounded-xl bg-primary px-5 py-3 text-[0.84375rem] font-bold text-white"
 							onClick={() => navigate("/login")}
 						>
 							ตรวจสอบสถานะอีกครั้ง (เข้าสู่ระบบ)
@@ -491,10 +493,10 @@ export default function Register() {
             too, not just อสม. "ผู้สำรวจ" (surveyor) is the actual account
             role being registered for, regardless of which job title the
             person picks below. */}
-				<div className="text-[28px] font-bold tracking-tight text-ink-900">
+				<div className="text-[1.75rem] font-bold tracking-tight text-ink-900">
 					ลงทะเบียนผู้สำรวจ
 				</div>
-				<div className="mt-0.5 text-[13px] text-ink-400">
+				<div className="mt-0.5 text-[0.8125rem] text-ink-400">
 					กรอกข้อมูลเพื่อขอสิทธิ์สำรวจครัวเรือนกลุ่มเปราะบาง
 				</div>
 			</div>
@@ -578,7 +580,7 @@ export default function Register() {
 						}}
 					/>
 					{postalCode && (
-						<div className="-mt-2 text-[11px] text-ink-400">
+						<div className="-mt-2 text-[0.6875rem] text-ink-400">
 							รหัสไปรษณีย์: {postalCode}
 						</div>
 					)}
@@ -596,13 +598,13 @@ export default function Register() {
 						)}
 					</Section>
 
-					{error && <div className="text-[12px] text-danger">{error}</div>}
+					{error && <div className="text-[0.75rem] text-danger">{error}</div>}
 				</div>
 			</div>
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
 					<button
-						className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white disabled:opacity-60"
+						className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
 						disabled={busy}
 						onClick={submit}
 					>
@@ -628,7 +630,7 @@ function BackToLoginHeader() {
 		<div className="shrink-0 bg-white px-4 pt-3 tablet:px-8">
 			<button
 				aria-label="ยกเลิกและกลับไปหน้าเข้าสู่ระบบ"
-				className="flex items-center gap-1 py-1 text-[13px] font-semibold text-ink-500"
+				className="flex items-center gap-1 py-1 text-[0.8125rem] font-semibold text-ink-500"
 				onClick={() => navigate("/login")}
 			>
 				<ChevronLeft size={18} strokeWidth={2} />
@@ -643,8 +645,8 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 		<div
 			className={`flex items-center justify-between gap-3 px-3.5 py-3 ${last ? "" : "border-b border-ink-100"}`}
 		>
-			<span className="text-[13.5px] text-ink-900">{label}</span>
-			<span className="truncate text-right text-[13px] text-ink-400">{value}</span>
+			<span className="text-[0.84375rem] text-ink-900">{label}</span>
+			<span className="truncate text-right text-[0.8125rem] text-ink-400">{value}</span>
 		</div>
 	);
 }

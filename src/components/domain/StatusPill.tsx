@@ -27,7 +27,7 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
 	return (
 		<span className="inline-flex items-center gap-1">
 			<span
-				className={`inline-block rounded-full px-2 py-0.5 text-[10.5px] font-bold ${s.bg} ${s.text}`}
+				className={`inline-block rounded-full px-2 py-0.5 text-[0.65625rem] font-bold ${s.bg} ${s.text}`}
 			>
 				{s.label}
 			</span>
@@ -36,7 +36,7 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
           comment on MAP.submitted). */}
 			{unsynced && (
 				<span
-					className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-ink-400"
+					className="inline-flex items-center gap-0.5 text-[0.59375rem] font-semibold text-ink-400"
 					title="ยังไม่ได้ sync ขึ้นระบบกลาง"
 				>
 					<CloudOff size={10} strokeWidth={2.5} />

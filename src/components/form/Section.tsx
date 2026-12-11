@@ -13,11 +13,11 @@ export function Section({
 }) {
 	return (
 		<div>
-			<div className="mb-1 text-[13px] font-bold text-ink-900">
+			<div className="mb-1 text-[0.8125rem] font-bold text-ink-900">
 				{title}
 				{required && <span className="text-danger"> *</span>}
 			</div>
-			{hint && <div className="mb-2 text-[11px] text-ink-400">{hint}</div>}
+			{hint && <div className="mb-2 text-[0.6875rem] text-ink-400">{hint}</div>}
 			{children}
 		</div>
 	);

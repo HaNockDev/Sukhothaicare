@@ -59,7 +59,7 @@ export function WizardShell({
 			{offlineNotice && (
 				<div className="mx-4 mt-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-2.5 py-2 tablet:mx-8">
 					<Check className="shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
-					<span className="text-[11.5px] text-success">
+					<span className="text-[0.71875rem] text-success">
 						บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
 					</span>
 				</div>
@@ -70,13 +70,13 @@ export function WizardShell({
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
 					<button
-						className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[13.5px] font-semibold text-ink-700"
+						className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[0.84375rem] font-semibold text-ink-700"
 						onClick={goBack}
 					>
 						ย้อนกลับ
 					</button>
 					<button
-						className="flex-2 rounded-xl bg-primary py-3 text-[13.5px] font-bold text-white"
+						className="flex-2 rounded-xl bg-primary py-3 text-[0.84375rem] font-bold text-white"
 						onClick={handleNext}
 					>
 						{nextLabel}

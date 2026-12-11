@@ -32,7 +32,7 @@ export function CheckboxRow({
 				>
 					{checked && <Check color="#fff" size={11} strokeWidth={3} />}
 				</div>
-				<span className="flex-1 text-[12.5px] text-ink-900">{label}</span>
+				<span className="flex-1 text-[0.78125rem] text-ink-900">{label}</span>
 			</button>
 			{checked && note !== undefined && (
 				<input

@@ -129,7 +129,7 @@ export default function AdminUsers() {
 						{TABS.map((t) => (
 							<button
 								key={t.key}
-								className={`flex-1 rounded-full py-2 text-[12.5px] font-bold ${
+								className={`flex-1 rounded-full py-2 text-[0.78125rem] font-bold ${
 									tab === t.key
 										? "bg-primary text-white"
 										: "border border-ink-200 bg-white text-ink-700"
@@ -143,7 +143,7 @@ export default function AdminUsers() {
 
 					{banner && (
 						<div
-							className={`mt-3 flex items-start justify-between gap-2 rounded-xl p-3 text-[12px] ${
+							className={`mt-3 flex items-start justify-between gap-2 rounded-xl p-3 text-[0.75rem] ${
 								banner.kind === "ok"
 									? "bg-success-bg text-success"
 									: "bg-danger-bg text-danger"
@@ -159,11 +159,11 @@ export default function AdminUsers() {
 
 				<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					{loading ? (
-						<div className="mt-10 text-center text-[12.5px] text-ink-400">
+						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							กำลังโหลด...
 						</div>
 					) : loadError ? (
-						<div className="mt-10 text-center text-[12.5px] text-danger">
+						<div className="mt-10 text-center text-[0.78125rem] text-danger">
 							โหลดรายชื่อไม่สำเร็จ: {loadError}
 							<button
 								className="mx-auto mt-2 block font-bold text-primary"
@@ -173,7 +173,7 @@ export default function AdminUsers() {
 							</button>
 						</div>
 					) : items.length === 0 ? (
-						<div className="mt-10 text-center text-[12.5px] text-ink-400">
+						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							ไม่มีรายการในสถานะนี้
 						</div>
 					) : (
@@ -192,12 +192,12 @@ export default function AdminUsers() {
 										trailing={<StatusPill status={s.status} />}
 									/>
 									<div className="-mt-1 flex flex-col gap-2 px-3.5 pb-3">
-										<div className="text-[11.5px] text-ink-400">
+										<div className="text-[0.71875rem] text-ink-400">
 											อีเมล: {s.email || "—"}{" "}
 											{s.lineId && `· LINE: ${s.lineId}`}
 										</div>
 										{s.status === "rejected" && s.rejectReason && (
-											<div className="text-[11.5px] text-danger">
+											<div className="text-[0.71875rem] text-danger">
 												เหตุผลที่ตีกลับ: {s.rejectReason}
 											</div>
 										)}
@@ -214,7 +214,7 @@ export default function AdminUsers() {
 												/>
 												<div className="flex gap-2">
 													<button
-														className="flex-1 rounded-lg bg-danger py-2 text-[12.5px] font-bold text-white disabled:opacity-60"
+														className="flex-1 rounded-lg bg-danger py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
 														disabled={busyId === s.userId}
 														onClick={() => doReject(s)}
 													>
@@ -223,7 +223,7 @@ export default function AdminUsers() {
 															: "ยืนยันตีกลับ"}
 													</button>
 													<button
-														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[12.5px] font-bold text-ink-700"
+														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[0.78125rem] font-bold text-ink-700"
 														onClick={() => {
 															setRejectingId(null);
 															setRejectReason("");
@@ -237,7 +237,7 @@ export default function AdminUsers() {
 											<div className="flex flex-wrap gap-2">
 												{tab === "pending_approval" && (
 													<button
-														className="flex-1 rounded-lg bg-primary py-2 text-[12.5px] font-bold text-white disabled:opacity-60"
+														className="flex-1 rounded-lg bg-primary py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
 														disabled={busyId === s.userId}
 														onClick={() => doApprove(s)}
 													>
@@ -248,7 +248,7 @@ export default function AdminUsers() {
 												)}
 												{tab !== "rejected" && (
 													<button
-														className="flex-1 rounded-lg border border-danger bg-white py-2 text-[12.5px] font-bold text-danger disabled:opacity-60"
+														className="flex-1 rounded-lg border border-danger bg-white py-2 text-[0.78125rem] font-bold text-danger disabled:opacity-60"
 														disabled={busyId === s.userId}
 														onClick={() => setRejectingId(s.userId)}
 													>
@@ -257,7 +257,7 @@ export default function AdminUsers() {
 												)}
 												{tab === "approved" && (
 													<button
-														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[12.5px] font-bold text-ink-700 disabled:opacity-60"
+														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[0.78125rem] font-bold text-ink-700 disabled:opacity-60"
 														disabled={busyId === s.userId}
 														onClick={() => doResetPassword(s)}
 													>

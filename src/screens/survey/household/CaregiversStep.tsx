@@ -56,11 +56,11 @@ export default function CaregiversStep() {
 					{draft.caregivers.map((c, i) => (
 						<div key={c.caregiverId} className="rounded-xl bg-white p-3.5 shadow-card">
 							<div className="mb-2.5 flex items-center justify-between">
-								<div className="text-[12px] font-bold text-ink-900">
+								<div className="text-[0.75rem] font-bold text-ink-900">
 									ผู้ดูแลคนที่ {i + 1}
 								</div>
 								<button
-									className="text-[11.5px] font-semibold text-danger"
+									className="text-[0.71875rem] font-semibold text-danger"
 									onClick={() => removeCaregiver(c.caregiverId)}
 								>
 									ลบ
@@ -68,7 +68,7 @@ export default function CaregiversStep() {
 							</div>
 							<div className="grid grid-cols-2 gap-3">
 								<div>
-									<div className="mb-1 text-[11.5px] text-ink-500">ชื่อ</div>
+									<div className="mb-1 text-[0.71875rem] text-ink-500">ชื่อ</div>
 									<TextInput
 										value={c.firstName}
 										onChange={(v) =>
@@ -77,7 +77,9 @@ export default function CaregiversStep() {
 									/>
 								</div>
 								<div>
-									<div className="mb-1 text-[11.5px] text-ink-500">นามสกุล</div>
+									<div className="mb-1 text-[0.71875rem] text-ink-500">
+										นามสกุล
+									</div>
 									<TextInput
 										value={c.lastName}
 										onChange={(v) =>
@@ -87,7 +89,7 @@ export default function CaregiversStep() {
 								</div>
 							</div>
 							<div className="mt-3">
-								<div className="mb-1 text-[11.5px] text-ink-500">เบอร์โทร</div>
+								<div className="mb-1 text-[0.71875rem] text-ink-500">เบอร์โทร</div>
 								<PhoneInput
 									value={c.phone}
 									onChange={(v) => updateCaregiver(c.caregiverId, { phone: v })}
@@ -97,11 +99,13 @@ export default function CaregiversStep() {
 					))}
 
 					{draft.caregivers.length === 0 && (
-						<div className="py-1 text-[12.5px] text-ink-400">ยังไม่มีผู้ดูแลในรายการนี้</div>
+						<div className="py-1 text-[0.78125rem] text-ink-400">
+							ยังไม่มีผู้ดูแลในรายการนี้
+						</div>
 					)}
 
 					<button
-						className="w-full rounded-xl border border-dashed border-primary py-2.5 text-[12px] font-semibold text-primary"
+						className="w-full rounded-xl border border-dashed border-primary py-2.5 text-[0.75rem] font-semibold text-primary"
 						onClick={addCaregiver}
 					>
 						+ เพิ่มผู้ดูแล

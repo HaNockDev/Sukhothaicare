@@ -14,7 +14,7 @@ function PhotoTile({ assetId, householdUuid }: { assetId: string; householdUuid:
 
 	if (assetId.startsWith("blob:")) {
 		return (
-			<div className="flex aspect-square w-full items-center justify-center rounded-lg bg-ink-100 text-[12px] text-ink-400">
+			<div className="flex aspect-square w-full items-center justify-center rounded-lg bg-ink-100 text-[0.75rem] text-ink-400">
 				ไม่มีรูป
 			</div>
 		);
@@ -94,7 +94,7 @@ export default function PhotoStep() {
 					)}
 				</div>
 				{draft.photos.length >= MAX_PHOTOS && (
-					<p className="mb-2 text-[13px] text-ink-500">ครบ 6 รูปแล้ว</p>
+					<p className="mb-2 text-[0.8125rem] text-ink-500">ครบ 6 รูปแล้ว</p>
 				)}
 				<input
 					ref={inputRef}

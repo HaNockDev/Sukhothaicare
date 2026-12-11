@@ -28,9 +28,9 @@ class Boundary extends Component<Props, State> {
 
 		return (
 			<div className="flex h-full flex-col items-center justify-center gap-3 bg-white px-6 text-center">
-				<div className="text-[15px] font-bold text-ink-900">โหลดหน้านี้ไม่สำเร็จ</div>
+				<div className="text-[0.9375rem] font-bold text-ink-900">โหลดหน้านี้ไม่สำเร็จ</div>
 				<button
-					className="rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white"
+					className="rounded-full bg-primary px-5 py-2.5 text-[0.8125rem] font-semibold text-white"
 					type="button"
 					onClick={() => location.reload()}
 				>

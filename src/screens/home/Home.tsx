@@ -253,12 +253,12 @@ export default function Home() {
 							<SyncStatus />
 							<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
 								<button
-									className="h-[18px] w-[18px] text-[11px] font-bold text-white"
+									className="h-[18px] w-[18px] text-[0.6875rem] font-bold text-white"
 									onClick={() => bumpFontSize(-10)}
 								>
 									&minus;
 								</button>
-								<span className="px-0.5 text-[9px] font-semibold text-white">
+								<span className="px-0.5 text-[0.5625rem] font-semibold text-white">
 									A {fontSize}%
 								</span>
 								<button
@@ -281,11 +281,11 @@ export default function Home() {
 								size={15}
 								strokeWidth={2.3}
 							/>
-							<span className="flex-1 text-[11.5px] text-pending-text">
+							<span className="flex-1 text-[0.71875rem] text-pending-text">
 								มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
 							</span>
 							<button
-								className="shrink-0 rounded-full bg-pending-text px-3 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
+								className="shrink-0 rounded-full bg-pending-text px-3 py-1.5 text-[0.6875rem] font-bold text-white disabled:opacity-60"
 								disabled={syncing}
 								onClick={runSync}
 							>
@@ -293,7 +293,7 @@ export default function Home() {
 							</button>
 						</div>
 						{syncError && (
-							<div className="mt-1.5 text-[11px] text-danger">
+							<div className="mt-1.5 text-[0.6875rem] text-danger">
 								ซิงค์ไม่สำเร็จ: {syncError}
 							</div>
 						)}
@@ -337,7 +337,7 @@ export default function Home() {
 						className={`no-scrollbar min-w-0 flex-1 overflow-y-auto px-4 ${reviewer ? "pb-6" : "pb-24"} tablet:w-[340px] tablet:flex-none tablet:border-r tablet:border-ink-100 tablet:px-8 tablet:pb-6`}
 					>
 						{filtered.length === 0 && (
-							<div className="mt-10 text-center text-[12.5px] text-ink-400">
+							<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 								ยังไม่มีข้อมูลครัวเรือนในหมวดนี้
 							</div>
 						)}
@@ -368,11 +368,11 @@ export default function Home() {
 										<div className="min-w-0 flex-1">
 											<div className="flex items-center gap-1.5">
 												<RiskDot level={householdRiskLevel(h)} />
-												<span className="truncate text-[13px] font-bold text-ink-900">
+												<span className="truncate text-[0.8125rem] font-bold text-ink-900">
 													{householdTitle(h)}
 												</span>
 											</div>
-											<div className="mt-0.5 truncate text-[11px] text-ink-400">
+											<div className="mt-0.5 truncate text-[0.6875rem] text-ink-400">
 												{householdSubtitle(h)}
 											</div>
 										</div>
@@ -403,18 +403,18 @@ export default function Home() {
 										unsynced={selected.syncMeta.syncedAt === null}
 									/>
 								</div>
-								<div className="mb-4 text-[13px] text-ink-500">
+								<div className="mb-4 text-[0.8125rem] text-ink-500">
 									{householdSubtitle(selected)}
 								</div>
 								<div className="mb-3 rounded-xl bg-white p-4 shadow-card">
-									<div className="mb-2 text-[12px] font-bold text-ink-900">
+									<div className="mb-2 text-[0.75rem] font-bold text-ink-900">
 										สมาชิกในครัวเรือน ({selected.members.length})
 									</div>
 									<div className="flex flex-col gap-2">
 										{selected.members.map((m) => (
 											<div
 												key={m.memberId}
-												className="flex items-center gap-2 text-[12.5px] text-ink-700"
+												className="flex items-center gap-2 text-[0.78125rem] text-ink-700"
 											>
 												<RiskDot level={m.riskLevel} />
 												{memberFullName(m) || "(ยังไม่ระบุชื่อ)"}
@@ -423,14 +423,14 @@ export default function Home() {
 									</div>
 								</div>
 								<button
-									className="rounded-xl bg-primary px-4 py-2.5 text-[13px] font-bold text-white"
+									className="rounded-xl bg-primary px-4 py-2.5 text-[0.8125rem] font-bold text-white"
 									onClick={() => navigate(`/approve/${selected.householdUuid}`)}
 								>
 									เปิดดูรายละเอียด / ตรวจสอบ
 								</button>
 							</div>
 						) : (
-							<div className="text-[12.5px] text-ink-400">
+							<div className="text-[0.78125rem] text-ink-400">
 								เลือกครัวเรือนทางซ้ายเพื่อดูรายละเอียด
 							</div>
 						)}

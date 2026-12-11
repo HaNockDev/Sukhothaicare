@@ -22,7 +22,7 @@ export function SegmentedControl<T extends string>({
 				return (
 					<button
 						key={o.value}
-						className={`flex-1 rounded-[8px] px-2 py-1.5 text-[12.5px] font-semibold whitespace-nowrap transition-colors disabled:opacity-40 ${
+						className={`flex-1 rounded-[8px] px-2 py-1.5 text-[0.78125rem] font-semibold whitespace-nowrap transition-colors disabled:opacity-40 ${
 							active ? "bg-white text-ink-900 shadow-card" : "text-ink-500"
 						}`}
 						disabled={o.disabled}

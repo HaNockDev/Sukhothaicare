@@ -1,12 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import type { FontSize } from "@/types/settings";
 
-type SettingsModule = typeof import("@/stores/settings");
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const root = { style: { fontSize: "" } };
 
-async function loadFresh(): Promise<SettingsModule> {
+async function loadFresh() {
 	vi.resetModules();
 
 	return import("@/stores/settings");

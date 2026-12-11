@@ -10,8 +10,8 @@ import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/uti
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return (
 		<div className="flex justify-between gap-3 border-b border-ink-50 py-1.5 last:border-0">
-			<span className="shrink-0 text-[12px] text-ink-400">{label}</span>
-			<span className="text-right text-[12.5px] text-ink-900">{value || "—"}</span>
+			<span className="shrink-0 text-[0.75rem] text-ink-400">{label}</span>
+			<span className="text-right text-[0.78125rem] text-ink-900">{value || "—"}</span>
 		</div>
 	);
 }
@@ -28,8 +28,8 @@ function Card({
 	return (
 		<div className="rounded-xl bg-white p-3.5 shadow-card">
 			<div className="mb-1.5 flex items-center justify-between">
-				<span className="text-[12.5px] font-bold text-ink-900">{title}</span>
-				<button className="text-[11.5px] font-semibold text-primary" onClick={onEdit}>
+				<span className="text-[0.78125rem] font-bold text-ink-900">{title}</span>
+				<button className="text-[0.71875rem] font-semibold text-primary" onClick={onEdit}>
 					แก้ไข
 				</button>
 			</div>
@@ -96,7 +96,7 @@ export default function Review() {
 						>
 							<div className="flex items-center gap-1.5 py-1">
 								<RiskDot level={m.riskLevel} />
-								<span className="text-[12.5px] text-ink-900">
+								<span className="text-[0.78125rem] text-ink-900">
 									{m.riskLevel ?? "ยังไม่ระบุความเสี่ยง"}
 								</span>
 							</div>
@@ -112,7 +112,7 @@ export default function Review() {
 						<ReviewRow label="ผู้ดูแล" value={householdCaregiverNames(draft)} />
 					</Card>
 
-					<div className="flex items-center justify-center gap-2 py-2 text-[11.5px] text-ink-400">
+					<div className="flex items-center justify-center gap-2 py-2 text-[0.71875rem] text-ink-400">
 						<StatusPill status="draft" /> จะเปลี่ยนเป็น &quot;รอตรวจสอบ&quot; หลังกดบันทึก
 						(ซิงก์ขึ้นระบบกลางให้อัตโนมัติ)
 					</div>
@@ -121,7 +121,7 @@ export default function Review() {
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
 					<button
-						className="w-full rounded-xl bg-primary py-3.5 text-[14px] font-bold text-white"
+						className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white"
 						onClick={submit}
 					>
 						บันทึกข้อมูลครัวเรือนนี้

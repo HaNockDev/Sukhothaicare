@@ -56,7 +56,7 @@ export default function HouseholdDetail() {
 	const setActiveMemberIndex = useDraftStore((s) => s.setActiveMemberIndex);
 
 	if (!household) {
-		return <div className="p-6 text-[12.5px] text-ink-400">ไม่พบข้อมูลครัวเรือนนี้</div>;
+		return <div className="p-6 text-[0.78125rem] text-ink-400">ไม่พบข้อมูลครัวเรือนนี้</div>;
 	}
 
 	const reviewerName =
@@ -172,10 +172,10 @@ export default function HouseholdDetail() {
 							<HouseIcon className="h-[18px] w-[18px] text-primary" />
 						</div>
 						<div className="min-w-0">
-							<div className="truncate text-[13px] font-bold text-ink-900">
+							<div className="truncate text-[0.8125rem] font-bold text-ink-900">
 								{household.addressText || "ยังไม่ระบุที่อยู่"}
 							</div>
-							<div className="truncate text-[11.5px] text-ink-400">
+							<div className="truncate text-[0.71875rem] text-ink-400">
 								{household.members.length} คนกลุ่มเปราะบางในครัวเรือน
 							</div>
 						</div>
@@ -219,7 +219,7 @@ export default function HouseholdDetail() {
 					</InsetList>
 
 					<div>
-						<div className="mb-1.5 px-1 text-[11px] font-semibold tracking-wide text-ink-400 uppercase">
+						<div className="mb-1.5 px-1 text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase">
 							สมาชิกกลุ่มเปราะบางในครัวเรือน ({household.members.length})
 						</div>
 						<div className="flex flex-col gap-2.5">
@@ -239,16 +239,16 @@ export default function HouseholdDetail() {
 										>
 											<RiskDot level={m.riskLevel} />
 											<div className="min-w-0 flex-1">
-												<div className="truncate text-[13px] font-semibold text-ink-900">
+												<div className="truncate text-[0.8125rem] font-semibold text-ink-900">
 													สมาชิกคนที่ {i + 1}:{" "}
 													{memberFullName(m) || "(ไม่ระบุชื่อ)"}
 												</div>
-												<div className="truncate text-[11px] text-ink-400">
+												<div className="truncate text-[0.6875rem] text-ink-400">
 													สิทธิ: {m.insuranceType || "—"}
 												</div>
 											</div>
 											<span
-												className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+												className={`shrink-0 rounded-full px-2 py-0.5 text-[0.65625rem] font-bold ${
 													decision === "approved"
 														? "bg-success-bg text-success"
 														: decision === "rejected"
@@ -266,7 +266,7 @@ export default function HouseholdDetail() {
 										{canDecide && (
 											<div className="flex gap-2">
 												<button
-													className="flex-1 rounded-xl border border-danger bg-white py-2 text-[12.5px] font-bold text-danger disabled:opacity-60"
+													className="flex-1 rounded-xl border border-danger bg-white py-2 text-[0.78125rem] font-bold text-danger disabled:opacity-60"
 													disabled={busyMemberId === m.memberId}
 													onClick={() =>
 														decideMember(m.memberId, "rejected")
@@ -275,7 +275,7 @@ export default function HouseholdDetail() {
 													ตีกลับ
 												</button>
 												<button
-													className="flex-1 rounded-xl bg-success py-2 text-[12.5px] font-bold text-white disabled:opacity-60"
+													className="flex-1 rounded-xl bg-success py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
 													disabled={busyMemberId === m.memberId}
 													onClick={() =>
 														decideMember(m.memberId, "approved")
@@ -290,7 +290,7 @@ export default function HouseholdDetail() {
 							})}
 						</div>
 						<button
-							className="mt-2.5 w-full rounded-xl border border-dashed border-primary py-2.5 text-[12px] font-semibold text-primary"
+							className="mt-2.5 w-full rounded-xl border border-dashed border-primary py-2.5 text-[0.75rem] font-semibold text-primary"
 							onClick={() =>
 								editAt(
 									"/survey/member/1/info",
@@ -314,7 +314,9 @@ export default function HouseholdDetail() {
 								value={rejectReason}
 								onChange={(e) => setRejectReason(e.target.value)}
 							/>
-							{error && <div className="mt-2 text-[11.5px] text-danger">{error}</div>}
+							{error && (
+								<div className="mt-2 text-[0.71875rem] text-danger">{error}</div>
+							)}
 						</div>
 					)}
 				</div>

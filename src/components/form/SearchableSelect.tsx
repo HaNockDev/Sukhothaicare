@@ -61,12 +61,14 @@ export function SearchableSelect({
 			{open && !disabled && (
 				<div className="absolute right-0 left-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-ink-200 bg-white py-1 shadow-lg">
 					{filtered.length === 0 ? (
-						<div className="px-3 py-2.5 text-[13px] text-ink-400">ไม่พบรายการที่ตรงกัน</div>
+						<div className="px-3 py-2.5 text-[0.8125rem] text-ink-400">
+							ไม่พบรายการที่ตรงกัน
+						</div>
 					) : (
 						filtered.map((o) => (
 							<button
 								key={o.code}
-								className={`w-full px-3 py-2.5 text-left text-[13.5px] ${
+								className={`w-full px-3 py-2.5 text-left text-[0.84375rem] ${
 									o.code === value
 										? "bg-primary-tint font-semibold text-primary"
 										: "text-ink-900"

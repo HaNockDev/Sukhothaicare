@@ -87,7 +87,7 @@ export function BottomNav({ active }: { active: Tab }) {
 							onClick={() => navigate(t.to)}
 						>
 							<t.icon size={19} strokeWidth={2} />
-							<span className="text-[9px] font-semibold">{t.label}</span>
+							<span className="text-[0.5625rem] font-semibold">{t.label}</span>
 						</button>
 					);
 				})}

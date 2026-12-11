@@ -32,7 +32,7 @@ export default function ApproveList() {
 				<PageHeader subtitle={`${households.length} ครัวเรือนรอดำเนินการ`} title="ตรวจสอบ" />
 				<div className="no-scrollbar flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					{households.length === 0 ? (
-						<div className="mt-10 text-center text-[12.5px] text-ink-400">
+						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							ไม่มีรายการรอตรวจสอบ
 						</div>
 					) : (
