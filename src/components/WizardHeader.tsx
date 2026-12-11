@@ -1,5 +1,5 @@
-import { useDraftStore } from "@/lib/store";
-import { useGoBack } from "@/lib/useGoBack";
+import { useDraftStore } from "@/stores/draft";
+import { useGoBack } from "@/hooks/useGoBack";
 
 interface Props {
 	title: string;

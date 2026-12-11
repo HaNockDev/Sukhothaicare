@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { db } from "./db";
-import { saveDraft, loadDraft, clearDraft } from "./draftPersistence";
-import { emptyHousehold } from "./types";
+import { db } from "@/db/schema";
+import { saveDraft, loadDraft, clearDraft } from "@/db/drafts";
+import { emptyHousehold } from "@/types/household";
 
 beforeEach(async () => {
 	await db.drafts.clear();

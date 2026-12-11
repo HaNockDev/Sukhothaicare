@@ -1,7 +1,7 @@
 import { WizardShell } from "@/components/WizardShell";
 import { Section, CheckboxRow } from "@/components/FormPrimitives";
 import { MemberTabs } from "@/components/MemberTabs";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 const EVAC_TYPES = [
 	"ต้องใช้รถพยาบาล/เปลหาม",

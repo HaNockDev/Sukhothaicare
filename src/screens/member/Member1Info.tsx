@@ -1,7 +1,7 @@
 import { WizardShell } from "@/components/WizardShell";
 import { Section, TextInput, AutocompleteInput, CheckboxRow } from "@/components/FormPrimitives";
 import { MemberTabs } from "@/components/MemberTabs";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 import { PERSON_PREFIXES } from "@/data/personPrefixes";
 
 export default function Member1Info() {

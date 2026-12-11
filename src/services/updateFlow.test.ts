@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./store", () => ({
+vi.mock("@/stores/draft", () => ({
 	hasUnsavedDraft: vi.fn(),
 	isDraftPersistenceOn: vi.fn(),
 	flushDraftSave: vi.fn(),
 }));
 
-import { flushDraftSave, hasUnsavedDraft, isDraftPersistenceOn } from "./store";
-import { confirmAndUpdate } from "./updateFlow";
+import { flushDraftSave, hasUnsavedDraft, isDraftPersistenceOn } from "@/stores/draft";
+import { confirmAndUpdate } from "@/services/updateFlow";
 
 const CANNOT_SAVE = "ยังบันทึกแบบสำรวจไม่ได้ กรุณาส่งแบบสำรวจให้เสร็จก่อนอัปเดต";
 const CONFIRM = "มีแบบสำรวจที่ยังทำไม่เสร็จ ระบบบันทึกไว้แล้ว อัปเดตตอนนี้เลยไหม?";

@@ -1,7 +1,7 @@
 import { WizardShell } from "@/components/WizardShell";
 import { Section, AutocompleteInput, RadioCardGroup } from "@/components/FormPrimitives";
 import { MemberTabs } from "@/components/MemberTabs";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 import { SUKHOTHAI_AREA_HOSPITALS } from "@/data/hospitals";
 
 const INSURANCE = [

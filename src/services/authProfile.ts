@@ -1,5 +1,5 @@
-import type { SurveyorRole } from "./types";
-import type { NamePrefix } from "./namePrefixes";
+import type { SurveyorRole } from "@/types/household";
+import type { NamePrefix } from "@/utils/namePrefixes";
 
 /**
  * On-device cache of the signed-in surveyor's profile, as last returned by

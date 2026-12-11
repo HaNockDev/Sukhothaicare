@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PhoneInput, PasswordInput } from "@/components/FormPrimitives";
 import loginLogo from "@/assets/login-logo-framed.jpg";
-import { login } from "@/lib/auth";
+import { login } from "@/services/auth";
 
 /**
  * App entry point. This is the very first screen on a fresh device/browser

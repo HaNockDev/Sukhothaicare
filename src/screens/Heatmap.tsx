@@ -1,4 +1,4 @@
-import type { RiskLevel } from "@/lib/types";
+import type { RiskLevel } from "@/types/household";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -6,8 +6,8 @@ import L from "leaflet";
 
 import "leaflet/dist/leaflet.css";
 import "leaflet.heat";
-import { db } from "@/lib/db";
-import { apiConfigured } from "@/lib/api";
+import { db } from "@/db/schema";
+import { apiConfigured } from "@/services/api";
 import { AppShell } from "@/components/AppShell";
 import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
 import { SegmentedControl } from "@/components/ios/SegmentedControl";

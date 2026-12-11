@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PhoneInput, TextInput, PasswordInput } from "@/components/FormPrimitives";
-import { forgotPassword, resetPassword } from "@/lib/auth";
+import { forgotPassword, resetPassword } from "@/services/auth";
 
 /**
  * Two-step "ลืมรหัสผ่าน" flow against the real backend (see

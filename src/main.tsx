@@ -5,9 +5,9 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 
 import UpdateBanner from "@/components/UpdateBanner";
-import { loadDraft as loadPersistedDraft } from "@/lib/draftPersistence";
-import { hydrateDraft, flushDraftSave } from "@/lib/store";
-import { confirmAndUpdate } from "@/lib/updateFlow";
+import { loadDraft as loadPersistedDraft } from "@/db/drafts";
+import { hydrateDraft, flushDraftSave } from "@/stores/draft";
+import { confirmAndUpdate } from "@/services/updateFlow";
 import "./styles/index.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);

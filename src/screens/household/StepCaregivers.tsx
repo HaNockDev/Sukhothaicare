@@ -1,7 +1,7 @@
 import { WizardShell } from "@/components/WizardShell";
 import { Section, TextInput, PhoneInput } from "@/components/FormPrimitives";
-import { useDraftStore } from "@/lib/store";
-import { emptyCaregiver, type Caregiver } from "@/lib/types";
+import { useDraftStore } from "@/stores/draft";
+import { emptyCaregiver, type Caregiver } from "@/types/household";
 
 /**
  * "ผู้ดูแล" (caregiver) used to be a free-text name/phone pair typed

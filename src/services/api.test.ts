@@ -32,7 +32,7 @@ describe("authFetch on 401", () => {
 		vi.stubGlobal("fetch", fetchMock);
 		vi.resetModules();
 		vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
-		const { fetchHouseholds } = await import("./api");
+		const { fetchHouseholds } = await import("@/services/api");
 
 		expect(await fetchHouseholds()).toEqual({ ok: true, data: [] });
 		expect(fetchMock).toHaveBeenCalledTimes(2);

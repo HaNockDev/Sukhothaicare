@@ -2,10 +2,10 @@ import { useRef } from "react";
 
 import { WizardShell } from "@/components/WizardShell";
 import { Section, TextArea } from "@/components/FormPrimitives";
-import { useDraftStore } from "@/lib/store";
-import { MAX_PHOTOS, addLocalPhoto } from "@/lib/photos";
-import { resizeImage } from "@/lib/resizeImage";
-import { usePhotoUrl } from "@/lib/usePhotoUrl";
+import { useDraftStore } from "@/stores/draft";
+import { MAX_PHOTOS, addLocalPhoto } from "@/services/photoUpload";
+import { resizeImage } from "@/services/resizeImage";
+import { usePhotoUrl } from "@/hooks/usePhotoUrl";
 
 function PhotoTile({ assetId, householdUuid }: { assetId: string; householdUuid: string }) {
 	const url = usePhotoUrl(assetId, householdUuid);

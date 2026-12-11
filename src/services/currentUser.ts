@@ -1,7 +1,7 @@
-import type { SurveyorRole } from "./types";
+import type { SurveyorRole } from "@/types/household";
 
-import { getProfile, isApproved } from "./authProfile";
-import { findSubdistrict } from "./thaiAddress";
+import { getProfile, isApproved } from "@/services/authProfile";
+import { findSubdistrict } from "@/utils/thaiAddress";
 
 /**
  * The Register screen now owns real account state (lib/authProfile.ts):

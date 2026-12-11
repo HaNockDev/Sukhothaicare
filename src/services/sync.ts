@@ -1,7 +1,7 @@
-import { apiConfigured } from "./api";
-import { getProfile, isReviewer } from "./authProfile";
-import { pushPendingHouseholds } from "./db";
-import { deleteSettledPhotoRows, swapUploadedRefs, uploadNewPhotos } from "./photos";
+import { apiConfigured } from "@/services/api";
+import { getProfile, isReviewer } from "@/services/authProfile";
+import { pushPendingHouseholds } from "@/db/households";
+import { deleteSettledPhotoRows, swapUploadedRefs, uploadNewPhotos } from "@/services/photoUpload";
 
 export interface SyncAllResult {
 	/** Households the server accepted, across all passes. */

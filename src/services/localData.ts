@@ -1,6 +1,6 @@
-import { db } from "./db";
-import { DRAFT_KEY } from "./draftPersistence";
-import { useDraftStore } from "./store";
+import { db } from "@/db/schema";
+import { DRAFT_KEY } from "@/db/drafts";
+import { useDraftStore } from "@/stores/draft";
 
 /**
  * Distinct households the server has not fully received: never synced

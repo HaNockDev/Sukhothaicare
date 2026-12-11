@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("./api", () => ({
+vi.mock("@/services/api", () => ({
 	apiConfigured: true,
 	syncHouseholds: vi.fn(),
 	fetchHouseholds: vi.fn(),
 }));
 
-import { db, saveFromServer, saveHousehold, saveReviewDecision } from "./db";
-import { emptyHousehold } from "./types";
+import { db } from "@/db/schema";
+import { saveFromServer, saveHousehold, saveReviewDecision } from "@/db/households";
+import { emptyHousehold } from "@/types/household";
 
 describe("saveHousehold / saveFromServer / saveReviewDecision", () => {
 	it("queues a user edit for sync again", async () => {
@@ -59,8 +60,8 @@ describe("saveHousehold / saveFromServer / saveReviewDecision", () => {
 
 describe("sync bookkeeping", () => {
 	it("keeps an edit saved while the sync was in flight pending", async () => {
-		const { syncHouseholds } = await import("./api");
-		const { pushPendingHouseholds } = await import("./db");
+		const { syncHouseholds } = await import("@/services/api");
+		const { pushPendingHouseholds } = await import("@/db/households");
 
 		vi.stubGlobal("navigator", { onLine: true });
 

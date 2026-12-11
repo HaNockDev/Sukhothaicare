@@ -1,4 +1,4 @@
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 /**
  * Horizontal tab strip shown under the progress bar on every Member* step,

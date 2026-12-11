@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { getProfile } from "@/lib/authProfile";
+import { getProfile } from "@/services/authProfile";
 import appLogo from "@/assets/login-logo-framed.jpg";
 
 /**

@@ -1,6 +1,11 @@
 import { Section, SearchableSelect } from "./FormPrimitives";
 
-import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from "@/lib/thaiAddress";
+import {
+	listProvinces,
+	listDistricts,
+	listSubdistricts,
+	findSubdistrict,
+} from "@/utils/thaiAddress";
 
 /**
  * Three dependent pickers — จังหวัด → อำเภอ → ตำบล — reading from the

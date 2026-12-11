@@ -2,21 +2,22 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 
-import { db, logChange, saveReviewDecision } from "@/lib/db";
-import { patchSection, patchStatus } from "@/lib/api";
+import { db } from "@/db/schema";
+import { logChange, saveReviewDecision } from "@/db/households";
+import { patchSection, patchStatus } from "@/services/api";
 import { WizardHeader } from "@/components/WizardHeader";
 import { RiskDot } from "@/components/StatusPill";
 import { InsetList, InsetListRow } from "@/components/ios/InsetList";
 import { HouseIcon } from "@/components/HouseIcon";
-import { useDraftStore, hasUnsavedDraft } from "@/lib/store";
-import { getProfile, isReviewer } from "@/lib/authProfile";
+import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
+import { getProfile, isReviewer } from "@/services/authProfile";
 import {
 	memberFullName,
 	surveyorFullName,
 	householdCaregiverNames,
 	householdDerivedReviewStatus,
 	memberSectionKey,
-} from "@/lib/types";
+} from "@/types/household";
 
 /**
  * Item 5 rework: approving/rejecting is per *member* again, not the whole

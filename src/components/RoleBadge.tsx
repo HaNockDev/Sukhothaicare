@@ -1,4 +1,4 @@
-import { getProfile, isReviewer } from "@/lib/authProfile";
+import { getProfile, isReviewer } from "@/services/authProfile";
 
 /**
  * Item 2: "ควรมีการบอกว่ากำลังเข้ามาในสิทธิ์ของอะไร" — a small, always-visible

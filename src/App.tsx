@@ -1,11 +1,11 @@
 import { useEffect, useReducer, type ReactNode } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 
-import { useDraftStore } from "@/lib/store";
-import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/lib/db";
-import { syncAll } from "@/lib/sync";
-import { hasSession, refreshProfile } from "@/lib/auth";
-import { getProfile, isReviewer } from "@/lib/authProfile";
+import { useDraftStore } from "@/stores/draft";
+import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
+import { syncAll } from "@/services/sync";
+import { hasSession, refreshProfile } from "@/services/auth";
+import { getProfile, isReviewer } from "@/services/authProfile";
 import Main from "@/screens/Main";
 import Heatmap from "@/screens/Heatmap";
 import Step2Pin from "@/screens/household/Step2Pin";

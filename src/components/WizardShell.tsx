@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { WizardHeader } from "./WizardHeader";
 
-import { useGoBack } from "@/lib/useGoBack";
+import { useGoBack } from "@/hooks/useGoBack";
 
 interface Props {
 	title: string;

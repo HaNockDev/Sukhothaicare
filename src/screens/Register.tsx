@@ -1,4 +1,4 @@
-import type { SurveyorRole } from "@/lib/types";
+import type { SurveyorRole } from "@/types/household";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -12,12 +12,12 @@ import {
 	PasswordInput,
 } from "@/components/FormPrimitives";
 import { ThaiAddressPicker } from "@/components/ThaiAddressPicker";
-import { SURVEYOR_ROLES } from "@/lib/roles";
-import { NAME_PREFIXES, type NamePrefix } from "@/lib/namePrefixes";
-import { findSubdistrict } from "@/lib/thaiAddress";
-import { getProfile, clearProfile, type SurveyorProfile } from "@/lib/authProfile";
-import { register, updateProfile } from "@/lib/auth";
-import { confirmAndLogout } from "@/lib/logoutFlow";
+import { SURVEYOR_ROLES } from "@/utils/roles";
+import { NAME_PREFIXES, type NamePrefix } from "@/utils/namePrefixes";
+import { findSubdistrict } from "@/utils/thaiAddress";
+import { getProfile, clearProfile, type SurveyorProfile } from "@/services/authProfile";
+import { register, updateProfile } from "@/services/auth";
+import { confirmAndLogout } from "@/services/logoutFlow";
 
 /**
  * Register / account-status screen. One route (/register), three views

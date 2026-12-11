@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { db } from "./db";
-import { loadDraft } from "./draftPersistence";
-import { useDraftStore, hydrateDraft, hasUnsavedDraft, flushDraftSave } from "./store";
-import { emptyHousehold, type Household } from "./types";
+import { db } from "@/db/schema";
+import { loadDraft } from "@/db/drafts";
+import { useDraftStore, hydrateDraft, hasUnsavedDraft, flushDraftSave } from "@/stores/draft";
+import { emptyHousehold, type Household } from "@/types/household";
 
 beforeEach(async () => {
 	await db.drafts.clear();
@@ -38,8 +38,8 @@ describe("draft persistence in the store", () => {
 
 	it("does not persist before hydration, and hydrating keeps the saved draft", async () => {
 		vi.resetModules();
-		const fresh = await import("./store");
-		const persistence = await import("./draftPersistence");
+		const fresh = await import("@/stores/draft");
+		const persistence = await import("@/db/drafts");
 		const saved = emptyHousehold();
 
 		saved.houseStructure = "stilt_house";
@@ -59,8 +59,8 @@ describe("draft persistence in the store", () => {
 
 	it("a failed load (never hydrated) followed by an edit writes nothing", async () => {
 		vi.resetModules();
-		const fresh = await import("./store");
-		const persistence = await import("./draftPersistence");
+		const fresh = await import("@/stores/draft");
+		const persistence = await import("@/db/drafts");
 
 		fresh.useDraftStore.getState().setDraft((h) => ({ ...h, postalCode: "64000" }));
 		await vi.advanceTimersByTimeAsync(1000);
@@ -72,8 +72,8 @@ describe("draft persistence in the store", () => {
 
 	it("resetDraft while not hydrated does not delete the stored draft", async () => {
 		vi.resetModules();
-		const fresh = await import("./store");
-		const persistence = await import("./draftPersistence");
+		const fresh = await import("@/stores/draft");
+		const persistence = await import("@/db/drafts");
 
 		await persistence.saveDraft({ draft: emptyHousehold(), activeMemberIndex: 2 });
 		fresh.useDraftStore.getState().resetDraft();
@@ -98,13 +98,13 @@ describe("draft persistence in the store", () => {
 		const finishers: (() => void)[] = [];
 		const saveDraft = vi.fn(() => new Promise<void>((r) => finishers.push(r)));
 
-		vi.doMock("./draftPersistence", () => ({
+		vi.doMock("@/db/drafts", () => ({
 			saveDraft,
 			clearDraft: vi.fn(async () => undefined),
 		}));
-		const fresh = await import("./store");
+		const fresh = await import("@/stores/draft");
 
-		vi.doUnmock("./draftPersistence");
+		vi.doUnmock("@/db/drafts");
 		fresh.hydrateDraft(undefined);
 
 		return { fresh, saveDraft, finishAll: () => finishers.forEach((f) => f()) };
@@ -143,7 +143,7 @@ describe("draft persistence in the store", () => {
 
 	it("isDraftPersistenceOn is false until the draft is hydrated", async () => {
 		vi.resetModules();
-		const fresh = await import("./store");
+		const fresh = await import("@/stores/draft");
 
 		expect(fresh.isDraftPersistenceOn()).toBe(false);
 		fresh.hydrateDraft(undefined);
@@ -236,8 +236,8 @@ describe("hydrateDraft", () => {
 
 	it("keeps mode and base across a reload", async () => {
 		vi.resetModules();
-		const first = await import("./store");
-		const persistence = await import("./draftPersistence");
+		const first = await import("@/stores/draft");
+		const persistence = await import("@/db/drafts");
 
 		first.hydrateDraft(undefined);
 		first.useDraftStore.getState().loadDraft({ ...emptyHousehold(), postalCode: "64000" });
@@ -248,7 +248,7 @@ describe("hydrateDraft", () => {
 		expect(typeof row.base).toBe("string");
 
 		vi.resetModules();
-		const second = await import("./store");
+		const second = await import("@/stores/draft");
 
 		second.hydrateDraft(await persistence.loadDraft());
 		expect(second.useDraftStore.getState().mode).toBe("edit");

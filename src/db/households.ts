@@ -1,64 +1,7 @@
-import type { Household, AuditLogEntry } from "./types";
+import type { Household, AuditLogEntry } from "@/types/household";
 
-import Dexie, { type Table } from "dexie";
-
-import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
-
-// A photo taken offline, kept as a Blob until it can be uploaded. `uploaded`
-// is 0/1 (booleans are not valid IndexedDB keys); `failed` marks a permanent
-// rejection (404, 409 PHOTO_LIMIT, 413, 415) that must not be retried.
-export interface DraftRow {
-	key: string;
-	value: {
-		draft: Household;
-		activeMemberIndex: number;
-		mode?: "new" | "edit";
-		base?: string | null;
-	};
-}
-
-export interface PhotoRow {
-	id: string;
-	householdUuid: string;
-	blob: Blob;
-	uploaded: 0 | 1;
-	serverAssetId?: string;
-	failed?: boolean;
-}
-
-// Local-first storage. This is the "offline" half of the offline-first design:
-// every write lands here first and is queued for sync; nothing waits on a network call.
-class SukhothaiCareDB extends Dexie {
-	households!: Table<Household, string>;
-	auditLog!: Table<AuditLogEntry, number>;
-	photos!: Table<PhotoRow, string>;
-	drafts!: Table<DraftRow, string>;
-
-	constructor() {
-		super("sukhothaicare");
-		this.version(1).stores({
-			households: "householdUuid, review.status, syncMeta.syncedAt",
-			auditLog: "++id, householdUuid, changedAt",
-		});
-		// v2: Main.tsx sorts the household list by syncMeta.lastModifiedAt, which
-		// requires that keyPath to be indexed — it wasn't in v1, which crashed the
-		// app on load with "KeyPath syncMeta.lastModifiedAt ... is not indexed".
-		this.version(2).stores({
-			households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
-			auditLog: "++id, householdUuid, changedAt",
-		});
-		// v3: photos taken in the wizard are stored as Blobs so they survive reloads;
-		// drafts keeps the in-progress survey (key "current") across reloads.
-		this.version(3).stores({
-			households: "householdUuid, review.status, syncMeta.syncedAt, syncMeta.lastModifiedAt",
-			auditLog: "++id, householdUuid, changedAt",
-			photos: "id, householdUuid, uploaded",
-			drafts: "key",
-		});
-	}
-}
-
-export const db = new SukhothaiCareDB();
+import { db } from "@/db/schema";
+import { apiConfigured, syncHouseholds, fetchHouseholds } from "@/services/api";
 
 export async function logChange(entry: Omit<AuditLogEntry, "id" | "changedAt">) {
 	await db.auditLog.add({ ...entry, changedAt: new Date().toISOString() });

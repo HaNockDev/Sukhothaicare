@@ -1,5 +1,5 @@
-import type { SurveyorRole } from "./types";
-import type { NamePrefix } from "./namePrefixes";
+import type { SurveyorRole } from "@/types/household";
+import type { NamePrefix } from "@/utils/namePrefixes";
 
 import {
 	saveProfile,
@@ -7,7 +7,7 @@ import {
 	getProfile,
 	type SurveyorProfile,
 	type ProfileStatus,
-} from "./authProfile";
+} from "@/services/authProfile";
 
 // Real backend auth (sukhothaicare-backend's /auth/* routes — see its
 // README "Auth" section). This replaces the local-only register/login

@@ -1,9 +1,9 @@
-import type { MoodCategory } from "@/lib/types";
+import type { MoodCategory } from "@/types/household";
 
 import { WizardShell } from "@/components/WizardShell";
 import { Section, CheckboxRow, RadioCardGroup } from "@/components/FormPrimitives";
 import { MemberTabs } from "@/components/MemberTabs";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 const CATEGORIES: { value: MoodCategory; label: string }[] = [
 	{ value: "normal", label: "ปกติ ไม่พบความเครียดผิดปกติ" },

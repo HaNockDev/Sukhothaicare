@@ -1,23 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./api", () => ({
+vi.mock("@/services/api", () => ({
 	uploadPhoto: vi.fn(),
 	apiConfigured: true,
 	syncHouseholds: vi.fn(),
 	fetchHouseholds: vi.fn(),
 }));
 
-import { uploadPhoto } from "./api";
-import { db } from "./db";
+import { uploadPhoto } from "@/services/api";
+import { db } from "@/db/schema";
 import {
 	addLocalPhoto,
 	deleteSettledPhotoRows,
 	getLocalPhoto,
 	swapUploadedRefs,
 	uploadNewPhotos,
-} from "./photos";
-import { saveDraft } from "./draftPersistence";
-import { emptyHousehold } from "./types";
+} from "@/services/photoUpload";
+import { saveDraft } from "@/db/drafts";
+import { emptyHousehold } from "@/types/household";
 
 const mockUpload = vi.mocked(uploadPhoto);
 

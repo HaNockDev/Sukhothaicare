@@ -1,6 +1,6 @@
-import type { Household } from "./types";
+import type { Household } from "@/types/household";
 
-import { getAccessToken, refreshAccessToken } from "./auth";
+import { getAccessToken, refreshAccessToken } from "@/services/auth";
 
 // Talks to the backend (sukhothaicare-backend repo), implementing the spec
 // in docs/API.md. Every function here is best-effort: it never throws past

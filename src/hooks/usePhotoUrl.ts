@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { fetchPhotoBlob } from "./api";
-import { getLocalPhoto } from "./photos";
+import { fetchPhotoBlob } from "@/services/api";
+import { getLocalPhoto } from "@/services/photoUpload";
 
 // Object URL for a photo: a local IndexedDB blob, or an authenticated server
 // image. Legacy `blob:` ids died with their page, so they give null.

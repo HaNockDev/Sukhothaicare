@@ -1,8 +1,18 @@
-import type { Household } from "./types";
+import type { Household } from "@/types/household";
 
-import { db } from "./db";
+import { db } from "@/db/schema";
 
 export const DRAFT_KEY = "current";
+
+export interface DraftRow {
+	key: string;
+	value: {
+		draft: Household;
+		activeMemberIndex: number;
+		mode?: "new" | "edit";
+		base?: string | null;
+	};
+}
 
 export interface PersistedDraft {
 	draft: Household;

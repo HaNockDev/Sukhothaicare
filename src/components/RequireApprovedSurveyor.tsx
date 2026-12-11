@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { getProfile, isApproved } from "@/lib/authProfile";
-import { hasSession } from "@/lib/auth";
+import { getProfile, isApproved } from "@/services/authProfile";
+import { hasSession } from "@/services/auth";
 
 /**
  * Route guard: everything except /login and /register assumes an approved,

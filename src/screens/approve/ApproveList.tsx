@@ -1,13 +1,13 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 
-import { db } from "@/lib/db";
+import { db } from "@/db/schema";
 import { StatusPill, RiskDot } from "@/components/StatusPill";
 import { AppShell } from "@/components/AppShell";
 import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
 import { InsetList, InsetListRow } from "@/components/ios/InsetList";
 import { HouseIcon } from "@/components/HouseIcon";
-import { householdTitle, householdSubtitle, householdRiskLevel } from "@/lib/types";
+import { householdTitle, householdSubtitle, householdRiskLevel } from "@/types/household";
 
 /**
  * สสจ. review queue, styled as an iOS inset-grouped list (chevron-right per

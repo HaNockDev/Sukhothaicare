@@ -1,6 +1,7 @@
-import { db, saveHousehold } from "./db";
-import { uploadPhoto } from "./api";
-import { DRAFT_KEY } from "./draftPersistence";
+import { db } from "@/db/schema";
+import { saveHousehold } from "@/db/households";
+import { uploadPhoto } from "@/services/api";
+import { DRAFT_KEY } from "@/db/drafts";
 
 export const MAX_PHOTOS = 6;
 

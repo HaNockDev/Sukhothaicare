@@ -1,7 +1,7 @@
-import { logout } from "./auth";
-import { syncAll } from "./sync";
-import { clearLocalData, countPendingHouseholds } from "./localData";
-import { hasUnsavedDraft } from "./store";
+import { logout } from "@/services/auth";
+import { syncAll } from "@/services/sync";
+import { clearLocalData, countPendingHouseholds } from "@/services/localData";
+import { hasUnsavedDraft } from "@/stores/draft";
 
 // A survey in progress is lost on logout too, so it counts as one more.
 async function pendingCount(): Promise<number> {

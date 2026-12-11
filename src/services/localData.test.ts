@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./api", () => ({
+vi.mock("@/services/api", () => ({
 	apiConfigured: true,
 	syncHouseholds: vi.fn(),
 	fetchHouseholds: vi.fn(),
 }));
 
-import { db } from "./db";
-import { clearLocalData, countPendingHouseholds } from "./localData";
-import { useDraftStore } from "./store";
-import { emptyHousehold } from "./types";
+import { db } from "@/db/schema";
+import { clearLocalData, countPendingHouseholds } from "@/services/localData";
+import { useDraftStore } from "@/stores/draft";
+import { emptyHousehold } from "@/types/household";
 
 beforeEach(async () => {
 	await Promise.all([

@@ -1,4 +1,4 @@
-import type { SurveyorRole } from "./types";
+import type { SurveyorRole } from "@/types/household";
 
 // Shared between Register.tsx's registration form and its own-account edit
 // view (chosen once per account, not per survey) — pulled out so the two

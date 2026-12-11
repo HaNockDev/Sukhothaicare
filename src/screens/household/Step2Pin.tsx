@@ -1,4 +1,4 @@
-import type { AccessType } from "@/lib/types";
+import type { AccessType } from "@/types/household";
 
 import { useState } from "react";
 
@@ -6,7 +6,7 @@ import { WizardShell } from "@/components/WizardShell";
 import { Section, TextInput, PillGroup, TextArea } from "@/components/FormPrimitives";
 import { PinMap } from "@/components/PinMap";
 import { ThaiAddressPicker } from "@/components/ThaiAddressPicker";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 const ACCESS_TYPES: { value: AccessType; label: string }[] = [
 	{ value: "main_road", label: "ติดถนนใหญ่" },

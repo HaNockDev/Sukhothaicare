@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 
-import { countPendingHouseholds } from "@/lib/localData";
-import { syncAll } from "@/lib/sync";
+import { countPendingHouseholds } from "@/services/localData";
+import { syncAll } from "@/services/sync";
 
 /**
  * Item 10: "ควรมีสถานะบอกว่าตอนนี้เชื่อมต่อ Internet ได้หรือไหม และหากต่อ

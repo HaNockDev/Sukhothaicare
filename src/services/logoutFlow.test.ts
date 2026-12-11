@@ -1,15 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./auth", () => ({ logout: vi.fn() }));
-vi.mock("./sync", () => ({ syncAll: vi.fn() }));
-vi.mock("./localData", () => ({ countPendingHouseholds: vi.fn(), clearLocalData: vi.fn() }));
-vi.mock("./store", () => ({ hasUnsavedDraft: vi.fn(() => false) }));
+vi.mock("@/services/auth", () => ({ logout: vi.fn() }));
+vi.mock("@/services/sync", () => ({ syncAll: vi.fn() }));
+vi.mock("@/services/localData", () => ({
+	countPendingHouseholds: vi.fn(),
+	clearLocalData: vi.fn(),
+}));
+vi.mock("@/stores/draft", () => ({ hasUnsavedDraft: vi.fn(() => false) }));
 
-import { logout } from "./auth";
-import { syncAll } from "./sync";
-import { clearLocalData, countPendingHouseholds } from "./localData";
-import { hasUnsavedDraft } from "./store";
-import { confirmAndLogout } from "./logoutFlow";
+import { logout } from "@/services/auth";
+import { syncAll } from "@/services/sync";
+import { clearLocalData, countPendingHouseholds } from "@/services/localData";
+import { hasUnsavedDraft } from "@/stores/draft";
+import { confirmAndLogout } from "@/services/logoutFlow";
 
 const count = vi.mocked(countPendingHouseholds);
 const confirmMock = vi.fn();

@@ -2,13 +2,19 @@ import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 
-import { db, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/lib/db";
-import { syncAll } from "@/lib/sync";
-import { useDraftStore, hasUnsavedDraft } from "@/lib/store";
-import { getCurrentSurveyor } from "@/lib/currentUser";
-import { getProfile, isReviewer } from "@/lib/authProfile";
-import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "@/lib/types";
-import { findDistrict, findSubdistrict } from "@/lib/thaiAddress";
+import { db } from "@/db/schema";
+import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
+import { syncAll } from "@/services/sync";
+import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
+import { getCurrentSurveyor } from "@/services/currentUser";
+import { getProfile, isReviewer } from "@/services/authProfile";
+import {
+	householdTitle,
+	householdSubtitle,
+	householdRiskLevel,
+	memberFullName,
+} from "@/types/household";
+import { findDistrict, findSubdistrict } from "@/utils/thaiAddress";
 import { StatusPill, RiskDot } from "@/components/StatusPill";
 import { AppShell } from "@/components/AppShell";
 import { OnlineStatusPill } from "@/components/OnlineStatusPill";

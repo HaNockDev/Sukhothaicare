@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 
-import { getProfile, isReviewer } from "@/lib/authProfile";
+import { getProfile, isReviewer } from "@/services/authProfile";
 
 type Tab = "home" | "heatmap" | "approve" | "admin";
 

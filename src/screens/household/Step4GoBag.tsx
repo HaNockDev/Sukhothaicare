@@ -1,8 +1,8 @@
-import type { GoBagStatus } from "@/lib/types";
+import type { GoBagStatus } from "@/types/household";
 
 import { WizardShell } from "@/components/WizardShell";
 import { Section, RadioCardGroup } from "@/components/FormPrimitives";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 const STATUSES: { value: GoBagStatus; label: string }[] = [
 	{ value: "ready", label: "มีถุงยังชีพพร้อมอพยพแล้ว" },

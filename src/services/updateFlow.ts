@@ -1,4 +1,4 @@
-import { flushDraftSave, hasUnsavedDraft, isDraftPersistenceOn } from "./store";
+import { flushDraftSave, hasUnsavedDraft, isDraftPersistenceOn } from "@/stores/draft";
 
 /**
  * Applies a waiting service-worker update (a full reload). A survey in

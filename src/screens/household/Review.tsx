@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
 
 import { WizardHeader } from "@/components/WizardHeader";
-import { useDraftStore } from "@/lib/store";
-import { saveHousehold, logChange } from "@/lib/db";
-import { syncAll } from "@/lib/sync";
+import { useDraftStore } from "@/stores/draft";
+import { saveHousehold, logChange } from "@/db/households";
+import { syncAll } from "@/services/sync";
 import { StatusPill, RiskDot } from "@/components/StatusPill";
-import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/lib/types";
+import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/types/household";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return (

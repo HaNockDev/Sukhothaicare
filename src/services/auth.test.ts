@@ -6,7 +6,7 @@ async function loadAuth() {
 	vi.resetModules();
 	vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
 
-	return import("./auth");
+	return import("@/services/auth");
 }
 
 function tokenPair(n: number) {

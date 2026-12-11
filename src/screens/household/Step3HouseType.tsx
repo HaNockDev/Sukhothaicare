@@ -1,8 +1,8 @@
-import type { HouseStructure } from "@/lib/types";
+import type { HouseStructure } from "@/types/household";
 
 import { WizardShell } from "@/components/WizardShell";
 import { Section, RadioCardGroup } from "@/components/FormPrimitives";
-import { useDraftStore } from "@/lib/store";
+import { useDraftStore } from "@/stores/draft";
 
 const TYPES: { value: HouseStructure; label: string }[] = [
 	{ value: "single_story_ground", label: "บ้านชั้นเดียว พื้นติดดิน" },

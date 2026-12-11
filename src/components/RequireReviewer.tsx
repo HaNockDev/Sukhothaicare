@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { getProfile, isApproved, isReviewer } from "@/lib/authProfile";
-import { hasSession } from "@/lib/auth";
+import { getProfile, isApproved, isReviewer } from "@/services/authProfile";
+import { hasSession } from "@/services/auth";
 
 /**
  * Route guard for /admin/* — approving/rejecting other people's

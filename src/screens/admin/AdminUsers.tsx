@@ -4,15 +4,15 @@ import { AppShell } from "@/components/AppShell";
 import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
 import { InsetList, InsetListRow } from "@/components/ios/InsetList";
 import { StatusPill } from "@/components/StatusPill";
-import { NAME_PREFIXES } from "@/lib/namePrefixes";
-import { SURVEYOR_ROLES } from "@/lib/roles";
+import { NAME_PREFIXES } from "@/utils/namePrefixes";
+import { SURVEYOR_ROLES } from "@/utils/roles";
 import {
 	fetchSurveyors,
 	approveSurveyor,
 	rejectSurveyor,
 	resetSurveyorPassword,
 	type AdminSurveyor,
-} from "@/lib/api";
+} from "@/services/api";
 
 const TABS: { key: AdminSurveyor["status"]; label: string }[] = [
 	{ key: "pending_approval", label: "รออนุมัติ" },
