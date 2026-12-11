@@ -18,14 +18,15 @@ export function SegmentedControl<T extends string>({
     <div className="inline-flex max-w-full bg-ink-100 rounded-[10px] p-[2px] gap-[2px]">
       {options.map((o) => {
         const active = o.value === value;
+
         return (
           <button
             key={o.value}
-            onClick={() => onChange(o.value)}
-            disabled={o.disabled}
             className={`flex-1 text-[12.5px] font-semibold rounded-[8px] py-1.5 px-2 whitespace-nowrap transition-colors disabled:opacity-40 ${
               active ? "bg-white text-ink-900 shadow-card" : "text-ink-500"
             }`}
+            disabled={o.disabled}
+            onClick={() => onChange(o.value)}
           >
             {o.label}
           </button>

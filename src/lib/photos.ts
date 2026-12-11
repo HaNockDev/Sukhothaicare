@@ -8,12 +8,15 @@ const LOCAL_PREFIX = "local:";
 
 export async function addLocalPhoto(householdUuid: string, blob: Blob): Promise<string> {
   const id = crypto.randomUUID();
+
   await db.photos.add({ id, householdUuid, blob, uploaded: 0 });
+
   return LOCAL_PREFIX + id;
 }
 
 export async function getLocalPhoto(assetId: string): Promise<Blob | undefined> {
   if (!assetId.startsWith(LOCAL_PREFIX)) return undefined;
+
   return (await db.photos.get(assetId.slice(LOCAL_PREFIX.length)))?.blob;
 }
 
@@ -22,9 +25,11 @@ export async function getLocalPhoto(assetId: string): Promise<Blob | undefined> 
 // for a push, so the server gets the server id).
 async function swapLocalRef(householdUuid: string, localId: string, serverId: string): Promise<boolean> {
   const cur = await db.households.get(householdUuid);
+
   if (!cur || !cur.photos.some((p) => p.assetId === localId)) return false;
   cur.photos = cur.photos.map((p) => (p.assetId === localId ? { ...p, assetId: serverId } : p));
   await saveHousehold(cur);
+
   return true;
 }
 
@@ -34,13 +39,16 @@ async function swapLocalRef(householdUuid: string, localId: string, serverId: st
 export async function swapUploadedRefs(): Promise<number> {
   let swapped = 0;
   const done = await db.photos.where("uploaded").equals(1).toArray();
+
   for (const row of done) {
     if (!row.serverAssetId) continue;
     const changed = await db.transaction("rw", db.households, () =>
       swapLocalRef(row.householdUuid, LOCAL_PREFIX + row.id, row.serverAssetId!)
     );
+
     if (changed) swapped++;
   }
+
   return swapped;
 }
 
@@ -60,13 +68,17 @@ export async function uploadNewPhotos(): Promise<{ uploaded: number; failed: num
   let swapped = 0;
 
   const rows = await db.photos.where("uploaded").equals(0).filter((r) => !r.failed).toArray();
+
   for (const row of rows) {
     const household = await db.households.get(row.householdUuid);
+
     if (!household?.displayCode) continue;
     const localId = LOCAL_PREFIX + row.id;
+
     if (!household.photos.some((p) => p.assetId === localId)) continue;
 
     const res = await uploadPhoto(row.householdUuid, row.blob, row.id);
+
     if (!res.ok) {
       failed++;
       if (isPermanentFailure(res)) await db.photos.update(row.id, { failed: true });
@@ -75,12 +87,16 @@ export async function uploadNewPhotos(): Promise<{ uploaded: number; failed: num
     // Re-read inside the transaction so an edit made during the upload is kept.
     const changed = await db.transaction("rw", db.households, db.photos, async () => {
       const didSwap = await swapLocalRef(row.householdUuid, localId, res.assetId);
+
       await db.photos.update(row.id, { uploaded: 1, serverAssetId: res.assetId });
+
       return didSwap;
     });
+
     uploaded++;
     if (changed) swapped++;
   }
+
   return { uploaded, failed, swapped };
 }
 
@@ -91,16 +107,20 @@ export async function uploadNewPhotos(): Promise<{ uploaded: number; failed: num
 export async function deleteSettledPhotoRows() {
   await db.transaction("rw", db.photos, db.households, db.drafts, async () => {
     const rows = await db.photos.where("uploaded").equals(1).toArray();
+
     if (rows.length === 0) return;
     const households = await db.households.toArray();
     const byUuid = new Map(households.map((h) => [h.householdUuid, h]));
     const draft = (await db.drafts.get(DRAFT_KEY))?.value.draft;
+
     for (const row of rows) {
       const localId = LOCAL_PREFIX + row.id;
+
       if (!row.serverAssetId) continue;
       if (households.some((h) => h.photos.some((p) => p.assetId === localId))) continue;
       if (draft?.photos.some((p) => p.assetId === localId)) continue;
       const owner = byUuid.get(row.householdUuid);
+
       if (!owner || owner.syncMeta.syncedAt === null) continue;
       if (!owner.photos.some((p) => p.assetId === row.serverAssetId)) continue;
       await db.photos.delete(row.id);

@@ -1,21 +1,22 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
-import { db, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "../lib/db";
-import { syncAll } from "../lib/sync";
-import { useDraftStore, hasUnsavedDraft } from "../lib/store";
-import { getCurrentSurveyor } from "../lib/currentUser";
-import { getProfile, isReviewer } from "../lib/authProfile";
-import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "../lib/types";
-import { findDistrict, findSubdistrict } from "../lib/thaiAddress";
-import { StatusPill, RiskDot } from "../components/StatusPill";
-import { AppShell } from "../components/AppShell";
-import { OnlineStatusPill } from "../components/OnlineStatusPill";
-import { RoleBadge } from "../components/RoleBadge";
-import { HouseIcon } from "../components/HouseIcon";
-import { SegmentedControl } from "../components/ios/SegmentedControl";
-import { LargeTitleBar } from "../components/ios/LargeTitleBar";
-import { SearchableSelect } from "../components/FormPrimitives";
+
+import { db, pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/lib/db";
+import { syncAll } from "@/lib/sync";
+import { useDraftStore, hasUnsavedDraft } from "@/lib/store";
+import { getCurrentSurveyor } from "@/lib/currentUser";
+import { getProfile, isReviewer } from "@/lib/authProfile";
+import { householdTitle, householdSubtitle, householdRiskLevel, memberFullName } from "@/lib/types";
+import { findDistrict, findSubdistrict } from "@/lib/thaiAddress";
+import { StatusPill, RiskDot } from "@/components/StatusPill";
+import { AppShell } from "@/components/AppShell";
+import { OnlineStatusPill } from "@/components/OnlineStatusPill";
+import { RoleBadge } from "@/components/RoleBadge";
+import { HouseIcon } from "@/components/HouseIcon";
+import { SegmentedControl } from "@/components/ios/SegmentedControl";
+import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
+import { SearchableSelect } from "@/components/FormPrimitives";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved" | "rejected";
 
@@ -88,6 +89,7 @@ export default function Main() {
     if (filter === "unsynced" && h.syncMeta.syncedAt !== null) return false;
     if (districtFilter && h.districtCode !== districtFilter) return false;
     if (subdistrictFilter && h.subdistrictCode !== subdistrictFilter) return false;
+
     return true;
   });
 
@@ -112,9 +114,11 @@ export default function Main() {
       window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ กด ตกลง เพื่อทำต่อ หรือ ยกเลิก เพื่อเริ่มแบบใหม่ (แบบเดิมจะถูกลบ)")
     ) {
       navigate(useDraftStore.getState().mode === "edit" ? "/survey/review" : "/survey/pin");
+
       return;
     }
     const current = getCurrentSurveyor();
+
     startNewDraft(
       current
         ? (h) => ({
@@ -152,9 +156,11 @@ export default function Main() {
     if (!navigator.onLine) {
       setSyncing(false);
       setSyncError("อุปกรณ์นี้ออฟไลน์อยู่ — เครื่องคิดว่ายังไม่มีสัญญาณอินเทอร์เน็ต");
+
       return;
     }
     const result = await syncAll();
+
     // Also pull: a household this device already pushed can have been
     // approved/rejected by a reviewer elsewhere since — without this, the
     // "รอ sync" badge never clears even though the push itself succeeded
@@ -169,6 +175,7 @@ export default function Main() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial sync on mount, as before
     runSync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -196,18 +203,18 @@ export default function Main() {
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
         <LargeTitleBar
           greeting
-          title="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
           subtitle="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
+          title="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
           trailing={
             <>
               <RoleBadge />
               <OnlineStatusPill />
               <div className="flex items-center gap-0.5 bg-white/15 border border-white/20 rounded-full px-1.5 py-1 flex-shrink-0">
-                <button onClick={() => bumpFont(-0.1)} className="w-[18px] h-[18px] text-white text-[11px] font-bold">
+                <button className="w-[18px] h-[18px] text-white text-[11px] font-bold" onClick={() => bumpFont(-0.1)}>
                   &minus;
                 </button>
                 <span className="text-[9px] text-white font-semibold px-0.5">A {Math.round(fontScale * 100)}%</span>
-                <button onClick={() => bumpFont(0.1)} className="w-[18px] h-[18px] text-white text-xs font-bold">
+                <button className="w-[18px] h-[18px] text-white text-xs font-bold" onClick={() => bumpFont(0.1)}>
                   A+
                 </button>
               </div>
@@ -218,16 +225,16 @@ export default function Main() {
         {!reviewer && unsyncedCount > 0 && (
           <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-pending-bg border border-pending-text/20 rounded-xl px-2.5 py-2">
             <div className="flex items-center gap-2">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2.3" className="flex-shrink-0">
+              <svg className="flex-shrink-0" fill="none" height="15" stroke="#92400E" strokeWidth="2.3" viewBox="0 0 24 24" width="15">
                 <path d="M12 8v5M12 16.5h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
               </svg>
               <span className="text-[11.5px] text-pending-text flex-1">
                 มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
               </span>
               <button
-                onClick={runSync}
-                disabled={syncing}
                 className="flex-shrink-0 bg-pending-text text-white text-[11px] font-bold rounded-full px-3 py-1.5 disabled:opacity-60"
+                disabled={syncing}
+                onClick={runSync}
               >
                 {syncing ? "กำลังซิงค์..." : "ซิงค์ตอนนี้"}
               </button>
@@ -248,18 +255,18 @@ export default function Main() {
         {districtOptions.length > 0 && (
           <div className="flex-shrink-0 px-4 pb-2.5 tablet:px-8 grid grid-cols-2 gap-2">
             <SearchableSelect
-              value={districtFilter}
               options={[{ code: "", name: "ทุกอำเภอ" }, ...districtOptions]}
               placeholder="กรองตามอำเภอ"
+              value={districtFilter}
               onChange={(code) => {
                 setDistrictFilter(code || null);
                 setSubdistrictFilter(null);
               }}
             />
             <SearchableSelect
-              value={subdistrictFilter}
               options={[{ code: "", name: "ทุกตำบล" }, ...subdistrictOptions]}
               placeholder="กรองตามตำบล"
+              value={subdistrictFilter}
               onChange={(code) => setSubdistrictFilter(code || null)}
             />
           </div>
@@ -281,14 +288,14 @@ export default function Main() {
               {filtered.map((h) => (
                 <button
                   key={h.householdUuid}
+                  className={`w-full text-left bg-white rounded-xl px-3.5 py-3 shadow-card ${
+                    selected?.householdUuid === h.householdUuid ? "border-[1.5px] border-primary" : "border border-transparent"
+                  }`}
                   onClick={() => {
                     setSelectedId(h.householdUuid);
                     // on mobile there's no detail pane, so go straight to the approve screen
                     if (window.innerWidth < 768) navigate(`/approve/${h.householdUuid}`);
                   }}
-                  className={`w-full text-left bg-white rounded-xl px-3.5 py-3 shadow-card ${
-                    selected?.householdUuid === h.householdUuid ? "border-[1.5px] border-primary" : "border border-transparent"
-                  }`}
                 >
                   <div className="flex items-start gap-2.5">
                     {/* Item 4: a house glyph marks this as a household row,
@@ -337,8 +344,8 @@ export default function Main() {
                   </div>
                 </div>
                 <button
-                  onClick={() => navigate(`/approve/${selected.householdUuid}`)}
                   className="bg-primary text-white rounded-xl px-4 py-2.5 text-[13px] font-bold"
+                  onClick={() => navigate(`/approve/${selected.householdUuid}`)}
                 >
                   เปิดดูรายละเอียด / ตรวจสอบ
                 </button>
@@ -353,12 +360,12 @@ export default function Main() {
             reviews what's already submitted (see `reviewer` above). */}
         {!reviewer && (
           <button
-            onClick={startNewSurvey}
+            aria-label="เริ่มสำรวจครัวเรือนใหม่"
             className="fixed bottom-20 right-5 tablet:bottom-8 tablet:right-8 w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg"
             style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
-            aria-label="เริ่มสำรวจครัวเรือนใหม่"
+            onClick={startNewSurvey}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+            <svg fill="none" height="24" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24" width="24">
               <path d="M12 5v14M5 12h14" />
             </svg>
           </button>

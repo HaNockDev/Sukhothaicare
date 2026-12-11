@@ -1,4 +1,5 @@
 import { create } from "zustand";
+
 import { emptyHousehold, emptyMember, type Household, type VulnerableMember } from "./types";
 import {
   saveDraft as persistDraft,
@@ -39,11 +40,13 @@ interface DraftState {
 // kept — still separate knobs in case mobile and tablet need to diverge
 // again later — but both set back to 1.
 const TABLET_BREAKPOINT_PX = 768; // keep in sync with tailwind.config.ts `tablet`
+
 export const DEFAULT_FONT_SCALE_MOBILE = 1.0;
 export const DEFAULT_FONT_SCALE_TABLET = 1.0;
 
 function defaultFontScale(): number {
   if (typeof window === "undefined") return DEFAULT_FONT_SCALE_MOBILE;
+
   return window.innerWidth >= TABLET_BREAKPOINT_PX
     ? DEFAULT_FONT_SCALE_TABLET
     : DEFAULT_FONT_SCALE_MOBILE;
@@ -64,7 +67,10 @@ export const useDraftStore = create<DraftState>((set, get) => ({
     // and delete the persisted copy so a finished draft stops pinning photos.
     cancelPendingSave();
     // Never delete a stored draft that was not read successfully this session.
-    if (hydrated) clearPersistedDraft().catch((e) => console.error("clearing draft failed", e));
+    if (hydrated) clearPersistedDraft().catch((e) => {
+      // eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
+      console.error("clearing draft failed", e);
+    });
   },
 
   // A fresh survey. The prefilled state (the surveyor autofill) is the base,
@@ -72,6 +78,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   startNewDraft: (prefill = (h) => h) => {
     get().resetDraft();
     const draft = prefill(emptyHousehold());
+
     set({ draft, mode: "new", base: stable(draft) });
   },
 
@@ -82,6 +89,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
   addMember: () =>
     set((s) => {
       const members = [...s.draft.members, emptyMember()];
+
       return { draft: { ...s.draft, members }, activeMemberIndex: members.length - 1 };
     }),
 
@@ -90,6 +98,7 @@ export const useDraftStore = create<DraftState>((set, get) => ({
       const members = s.draft.members.map((m, i) =>
         i === get().activeMemberIndex ? updater(m) : m
       );
+
       return { draft: { ...s.draft, members } };
     }),
 
@@ -112,7 +121,9 @@ function cancelPendingSave() {
 function saveNow() {
   cancelPendingSave();
   const { draft, activeMemberIndex, mode, base } = useDraftStore.getState();
+
   lastSave = persistDraft({ draft, activeMemberIndex, mode, base }).catch((e) =>
+    // eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
     console.error("saving draft failed", e)
   );
 }
@@ -123,6 +134,7 @@ function saveNow() {
  */
 export function flushDraftSave(): Promise<void> {
   if (hydrated && saveTimer !== null) saveNow();
+
   return lastSave;
 }
 
@@ -169,12 +181,14 @@ useDraftStore.subscribe((state, prev) => {
 // count as edits. Keys are sorted so a record whose keys come back from the
 // server or IndexedDB in another order still compares equal.
 const VOLATILE_KEYS = new Set(["householdUuid", "memberId", "caregiverId", "createdOfflineAt", "lastModifiedAt"]);
+
 function stable(h: Household): string {
   return JSON.stringify(h, (k, v) => {
     if (VOLATILE_KEYS.has(k)) return undefined;
     if (v && typeof v === "object" && !Array.isArray(v)) {
       return Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]]));
     }
+
     return v;
   });
 }
@@ -186,5 +200,6 @@ function stable(h: Household): string {
  */
 export function hasUnsavedDraft(): boolean {
   const { draft, base } = useDraftStore.getState();
+
   return stable(draft) !== (base ?? stable(emptyHousehold()));
 }

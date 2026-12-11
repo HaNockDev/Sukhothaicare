@@ -1,4 +1,4 @@
-import { useDraftStore } from "../lib/store";
+import { useDraftStore } from "@/lib/store";
 
 /**
  * Horizontal tab strip shown under the progress bar on every Member* step,
@@ -13,10 +13,10 @@ export function MemberTabs() {
       {draft.members.map((m, i) => (
         <button
           key={m.memberId}
-          onClick={() => setActiveMemberIndex(i)}
           className={`flex-shrink-0 text-[12px] font-semibold rounded-full px-3 py-1.5 ${
             i === activeMemberIndex ? "bg-primary text-white" : "bg-ink-100 text-ink-500"
           }`}
+          onClick={() => setActiveMemberIndex(i)}
         >
           {/* Always "สมาชิกคนที่ N", never the member's name: a long real name
               breaks this pill strip's layout, and the tab only needs to be
@@ -25,8 +25,8 @@ export function MemberTabs() {
         </button>
       ))}
       <button
-        onClick={addMember}
         className="flex-shrink-0 text-[12px] font-semibold rounded-full px-3 py-1.5 border border-dashed border-primary text-primary"
+        onClick={addMember}
       >
         + เพิ่มคน
       </button>

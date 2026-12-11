@@ -18,8 +18,10 @@ beforeEach(async () => {
 describe("countPendingHouseholds", () => {
   it("counts only households that were never synced", async () => {
     const pending = emptyHousehold();
+
     pending.syncMeta.syncedAt = null;
     const synced = emptyHousehold();
+
     synced.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
     await db.households.bulkPut([pending, synced]);
     expect(await countPendingHouseholds()).toBe(1);
@@ -27,10 +29,13 @@ describe("countPendingHouseholds", () => {
 
   it("also counts synced households that still have unsent photos, once each", async () => {
     const a = emptyHousehold();
+
     a.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
     const b = emptyHousehold();
+
     b.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
     const c = emptyHousehold();
+
     c.syncMeta.syncedAt = null;
     a.photos = [
       { assetId: "local:1", caption: "", takenAt: "" },
@@ -49,6 +54,7 @@ describe("countPendingHouseholds", () => {
 
   it("does not count an unsent photo row nothing references", async () => {
     const a = emptyHousehold();
+
     a.syncMeta.syncedAt = "2026-01-01T00:00:00Z";
     await db.households.put(a);
     await db.photos.put({ id: "orphan", householdUuid: a.householdUuid, blob: new Blob(["x"]), uploaded: 0 });
@@ -57,6 +63,7 @@ describe("countPendingHouseholds", () => {
 
   it("counts an unsent photo row the saved draft references", async () => {
     const draft = emptyHousehold();
+
     draft.photos = [{ assetId: "local:d1", caption: "", takenAt: "" }];
     await db.drafts.put({ key: "current", value: { draft, activeMemberIndex: 0 } });
     await db.photos.put({ id: "d1", householdUuid: draft.householdUuid, blob: new Blob(["x"]), uploaded: 0 });
@@ -67,6 +74,7 @@ describe("countPendingHouseholds", () => {
 describe("clearLocalData", () => {
   it("empties households, auditLog, photos and drafts and resets the in-memory draft", async () => {
     const h = emptyHousehold();
+
     await db.households.put(h);
     await db.auditLog.add({ householdUuid: h.householdUuid, changedAt: "2026-01-01" } as never);
     await db.photos.put({ id: "p1", householdUuid: h.householdUuid, blob: new Blob(["x"]), uploaded: 0 });

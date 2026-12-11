@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
+
 import { useNavigate } from "react-router-dom";
+
 import { WizardHeader } from "./WizardHeader";
-import { useGoBack } from "../lib/useGoBack";
+
+import { useGoBack } from "@/lib/useGoBack";
+
 
 interface Props {
   title: string;
@@ -44,16 +48,17 @@ export function WizardShell({
 
   const handleNext = () => {
     const ok = onNext ? onNext() : true;
+
     if (ok !== false) navigate(nextTo);
   };
 
   return (
     <div className="h-full flex flex-col bg-ink-50">
-      <WizardHeader title={title} subtitle={subtitle} backTo={backTo} progress={progress} />
+      <WizardHeader backTo={backTo} progress={progress} subtitle={subtitle} title={title} />
       {extra}
       {offlineNotice && (
         <div className="flex-shrink-0 mx-4 mt-2.5 tablet:mx-8 bg-success-bg border border-success/30 rounded-xl px-2.5 py-2 flex items-center gap-2">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.3" className="flex-shrink-0">
+          <svg className="flex-shrink-0" fill="none" height="15" stroke="#15803D" strokeWidth="2.3" viewBox="0 0 24 24" width="15">
             <path d="M20 6L9 17l-5-5" />
           </svg>
           <span className="text-[11.5px] text-success">
@@ -67,14 +72,14 @@ export function WizardShell({
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
         <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
           <button
-            onClick={goBack}
             className="flex-1 bg-white text-ink-700 border border-ink-100 rounded-xl py-3 text-[13.5px] font-semibold"
+            onClick={goBack}
           >
             ย้อนกลับ
           </button>
           <button
-            onClick={handleNext}
             className="flex-[2] bg-primary text-white rounded-xl py-3 text-[13.5px] font-bold"
+            onClick={handleNext}
           >
             {nextLabel}
           </button>

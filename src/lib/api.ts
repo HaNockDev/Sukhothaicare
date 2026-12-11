@@ -1,4 +1,5 @@
 import type { Household } from "./types";
+
 import { getAccessToken, refreshAccessToken } from "./auth";
 
 // Talks to the backend (sukhothaicare-backend repo), implementing the spec
@@ -25,10 +26,12 @@ export const apiConfigured = Boolean(BASE_URL);
 function deviceId(): string {
   const key = "sukhothaicare_device_id";
   let id = localStorage.getItem(key);
+
   if (!id) {
     id = crypto.randomUUID();
     localStorage.setItem(key, id);
   }
+
   return id;
 }
 
@@ -55,11 +58,14 @@ async function doFetch(path: string, opts: AuthFetchOpts, token: string | null) 
 async function authFetch(path: string, opts: AuthFetchOpts): Promise<Response> {
   const used = getAccessToken();
   let res = await doFetch(path, opts, used);
+
   if (res.status === 401) {
     const current = getAccessToken();
     const fresh = current && current !== used ? current : await refreshAccessToken();
+
     if (fresh) res = await doFetch(path, opts, fresh);
   }
+
   return res;
 }
 
@@ -75,7 +81,9 @@ async function call<T>(
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     });
     const data = await res.json().catch(() => null);
+
     if (!res.ok) return { ok: false, error: data?.error?.message ?? `HTTP ${res.status}` };
+
     return { ok: true, data };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "network error" };
@@ -88,11 +96,14 @@ export async function uploadPhoto(householdUuid: string, blob: Blob, clientPhoto
   if (!BASE_URL) return { ok: false, status: 0, error: "VITE_API_BASE_URL is not set" };
   try {
     const form = new FormData();
+
     form.append("clientPhotoId", clientPhotoId); // idempotency key: a retry after a lost 201 returns 200 with the same assetId
     form.append("photo", blob, "photo.jpg");
     const res = await authFetch(`/households/${householdUuid}/photos`, { method: "POST", body: form });
     const data = await res.json().catch(() => null);
+
     if (res.ok && data?.assetId) return { ok: true, assetId: String(data.assetId) };
+
     return { ok: false, status: res.status, error: data?.error?.code ?? data?.error?.message ?? `HTTP ${res.status}` };
   } catch (e) {
     return { ok: false, status: 0, error: e instanceof Error ? e.message : "network error" };
@@ -103,6 +114,7 @@ export async function fetchPhotoBlob(householdUuid: string, assetId: string): Pr
   if (!BASE_URL) return null;
   try {
     const res = await authFetch(`/households/${householdUuid}/photos/${encodeURIComponent(assetId)}`, {});
+
     return res.ok ? await res.blob() : null;
   } catch {
     return null;
@@ -125,10 +137,11 @@ export async function fetchHouseholds(params: { status?: string; updatedSince?: 
   // this is safe to call from either kind of account, and
   // pullHouseholdReviewUpdates() in lib/db.ts relies on exactly that.
   const qs = new URLSearchParams(params as Record<string, string>).toString();
+
   return call<Household[]>(`/households${qs ? `?${qs}` : ""}`);
 }
 
-export async function patchSection(householdUuid: string, sectionKey: string, status: string, reviewerName: string) {
+export async function patchSection(householdUuid: string, sectionKey: string, status: string, _reviewerName: string) {
   return call<Household>(`/households/${householdUuid}/sections/${encodeURIComponent(sectionKey)}`, {
     method: "PATCH",
     role: "reviewer",

@@ -12,13 +12,17 @@ describe("authFetch on 401", () => {
     localStorage.setItem(TOKENS_KEY, JSON.stringify({ accessToken: "old", refreshToken: "r1" }));
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       const auth = (init.headers as Record<string, string>).Authorization;
+
       if (auth === "Bearer old") {
         // Another request refreshed while this one was in flight.
         localStorage.setItem(TOKENS_KEY, JSON.stringify({ accessToken: "new", refreshToken: "r2" }));
+
         return new Response("{}", { status: 401 });
       }
+
       return new Response("[]", { status: 200 });
     });
+
     vi.stubGlobal("fetch", fetchMock);
     vi.resetModules();
     vi.stubEnv("VITE_API_BASE_URL", "http://api.test");

@@ -42,17 +42,17 @@ export function TextInput({
 }) {
   return (
     <input
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      type={type}
-      disabled={disabled}
       autoComplete={type === "password" ? "current-password" : undefined}
       className={
         (className ??
           "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3") +
         (disabled ? " bg-ink-50 text-ink-400" : "")
       }
+      disabled={disabled}
+      placeholder={placeholder}
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
     />
   );
 }
@@ -86,26 +86,26 @@ export function PasswordInput({
   return (
     <div className="relative">
       <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        type={visible ? "text" : "password"}
         autoComplete="current-password"
         className={`${base} pr-11`}
+        placeholder={placeholder}
+        type={visible ? "text" : "password"}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
       />
       <button
-        type="button"
-        onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
         className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400"
+        type="button"
+        onClick={() => setVisible((v) => !v)}
       >
         {visible ? (
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg fill="none" height="19" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="19">
             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
             <circle cx="12" cy="12" r="3" />
           </svg>
         ) : (
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg fill="none" height="19" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="19">
             <path d="M3 3l18 18" />
             <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a13.8 13.8 0 0 1-3.2 4.1M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7a9.9 9.9 0 0 0 4.1-.9" />
             <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
@@ -145,16 +145,16 @@ export function PhoneInput({
 
   return (
     <input
-      type="tel"
-      inputMode="numeric"
       autoComplete="tel"
-      value={display}
-      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
-      placeholder={placeholder}
       className={
         className ??
         "w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
       }
+      inputMode="numeric"
+      placeholder={placeholder}
+      type="tel"
+      value={display}
+      onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 10))}
     />
   );
 }
@@ -179,15 +179,17 @@ export function AutocompleteInput({
   options: string[];
   placeholder?: string;
 }) {
+  // eslint-disable-next-line react-hooks/refs -- stable per-instance id, ref read once; changing it would change the generated ids
   const listId = useRef(`ac-list-${autocompleteIdSeq++}`).current;
+
   return (
     <>
       <input
+        className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
+        list={listId}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        list={listId}
-        className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 tablet:text-sm tablet:py-3"
       />
       <datalist id={listId}>
         {options.map((o) => (
@@ -211,11 +213,11 @@ export function TextArea({
 }) {
   return (
     <textarea
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
+      className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 resize-none"
       placeholder={placeholder}
       rows={rows}
-      className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[13px] text-ink-900 resize-none"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
     />
   );
 }
@@ -234,14 +236,15 @@ export function PillGroup<T extends string>({
     <div className="flex flex-wrap gap-2">
       {options.map((o) => {
         const sel = o.value === value;
+
         return (
           <button
             key={o.value}
-            type="button"
-            onClick={() => onChange(o.value)}
             className={`text-[12.5px] font-semibold rounded-full px-3.5 py-2 border ${
               sel ? "bg-primary text-white border-primary" : "bg-white text-ink-700 border-ink-200"
             }`}
+            type="button"
+            onClick={() => onChange(o.value)}
           >
             {o.label}
           </button>
@@ -265,18 +268,19 @@ export function RadioCardGroup<T extends string>({
     <div className="flex flex-col gap-2 tablet:grid tablet:grid-cols-2 tablet:gap-3">
       {options.map((o) => {
         const sel = o.value === value;
+
         return (
           <button
             key={o.value}
-            type="button"
-            onClick={() => onChange(o.value)}
             className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left ${
               sel ? "bg-primary-tint border-[1.5px] border-primary" : "bg-white border-[1.5px] border-ink-100"
             }`}
+            type="button"
+            onClick={() => onChange(o.value)}
           >
             <div className="flex-1 text-[13.5px] font-semibold text-ink-900">{o.label}</div>
             {sel ? (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A6CBF" strokeWidth="2.4">
+              <svg fill="none" height="18" stroke="#0A6CBF" strokeWidth="2.4" viewBox="0 0 24 24" width="18">
                 <path d="M20 6L9 17l-5-5" />
               </svg>
             ) : (
@@ -308,11 +312,11 @@ export function CheckboxRow({
   return (
     <div>
       <button
-        type="button"
-        onClick={onToggle}
         className={`w-full flex items-center gap-2.5 bg-white border rounded-xl px-3 py-2.5 text-left ${
           checked ? "border-primary" : "border-ink-100"
         }`}
+        type="button"
+        onClick={onToggle}
       >
         <div
           className={`w-[17px] h-[17px] rounded-[5px] border-[1.5px] flex-shrink-0 flex items-center justify-center ${
@@ -320,7 +324,7 @@ export function CheckboxRow({
           }`}
         >
           {checked && (
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3">
+            <svg fill="none" height="11" stroke="#fff" strokeWidth="3" viewBox="0 0 24 24" width="11">
               <path d="M20 6L9 17l-5-5" />
             </svg>
           )}
@@ -329,10 +333,10 @@ export function CheckboxRow({
       </button>
       {checked && note !== undefined && (
         <input
+          className="mt-1.5 w-full box-border border border-ink-200 rounded-[9px] px-2.5 py-2 text-[12.5px] text-ink-900"
+          placeholder={note}
           value={noteValue ?? ""}
           onChange={(e) => onNoteChange?.(e.target.value)}
-          placeholder={note}
-          className="mt-1.5 w-full box-border border border-ink-200 rounded-[9px] px-2.5 py-2 text-[12.5px] text-ink-900"
         />
       )}
     </div>
@@ -381,21 +385,21 @@ export function SearchableSelect({
   return (
     <div className="relative">
       <input
+        className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-base text-ink-900 tablet:py-3 bg-white disabled:bg-ink-50 disabled:text-ink-400"
+        disabled={disabled}
+        placeholder={disabled ? disabledPlaceholder : placeholder}
         value={open ? query : selected?.name ?? ""}
-        onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => {
-          setQuery("");
-          setOpen(true);
-        }}
         onBlur={() => {
           // Delay so a click on an option (onMouseDown below) registers
           // before the list unmounts — a plain onBlur-triggered close
           // would beat the click's onClick handler.
           setTimeout(() => setOpen(false), 120);
         }}
-        disabled={disabled}
-        placeholder={disabled ? disabledPlaceholder : placeholder}
-        className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-base text-ink-900 tablet:py-3 bg-white disabled:bg-ink-50 disabled:text-ink-400"
+        onChange={(e) => setQuery(e.target.value)}
+        onFocus={() => {
+          setQuery("");
+          setOpen(true);
+        }}
       />
       {open && !disabled && (
         <div className="absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-ink-200 rounded-xl shadow-lg py-1">
@@ -405,6 +409,9 @@ export function SearchableSelect({
             filtered.map((o) => (
               <button
                 key={o.code}
+                className={`w-full text-left px-3 py-2.5 text-[13.5px] ${
+                  o.code === value ? "bg-primary-tint text-primary font-semibold" : "text-ink-900"
+                }`}
                 type="button"
                 onMouseDown={(e) => {
                   e.preventDefault();
@@ -412,9 +419,6 @@ export function SearchableSelect({
                   setQuery("");
                   setOpen(false);
                 }}
-                className={`w-full text-left px-3 py-2.5 text-[13.5px] ${
-                  o.code === value ? "bg-primary-tint text-primary font-semibold" : "text-ink-900"
-                }`}
               >
                 {o.name}
               </button>

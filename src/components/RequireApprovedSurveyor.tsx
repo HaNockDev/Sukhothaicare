@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { getProfile, isApproved } from "../lib/authProfile";
-import { hasSession } from "../lib/auth";
+
+import { getProfile, isApproved } from "@/lib/authProfile";
+import { hasSession } from "@/lib/auth";
 
 /**
  * Route guard: everything except /login and /register assumes an approved,
@@ -25,7 +26,9 @@ import { hasSession } from "../lib/auth";
  */
 export function RequireApprovedSurveyor() {
   const profile = getProfile();
-  if (!hasSession()) return <Navigate to="/login" replace />;
-  if (!isApproved(profile)) return <Navigate to="/register" replace />;
+
+  if (!hasSession()) return <Navigate replace to="/login" />;
+  if (!isApproved(profile)) return <Navigate replace to="/register" />;
+
   return <Outlet />;
 }

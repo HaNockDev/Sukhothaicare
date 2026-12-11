@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { getProfile, isReviewer } from "../lib/authProfile";
+
+import { getProfile, isReviewer } from "@/lib/authProfile";
 
 type Tab = "home" | "heatmap" | "approve" | "admin";
 
@@ -60,22 +61,23 @@ export function TabletSidebar({ active }: { active: Tab }) {
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-3 flex flex-col gap-0.5">
         {visibleItems.map((item) => {
           const isActive = item.key === active;
+
           return (
             <button
               key={item.key}
-              onClick={() => navigate(item.to)}
               className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-left ${
                 isActive ? "bg-primary-tint text-primary" : "text-ink-700"
               }`}
+              onClick={() => navigate(item.to)}
             >
               <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
+                className="flex-shrink-0"
                 fill="none"
+                height="19"
                 stroke="currentColor"
                 strokeWidth={isActive ? 2.4 : 2}
-                className="flex-shrink-0"
+                viewBox="0 0 24 24"
+                width="19"
               >
                 {item.icon}
               </svg>
@@ -86,8 +88,8 @@ export function TabletSidebar({ active }: { active: Tab }) {
       </div>
 
       <button
-        onClick={() => navigate("/register")}
         className="flex-shrink-0 flex items-center gap-2.5 px-4 py-3 border-t border-ink-100 text-left"
+        onClick={() => navigate("/register")}
       >
         <div className="w-7 h-7 rounded-full bg-brand flex-shrink-0 flex items-center justify-center text-white text-[11px] font-bold">
           {profile?.firstName?.charAt(0) ?? "?"}

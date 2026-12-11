@@ -1,8 +1,8 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, AutocompleteInput, RadioCardGroup } from "../../components/FormPrimitives";
-import { MemberTabs } from "../../components/MemberTabs";
-import { useDraftStore } from "../../lib/store";
-import { SUKHOTHAI_AREA_HOSPITALS } from "../../data/hospitals";
+import { WizardShell } from "@/components/WizardShell";
+import { Section, AutocompleteInput, RadioCardGroup } from "@/components/FormPrimitives";
+import { MemberTabs } from "@/components/MemberTabs";
+import { useDraftStore } from "@/lib/store";
+import { SUKHOTHAI_AREA_HOSPITALS } from "@/data/hospitals";
 
 const INSURANCE = [
   { value: "gold_card", label: "บัตรทอง (UC)" },
@@ -18,20 +18,20 @@ export default function Member2Medical() {
 
   return (
     <WizardShell
-      title="ข้อมูลสุขภาพ/สิทธิรักษา"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 2/5`}
       backTo="/survey/member/1/info"
-      nextTo="/survey/member/3/risk"
-      nextLabel="ถัดไป"
-      progress={{ current: 2, total: 5 }}
       extra={<MemberTabs />}
+      nextLabel="ถัดไป"
+      nextTo="/survey/member/3/risk"
+      progress={{ current: 2, total: 5 }}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 2/5`}
+      title="ข้อมูลสุขภาพ/สิทธิรักษา"
     >
-      <Section title="โรงพยาบาลที่รักษาประจำ" hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้">
+      <Section hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้" title="โรงพยาบาลที่รักษาประจำ">
         <AutocompleteInput
-          value={m.hospitalName}
-          onChange={(v) => updateActiveMember((x) => ({ ...x, hospitalName: v }))}
           options={SUKHOTHAI_AREA_HOSPITALS}
           placeholder="ชื่อโรงพยาบาล"
+          value={m.hospitalName}
+          onChange={(v) => updateActiveMember((x) => ({ ...x, hospitalName: v }))}
         />
       </Section>
 
@@ -39,7 +39,7 @@ export default function Member2Medical() {
           instead of PillGroup's chips — full-width rows with a radio
           circle, easier to scan and tap than a wrap of small chips when
           there are 5 options. */}
-      <Section title="สิทธิการรักษา" required>
+      <Section required title="สิทธิการรักษา">
         <RadioCardGroup options={INSURANCE as any} value={m.insuranceType as any} onChange={(v) => updateActiveMember((x) => ({ ...x, insuranceType: v }))} />
       </Section>
     </WizardShell>

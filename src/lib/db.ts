@@ -1,5 +1,7 @@
-import Dexie, { type Table } from "dexie";
 import type { Household, AuditLogEntry } from "./types";
+
+import Dexie, { type Table } from "dexie";
+
 import { apiConfigured, syncHouseholds, fetchHouseholds } from "./api";
 
 // A photo taken offline, kept as a Blob until it can be uploaded. `uploaded`
@@ -76,6 +78,7 @@ export async function saveFromServer(h: Household) {
 // never counted as pending and the reviewer pulls can still refresh it.
 export async function saveReviewDecision(h: Household) {
   const syncedAt = h.syncMeta.syncedAt ?? new Date().toISOString();
+
   await db.households.put({ ...h, syncMeta: { ...h.syncMeta, syncedAt } });
 }
 
@@ -90,24 +93,30 @@ const PUSH_CHUNK_SIZE = 25;
 export async function pushPendingHouseholds(): Promise<{ attempted: number; synced: number; error?: string }> {
   if (!navigator.onLine || !apiConfigured) return { attempted: 0, synced: 0 };
   const pending = await db.households.filter((h) => h.syncMeta.syncedAt === null).toArray();
+
   if (pending.length === 0) return { attempted: 0, synced: 0 };
 
   let synced = 0;
   let error: string | undefined;
+
   for (let i = 0; i < pending.length; i += PUSH_CHUNK_SIZE) {
     const chunk = await pushChunk(pending.slice(i, i + PUSH_CHUNK_SIZE));
+
     synced += chunk.synced;
     error ??= chunk.error;
   }
+
   return { attempted: pending.length, synced, ...(error ? { error } : {}) };
 }
 
 async function pushChunk(households: Household[]): Promise<{ synced: number; error?: string }> {
   const sentModifiedAt = new Map(households.map((h) => [h.householdUuid, h.syncMeta.lastModifiedAt]));
   const result = await syncHouseholds(households);
+
   if (!result.ok) return { synced: 0, error: result.error };
 
   let synced = 0;
+
   for (const r of result.data.results) {
     if (r.status === "created" || r.status === "updated") {
       if (!sentModifiedAt.has(r.householdUuid)) continue;
@@ -116,6 +125,7 @@ async function pushChunk(households: Household[]): Promise<{ synced: number; err
       // still the version that was sent.
       await db.transaction("rw", db.households, async () => {
         const cur = await db.households.get(r.householdUuid);
+
         if (!cur) return;
         cur.displayCode = r.displayCode ?? cur.displayCode;
         if (cur.syncMeta.lastModifiedAt === sentModifiedAt.get(r.householdUuid)) {
@@ -126,6 +136,7 @@ async function pushChunk(households: Household[]): Promise<{ synced: number; err
       synced++;
     }
   }
+
   return { synced };
 }
 
@@ -149,33 +160,42 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
   if (!navigator.onLine || !apiConfigured) return { checked: 0, updated: 0 };
   const local = await db.households.toArray();
   const synced = local.filter((h) => h.syncMeta.syncedAt !== null);
+
   if (synced.length === 0) return { checked: 0, updated: 0 };
 
   const result = await fetchHouseholds();
+
   if (!result.ok) return { checked: synced.length, updated: 0, error: result.error };
 
   let updated = 0;
+
   for (const server of result.data) {
     const existing = synced.find((h) => h.householdUuid === server.householdUuid);
+
     if (!existing) continue;
     const changed =
       existing.review.status !== server.review.status ||
       existing.displayCode !== server.displayCode ||
       JSON.stringify(existing.review.sectionStatus) !== JSON.stringify(server.review.sectionStatus);
+
     if (!changed) continue;
     const wrote = await db.transaction("rw", db.households, async () => {
       const cur = await db.households.get(existing.householdUuid);
+
       if (!cur || cur.syncMeta.syncedAt === null) return false;
       await db.households.put({
         ...cur,
         displayCode: server.displayCode ?? cur.displayCode,
         review: { ...cur.review, ...server.review },
       });
+
       return true;
     });
+
     if (!wrote) continue;
     updated++;
   }
+
   return { checked: synced.length, updated };
 }
 
@@ -196,6 +216,7 @@ export async function pullHouseholdReviewUpdates(): Promise<{ checked: number; u
 export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; error?: string }> {
   if (!navigator.onLine || !apiConfigured) return { count: 0 };
   const result = await fetchHouseholds();
+
   if (!result.ok) return { count: 0, error: result.error };
 
   const local = await db.households.toArray();
@@ -203,6 +224,7 @@ export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; e
 
   for (const server of result.data) {
     const existing = localByUuid.get(server.householdUuid);
+
     // A record with local edits not yet pushed (syncMeta.syncedAt === null)
     // is left alone — same rule as pullHouseholdReviewUpdates, so this
     // never clobbers unsynced work. Everything else is a straight upsert
@@ -210,9 +232,11 @@ export async function pullAllHouseholdsForReviewer(): Promise<{ count: number; e
     if (existing && existing.syncMeta.syncedAt === null) continue;
     await db.transaction("rw", db.households, async () => {
       const cur = await db.households.get(server.householdUuid);
+
       if (cur && cur.syncMeta.syncedAt === null) return;
       await db.households.put(server);
     });
   }
+
   return { count: result.data.length };
 }

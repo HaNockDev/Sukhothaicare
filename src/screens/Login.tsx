@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PhoneInput, PasswordInput } from "../components/FormPrimitives";
-import loginLogo from "../assets/login-logo-framed.jpg";
-import { login } from "../lib/auth";
+
+import { PhoneInput, PasswordInput } from "@/components/FormPrimitives";
+import loginLogo from "@/assets/login-logo-framed.jpg";
+import { login } from "@/lib/auth";
 
 /**
  * App entry point. This is the very first screen on a fresh device/browser
@@ -45,24 +46,30 @@ export default function Login() {
 
   const submit = async () => {
     const digits = phone.replace(/\D/g, "");
+
     if (digits.length < 9) {
       setError("กรุณากรอกเบอร์โทรศัพท์ให้ครบ");
+
       return;
     }
     if (!password) {
       setError("กรุณากรอกรหัสผ่าน");
+
       return;
     }
     setError(null);
     setBusy(true);
     const result = await login(phone, password);
+
     setBusy(false);
     if (!result.ok) {
       setError(result.error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่");
+
       return;
     }
     if (result.approved) {
       navigate("/");
+
       return;
     }
     // pending_approval / rejected — Register.tsx shows the right screen.
@@ -80,9 +87,9 @@ export default function Login() {
             which read as wavy noise instead of a clean S. */}
         <svg
           className="lw-wave absolute left-0 w-[200%] opacity-[0.18]"
+          preserveAspectRatio="none"
           style={{ bottom: "-16px", height: "220px", animationDuration: "22s" }}
           viewBox="0 0 880 220"
-          preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -93,9 +100,9 @@ export default function Login() {
         </svg>
         <svg
           className="lw-wave absolute left-0 w-[200%] opacity-[0.14]"
+          preserveAspectRatio="none"
           style={{ bottom: "-10px", height: "170px", animationDuration: "16s", animationDirection: "reverse" }}
           viewBox="0 0 880 170"
-          preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -107,7 +114,7 @@ export default function Login() {
 
         <div className="relative flex flex-col items-center px-6">
           <div className="w-[clamp(180px,48vw,320px)] h-[clamp(180px,48vw,320px)] rounded-[32px] overflow-hidden bg-white shadow-xl">
-            <img src={loginLogo} alt="Sukhothaicare" className="w-full h-full object-cover" />
+            <img alt="Sukhothaicare" className="w-full h-full object-cover" src={loginLogo} />
           </div>
           <div className="text-[14px] text-white/80 font-semibold tracking-wide mt-3">Sukhothaicare</div>
           <div className="text-[22px] font-bold text-white tracking-tight drop-shadow-sm mt-0.5 text-center leading-tight">
@@ -120,9 +127,9 @@ export default function Login() {
             slowly, slowest of the three */}
         <svg
           className="lw-wave absolute left-0 w-[200%]"
+          preserveAspectRatio="none"
           style={{ bottom: "-1px", height: "130px", animationDuration: "30s" }}
           viewBox="0 0 880 130"
-          preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
@@ -142,21 +149,21 @@ export default function Login() {
 
           <div className="flex flex-col gap-3 mb-1">
             <PhoneInput
+              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
+              placeholder="เบอร์โทรศัพท์"
               value={phone}
               onChange={setPhone}
-              placeholder="เบอร์โทรศัพท์"
-              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
             />
             <PasswordInput
+              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
+              placeholder="รหัสผ่าน"
               value={password}
               onChange={setPassword}
-              placeholder="รหัสผ่าน"
-              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
             />
           </div>
 
           <div className="flex justify-end mb-1 mt-2">
-            <button onClick={() => navigate("/forgot-password")} className="text-primary text-[12.5px] font-semibold">
+            <button className="text-primary text-[12.5px] font-semibold" onClick={() => navigate("/forgot-password")}>
               ลืมรหัสผ่าน?
             </button>
           </div>
@@ -164,16 +171,16 @@ export default function Login() {
           {error && <div className="text-[12px] text-danger mb-2 text-center">{error}</div>}
 
           <button
-            onClick={submit}
-            disabled={busy}
             className="w-full bg-primary text-white rounded-full py-3.5 text-[14px] font-bold mt-3 shadow-lg shadow-primary/30 disabled:opacity-60 disabled:shadow-none transition-shadow"
+            disabled={busy}
+            onClick={submit}
           >
             {busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
           </button>
 
           <div className="flex items-center justify-center gap-1.5 mt-5 text-[13px]">
             <span className="text-ink-400">ยังไม่มีบัญชี?</span>
-            <button onClick={() => navigate("/register")} className="text-primary font-bold">
+            <button className="text-primary font-bold" onClick={() => navigate("/register")}>
               ลงทะเบียน
             </button>
           </div>

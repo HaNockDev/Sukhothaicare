@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { getProfile } from "../../lib/authProfile";
-import appLogo from "../../assets/login-logo-framed.jpg";
+
+import { getProfile } from "@/lib/authProfile";
+import appLogo from "@/assets/login-logo-framed.jpg";
 
 /**
  * App bar, redesigned per the attached reference (a blue, rounded-bottom
@@ -41,7 +42,7 @@ export function LargeTitleBar({
     <div className="flex-shrink-0 bg-primary rounded-b-[28px] shadow-lg px-4 pt-4 pb-4 tablet:px-8 tablet:pt-5 tablet:pb-5">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <img src={appLogo} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 shadow-card" />
+          <img alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 shadow-card" src={appLogo} />
           <div className="text-[10.5px] font-semibold text-white/70 tracking-wide truncate">
             Sukhothaicare
           </div>
@@ -52,7 +53,7 @@ export function LargeTitleBar({
             aria-label="การแจ้งเตือน"
             className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg fill="none" height="16" stroke="white" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="16">
               <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 01-3.46 0" />
             </svg>

@@ -13,14 +13,17 @@ export async function countPendingHouseholds(): Promise<number> {
   const households = await db.households.toArray();
   const pending = new Set(households.filter((h) => h.syncMeta.syncedAt === null).map((h) => h.householdUuid));
   const unsentPhotos = await db.photos.where("uploaded").equals(0).toArray();
+
   if (unsentPhotos.length === 0) return pending.size;
 
   const referenced = new Set(households.flatMap((h) => h.photos.map((p) => p.assetId)));
   const draft = (await db.drafts.get(DRAFT_KEY))?.value.draft;
+
   for (const p of draft?.photos ?? []) referenced.add(p.assetId);
   for (const p of unsentPhotos) {
     if (referenced.has("local:" + p.id)) pending.add(p.householdUuid);
   }
+
   return pending.size;
 }
 

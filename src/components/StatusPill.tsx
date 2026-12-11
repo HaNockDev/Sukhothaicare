@@ -21,6 +21,7 @@ const MAP: Record<string, { bg: string; text: string; label: string }> = {
 
 export function StatusPill({ status, unsynced }: { status: string; unsynced?: boolean }) {
   const s = MAP[status] ?? MAP.draft;
+
   return (
     <span className="inline-flex items-center gap-1">
       <span className={`inline-block text-[10.5px] font-bold rounded-full px-2 py-0.5 ${s.bg} ${s.text}`}>
@@ -34,7 +35,7 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
           className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-ink-400"
           title="ยังไม่ได้ sync ขึ้นระบบกลาง"
         >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg fill="none" height="10" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" width="10">
             <path d="M3 3l18 18" />
             <path d="M16 17H6a4 4 0 01-1-7.87A5.5 5.5 0 0115 7a4.5 4.5 0 014.5 4.5c0 .3-.02.6-.06.88" />
           </svg>
@@ -48,5 +49,6 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
 export function RiskDot({ level }: { level: string | null }) {
   if (level === "critical_red") return <span className="w-2.5 h-2.5 rounded-full bg-danger inline-block" />;
   if (level === "high_yellow") return <span className="w-2.5 h-2.5 rounded-full bg-riskHigh inline-block" />;
+
   return <span className="w-2.5 h-2.5 rounded-full bg-white border border-ink-200 inline-block" />;
 }

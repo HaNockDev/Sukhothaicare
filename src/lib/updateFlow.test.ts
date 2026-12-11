@@ -47,9 +47,11 @@ describe("confirmAndUpdate", () => {
     vi.mocked(hasUnsavedDraft).mockReturnValue(true);
     confirmMock.mockReturnValue(true);
     let finishWrite!: () => void;
+
     vi.mocked(flushDraftSave).mockReturnValue(new Promise<void>((r) => (finishWrite = r)));
 
     const done = confirmAndUpdate(updateSW);
+
     await Promise.resolve();
     expect(flushDraftSave).toHaveBeenCalled();
     expect(updateSW).not.toHaveBeenCalled();

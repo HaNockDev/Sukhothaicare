@@ -1,5 +1,7 @@
 import { Section, SearchableSelect } from "./FormPrimitives";
-import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from "../lib/thaiAddress";
+
+import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from "@/lib/thaiAddress";
+
 
 /**
  * Three dependent pickers — จังหวัด → อำเภอ → ตำบล — reading from the
@@ -33,35 +35,36 @@ export function ThaiAddressPicker({
 
   return (
     <div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">
-      <Section title="จังหวัด" required>
+      <Section required title="จังหวัด">
         <SearchableSelect
-          value={provinceCode}
           options={provinces.map((p) => ({ code: p.code, name: p.name }))}
           placeholder="พิมพ์เพื่อค้นหาจังหวัด"
+          value={provinceCode}
           onChange={(code) => onChange({ provinceCode: code, districtCode: null, subdistrictCode: null, postalCode: "" })}
         />
       </Section>
 
-      <Section title="อำเภอ / เขต" required>
+      <Section required title="อำเภอ / เขต">
         <SearchableSelect
-          value={districtCode}
-          options={districts.map((d) => ({ code: d.code, name: d.name }))}
-          placeholder="พิมพ์เพื่อค้นหาอำเภอ"
           disabled={!provinceCode}
           disabledPlaceholder="เลือกจังหวัดก่อน"
+          options={districts.map((d) => ({ code: d.code, name: d.name }))}
+          placeholder="พิมพ์เพื่อค้นหาอำเภอ"
+          value={districtCode}
           onChange={(code) => onChange({ provinceCode, districtCode: code, subdistrictCode: null, postalCode: "" })}
         />
       </Section>
 
-      <Section title="ตำบล / แขวง" required>
+      <Section required title="ตำบล / แขวง">
         <SearchableSelect
-          value={subdistrictCode}
-          options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
-          placeholder="พิมพ์เพื่อค้นหาตำบล"
           disabled={!districtCode}
           disabledPlaceholder="เลือกอำเภอก่อน"
+          options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
+          placeholder="พิมพ์เพื่อค้นหาตำบล"
+          value={subdistrictCode}
           onChange={(code) => {
             const sub = findSubdistrict(provinceCode, districtCode, code);
+
             onChange({ provinceCode, districtCode, subdistrictCode: code, postalCode: sub?.zipcode ?? "" });
           }}
         />

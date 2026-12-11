@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { getProfile, isReviewer } from "../lib/authProfile";
+
+import { getProfile, isReviewer } from "@/lib/authProfile";
 
 type Tab = "home" | "heatmap" | "approve" | "admin" | "account";
 
@@ -68,6 +69,7 @@ export function BottomNav({ active }: { active: Tab }) {
   const visibleTabs = isReviewer(getProfile())
     ? TABS
     : TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
+
   return (
     <div className="tablet:hidden flex-shrink-0 px-3 pt-1 pb-3">
       <div
@@ -76,15 +78,16 @@ export function BottomNav({ active }: { active: Tab }) {
       >
         {visibleTabs.map((t) => {
           const isActive = t.key === active;
+
           return (
             <button
               key={t.key}
-              onClick={() => navigate(t.to)}
               className={`flex flex-col items-center gap-0.5 flex-1 rounded-full py-1.5 ${
                 isActive ? "text-primary bg-primary-tint" : "text-ink-400"
               }`}
+              onClick={() => navigate(t.to)}
             >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg fill="none" height="19" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="19">
                 {t.icon}
               </svg>
               <span className="text-[9px] font-semibold">{t.label}</span>

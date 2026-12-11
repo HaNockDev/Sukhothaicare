@@ -19,9 +19,11 @@ const PROFILE_KEY = "sukhothaicare:surveyorProfile";
 
 // Answers every pushed household as created, and keeps a copy of each payload.
 const payloads: Household[][] = [];
+
 function acceptAll() {
   return async (hs: Household[]) => {
     payloads.push(structuredClone(hs));
+
     return {
       ok: true as const,
       data: { results: hs.map((h) => ({ householdUuid: h.householdUuid, status: "created", displayCode: "SK-1" })) },
@@ -32,23 +34,29 @@ function acceptAll() {
 function deferred() {
   let resolve!: () => void;
   const promise = new Promise<void>((r) => (resolve = r));
+
   return { promise, resolve };
 }
 
 async function pendingHousehold(lastModifiedAt = "2026-01-01T00:00:00Z") {
   const h = emptyHousehold();
+
   h.syncMeta.syncedAt = null;
   h.syncMeta.lastModifiedAt = lastModifiedAt;
   await db.households.put(h);
+
   return h;
 }
 
 async function pendingHouseholdWithPhoto() {
   const h = emptyHousehold();
+
   h.syncMeta.syncedAt = null;
   const assetId = await addLocalPhoto(h.householdUuid, new Blob(["abc"], { type: "image/jpeg" }));
+
   h.photos = [{ assetId, caption: "", takenAt: "2026-01-01T00:00:00Z" }];
   await db.households.put(h);
+
   return { h, assetId };
 }
 
@@ -69,6 +77,7 @@ afterEach(() => {
 describe("syncAll", () => {
   it("1. pushes again after the upload so the server gets the photo's server id", async () => {
     const { h } = await pendingHouseholdWithPhoto();
+
     mockSync.mockImplementation(acceptAll());
     mockUpload.mockResolvedValue({ ok: true, assetId: "srv1" });
 
@@ -78,6 +87,7 @@ describe("syncAll", () => {
     expect(payloads[0][0].photos[0].assetId.startsWith("local:")).toBe(true);
     expect(payloads[1][0].photos[0].assetId).toBe("srv1");
     const stored = (await db.households.get(h.householdUuid))!;
+
     expect(stored.syncMeta.syncedAt).not.toBeNull();
     expect(stored.photos[0].assetId).toBe("srv1");
     expect(result.uploaded).toBe(1);
@@ -88,15 +98,18 @@ describe("syncAll", () => {
     const gate = deferred();
     let inFlight = 0;
     let maxInFlight = 0;
+
     mockSync.mockImplementation(async (hs) => {
       inFlight++;
       maxInFlight = Math.max(maxInFlight, inFlight);
       await gate.promise;
       inFlight--;
+
       return acceptAll()(hs);
     });
 
     const runs = [syncAll(), syncAll(), syncAll()];
+
     await vi.waitFor(() => expect(mockSync).toHaveBeenCalled());
     gate.resolve();
     await Promise.all(runs);
@@ -108,16 +121,21 @@ describe("syncAll", () => {
   it("3. a caller that joins mid-run resolves only after its household is pushed", async () => {
     const h1 = await pendingHousehold();
     const gate = deferred();
+
     mockSync.mockImplementation(async (hs) => {
       if (hs.some((h) => h.householdUuid === h1.householdUuid)) await gate.promise;
+
       return acceptAll()(hs);
     });
 
     const first = syncAll();
+
     await vi.waitFor(() => expect(mockSync).toHaveBeenCalledTimes(1));
     const h2 = emptyHousehold();
+
     await saveHousehold(h2);
     const second = syncAll();
+
     gate.resolve();
     await second;
 
@@ -140,9 +158,11 @@ describe("syncAll", () => {
     mockUpload.mockResolvedValueOnce({ ok: true, assetId: "srv2" });
 
     const first = await syncAll();
+
     expect(mockSync).toHaveBeenCalledTimes(1);
     expect(first.failed).toBe(1);
     const row = (await db.photos.toArray())[0];
+
     expect(row.uploaded).toBe(0);
     expect(row.failed).toBeFalsy();
 
@@ -153,6 +173,7 @@ describe("syncAll", () => {
 
   it("6. swaps a stale local ref before pushing, without uploading again", async () => {
     const h = emptyHousehold();
+
     h.syncMeta.syncedAt = null;
     await db.photos.put({ id: "x", householdUuid: h.householdUuid, blob: new Blob(["x"]), uploaded: 1, serverAssetId: "srv1" });
     h.photos = [{ assetId: "local:x", caption: "", takenAt: "" }];
@@ -168,9 +189,11 @@ describe("syncAll", () => {
   it("7. a failing step does not block the others, and the next run starts fresh", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const h = emptyHousehold();
+
     h.displayCode = "SK-1";
     h.syncMeta.syncedAt = null;
     const assetId = await addLocalPhoto(h.householdUuid, new Blob(["abc"]));
+
     h.photos = [{ assetId, caption: "", takenAt: "" }];
     await db.households.put(h);
     mockSync.mockRejectedValueOnce(new Error("boom"));
@@ -182,6 +205,7 @@ describe("syncAll", () => {
 
     mockSync.mockImplementation(acceptAll());
     const callsBefore = mockSync.mock.calls.length;
+
     await syncAll();
     expect(mockSync.mock.calls.length).toBeGreaterThan(callsBefore);
     expect((await db.households.get(h.householdUuid))!.syncMeta.syncedAt).not.toBeNull();
@@ -191,7 +215,9 @@ describe("syncAll", () => {
     await db.households.bulkPut(
       Array.from({ length: 60 }, () => {
         const h = emptyHousehold();
+
         h.syncMeta.syncedAt = null;
+
         return h;
       })
     );
@@ -215,14 +241,17 @@ describe("syncAll", () => {
   it("10. stops after MAX_PASSES even when every pass re-dirties a record", async () => {
     const h = await pendingHousehold();
     let n = 0;
+
     mockSync.mockImplementation(async (hs) => {
       n++;
       const cur = (await db.households.get(h.householdUuid))!;
+
       await db.households.put({
         ...cur,
         syncMeta: { ...cur.syncMeta, syncedAt: null, lastModifiedAt: `2026-01-0${n + 1}T00:00:00Z` },
       });
       void syncAll();
+
       return acceptAll()(hs);
     });
 

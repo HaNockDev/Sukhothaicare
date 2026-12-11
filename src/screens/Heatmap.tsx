@@ -1,14 +1,16 @@
+import type { RiskLevel } from "@/lib/types";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import L from "leaflet";
+
 import "leaflet/dist/leaflet.css";
 import "leaflet.heat";
-import { db } from "../lib/db";
-import { apiConfigured } from "../lib/api";
-import type { RiskLevel } from "../lib/types";
-import { AppShell } from "../components/AppShell";
-import { LargeTitleBar } from "../components/ios/LargeTitleBar";
-import { SegmentedControl } from "../components/ios/SegmentedControl";
+import { db } from "@/lib/db";
+import { apiConfigured } from "@/lib/api";
+import { AppShell } from "@/components/AppShell";
+import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
+import { SegmentedControl } from "@/components/ios/SegmentedControl";
 
 const SUKHOTHAI_CENTER: [number, number] = [17.0068, 99.8265];
 
@@ -49,6 +51,7 @@ export default function Heatmap() {
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
       setLocationError("อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง");
+
       return;
     }
     setLocating(true);
@@ -57,6 +60,7 @@ export default function Heatmap() {
       (pos) => {
         setLocating(false);
         const { latitude, longitude } = pos.coords;
+
         mapRef.current?.setView([latitude, longitude], 15);
         if (meMarkerRef.current) {
           meMarkerRef.current.setLatLng([latitude, longitude]);
@@ -84,16 +88,17 @@ export default function Heatmap() {
     );
   };
 
-  const localHouseholds = useLiveQuery(() => db.households.toArray(), []) ?? [];
+  const liveHouseholds = useLiveQuery(() => db.households.toArray(), []);
 
   const localPoints = useMemo(() => {
-    return localHouseholds
+    return (liveHouseholds ?? [])
       .filter((h) => h.location.lat != null && h.location.lng != null)
       .map((h) => {
         const intensity = h.members.reduce((sum, m) => sum + (RISK_WEIGHT[m.riskLevel ?? "unset"] ?? RISK_WEIGHT.unset), 0);
+
         return { lat: h.location.lat as number, lng: h.location.lng as number, intensity, memberCount: h.members.length, displayCode: h.displayCode };
       });
-  }, [localHouseholds]);
+  }, [liveHouseholds]);
 
   // Pulls the public, PDPA-filtered feed from the test backend (docs/API.md
   // §7) — only meaningful once a few households have been synced + approved
@@ -101,6 +106,7 @@ export default function Heatmap() {
   useEffect(() => {
     if (!showServerApproved || !apiConfigured) return;
     const base = import.meta.env.VITE_API_BASE_URL as string;
+
     fetch(`${base}/map/vulnerable-households.geojson`)
       .then((r) => r.json())
       .then((geo) => {
@@ -126,6 +132,7 @@ export default function Heatmap() {
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
     const map = L.map(mapElRef.current).setView(SUKHOTHAI_CENTER, 12);
+
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       // CORS, so the service worker caches a readable 200 (see PinMap.tsx).
@@ -133,6 +140,7 @@ export default function Heatmap() {
     }).addTo(map);
     mapRef.current = map;
     markersRef.current = L.layerGroup().addTo(map);
+
     return () => {
       map.remove();
       mapRef.current = null;
@@ -142,6 +150,7 @@ export default function Heatmap() {
   // redraw heat layer + markers whenever the active dataset changes
   useEffect(() => {
     const map = mapRef.current;
+
     if (!map) return;
 
     if (heatLayerRef.current) {
@@ -168,8 +177,8 @@ export default function Heatmap() {
     <AppShell active="heatmap">
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
         <LargeTitleBar
-          title="แผนที่ความหนาแน่น"
           subtitle={`${activePoints.length} ครัวเรือน · น้ำหนักจุดตามระดับความเสี่ยง + จำนวนสมาชิก`}
+          title="แผนที่ความหนาแน่น"
         />
 
         <div className="flex-shrink-0 px-4 py-2.5 tablet:px-8">
@@ -195,13 +204,13 @@ export default function Heatmap() {
         <div className="flex-1 min-h-0 relative">
           <div ref={mapElRef} className="absolute inset-0" />
           <button
-            type="button"
-            onClick={useCurrentLocation}
-            disabled={locating}
             aria-label="ใช้ตำแหน่งปัจจุบัน"
             className="absolute bottom-4 right-4 z-[1000] w-11 h-11 rounded-full bg-white shadow-lg border border-ink-100 flex items-center justify-center text-primary disabled:opacity-60"
+            disabled={locating}
+            type="button"
+            onClick={useCurrentLocation}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg fill="none" height="20" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="20">
               <circle cx="12" cy="12" r="3" />
               <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
             </svg>

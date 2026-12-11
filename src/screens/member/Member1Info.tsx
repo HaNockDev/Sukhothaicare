@@ -1,8 +1,8 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, TextInput, AutocompleteInput, CheckboxRow } from "../../components/FormPrimitives";
-import { MemberTabs } from "../../components/MemberTabs";
-import { useDraftStore } from "../../lib/store";
-import { PERSON_PREFIXES } from "../../data/personPrefixes";
+import { WizardShell } from "@/components/WizardShell";
+import { Section, TextInput, AutocompleteInput, CheckboxRow } from "@/components/FormPrimitives";
+import { MemberTabs } from "@/components/MemberTabs";
+import { useDraftStore } from "@/lib/store";
+import { PERSON_PREFIXES } from "@/data/personPrefixes";
 
 export default function Member1Info() {
   const { draft, activeMemberIndex, updateActiveMember } = useDraftStore();
@@ -10,30 +10,30 @@ export default function Member1Info() {
 
   return (
     <WizardShell
-      title="ข้อมูลผู้เปราะบาง"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 1/5`}
       backTo="/survey/go-bag"
-      nextTo="/survey/member/2/medical"
-      nextLabel="ถัดไป"
-      progress={{ current: 1, total: 5 }}
       extra={<MemberTabs />}
+      nextLabel="ถัดไป"
+      nextTo="/survey/member/2/medical"
+      progress={{ current: 1, total: 5 }}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 1/5`}
+      title="ข้อมูลผู้เปราะบาง"
     >
-      <Section title="คำนำหน้าชื่อ" hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้">
+      <Section hint="พิมพ์เพื่อค้นหา หรือระบุชื่ออื่นเองได้" title="คำนำหน้าชื่อ">
         <AutocompleteInput
-          value={m.prefix}
-          onChange={(v) => updateActiveMember((x) => ({ ...x, prefix: v }))}
           options={PERSON_PREFIXES}
           placeholder="เช่น นาย, นาง, เด็กชาย"
+          value={m.prefix}
+          onChange={(v) => updateActiveMember((x) => ({ ...x, prefix: v }))}
         />
       </Section>
 
       {/* Item 6: first/last name stored separately instead of one free-text name field */}
       <div className="grid grid-cols-2 gap-3">
-        <Section title="ชื่อ" required>
-          <TextInput value={m.firstName} onChange={(v) => updateActiveMember((x) => ({ ...x, firstName: v }))} placeholder="ชื่อ" />
+        <Section required title="ชื่อ">
+          <TextInput placeholder="ชื่อ" value={m.firstName} onChange={(v) => updateActiveMember((x) => ({ ...x, firstName: v }))} />
         </Section>
-        <Section title="นามสกุล" required>
-          <TextInput value={m.lastName} onChange={(v) => updateActiveMember((x) => ({ ...x, lastName: v }))} placeholder="นามสกุล" />
+        <Section required title="นามสกุล">
+          <TextInput placeholder="นามสกุล" value={m.lastName} onChange={(v) => updateActiveMember((x) => ({ ...x, lastName: v }))} />
         </Section>
       </div>
 
@@ -41,14 +41,14 @@ export default function Member1Info() {
           household-level choice made once everyone's entered (see
           StepCaregivers.tsx, after the member steps), since a caregiver is
           usually one of the people already listed in this same household. */}
-      <Section title="ช่องทางติดต่อผู้เปราะบางเอง" hint="เบอร์โทร หรือ LINE ID (ถ้ามี)">
+      <Section hint="เบอร์โทร หรือ LINE ID (ถ้ามี)" title="ช่องทางติดต่อผู้เปราะบางเอง">
         <TextInput value={m.memberContact} onChange={(v) => updateActiveMember((x) => ({ ...x, memberContact: v }))} />
       </Section>
 
       <div className="bg-primary-tint border border-primary/20 rounded-xl p-3">
         <CheckboxRow
-          label="ได้รับความยินยอม (PDPA) ในการเก็บข้อมูลสุขภาพ/สภาพจิตใจของผู้เปราะบางรายนี้แล้ว"
           checked={m.healthDataConsent}
+          label="ได้รับความยินยอม (PDPA) ในการเก็บข้อมูลสุขภาพ/สภาพจิตใจของผู้เปราะบางรายนี้แล้ว"
           onToggle={() => updateActiveMember((x) => ({ ...x, healthDataConsent: !x.healthDataConsent }))}
         />
       </div>

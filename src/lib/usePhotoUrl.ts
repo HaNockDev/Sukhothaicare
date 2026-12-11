@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import { fetchPhotoBlob } from "./api";
 import { getLocalPhoto } from "./photos";
 
@@ -10,14 +11,18 @@ export function usePhotoUrl(assetId: string, householdUuid: string): string | nu
   useEffect(() => {
     let revoked = false;
     let objectUrl: string | null = null;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the preview when the asset changes; behaviour kept as is
     setUrl(null);
     if (assetId.startsWith("blob:")) return;
     const load = assetId.startsWith("local:") ? getLocalPhoto(assetId) : fetchPhotoBlob(householdUuid, assetId);
+
     load.then((blob) => {
       if (!blob || revoked) return;
       objectUrl = URL.createObjectURL(blob);
       setUrl(objectUrl);
     });
+
     return () => {
       revoked = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);

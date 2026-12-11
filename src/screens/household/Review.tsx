@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { WizardHeader } from "../../components/WizardHeader";
-import { useDraftStore } from "../../lib/store";
-import { saveHousehold, logChange } from "../../lib/db";
-import { syncAll } from "../../lib/sync";
-import { StatusPill, RiskDot } from "../../components/StatusPill";
-import { memberFullName, surveyorFullName, householdCaregiverNames } from "../../lib/types";
+
+import { WizardHeader } from "@/components/WizardHeader";
+import { useDraftStore } from "@/lib/store";
+import { saveHousehold, logChange } from "@/lib/db";
+import { syncAll } from "@/lib/sync";
+import { StatusPill, RiskDot } from "@/components/StatusPill";
+import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/lib/types";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -20,7 +21,7 @@ function Card({ title, onEdit, children }: { title: string; onEdit: () => void; 
     <div className="bg-white rounded-xl shadow-card p-3.5">
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[12.5px] font-bold text-ink-900">{title}</span>
-        <button onClick={onEdit} className="text-[11.5px] font-semibold text-primary">
+        <button className="text-[11.5px] font-semibold text-primary" onClick={onEdit}>
           แก้ไข
         </button>
       </div>
@@ -35,6 +36,7 @@ export default function Review() {
 
   const submit = async () => {
     const h = { ...draft, review: { ...draft.review, status: "submitted" as const } };
+
     await saveHousehold(h);
     await logChange({
       householdUuid: h.householdUuid,
@@ -52,7 +54,7 @@ export default function Review() {
 
   return (
     <div className="h-full flex flex-col bg-ink-50">
-      <WizardHeader title="ตรวจทานก่อนบันทึก" subtitle="ขั้นสุดท้าย" backTo="/survey/photo" />
+      <WizardHeader backTo="/survey/photo" subtitle="ขั้นสุดท้าย" title="ตรวจทานก่อนบันทึก" />
       <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-3 tablet:max-w-xl tablet:mx-auto">
           {/* ผู้สำรวจ info comes from the logged-in account (see Main.tsx's
@@ -91,13 +93,13 @@ export default function Review() {
           </Card>
 
           <div className="flex items-center gap-2 text-[11.5px] text-ink-400 justify-center py-2">
-            <StatusPill status="draft" /> จะเปลี่ยนเป็น "รอตรวจสอบ" หลังกดบันทึก (ซิงก์ขึ้นระบบกลางให้อัตโนมัติ)
+            <StatusPill status="draft" /> จะเปลี่ยนเป็น &quot;รอตรวจสอบ&quot; หลังกดบันทึก (ซิงก์ขึ้นระบบกลางให้อัตโนมัติ)
           </div>
         </div>
       </div>
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
         <div className="tablet:max-w-xl tablet:mx-auto">
-          <button onClick={submit} className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold">
+          <button className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold" onClick={submit}>
             บันทึกข้อมูลครัวเรือนนี้
           </button>
         </div>

@@ -1,4 +1,4 @@
-import { getProfile, isReviewer } from "../lib/authProfile";
+import { getProfile, isReviewer } from "@/lib/authProfile";
 
 /**
  * Item 2: "ควรมีการบอกว่ากำลังเข้ามาในสิทธิ์ของอะไร" — a small, always-visible
@@ -10,6 +10,7 @@ import { getProfile, isReviewer } from "../lib/authProfile";
  */
 export function RoleBadge() {
   const reviewer = isReviewer(getProfile());
+
   return (
     <div
       className={`flex items-center gap-1 flex-shrink-0 rounded-full px-1.5 py-1 border ${

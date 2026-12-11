@@ -20,6 +20,7 @@ function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }
       onPick(e.latlng.lat, e.latlng.lng);
     },
   });
+
   return null;
 }
 
@@ -38,11 +39,13 @@ function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }
  */
 function RecenterOnChange({ lat, lng }: { lat: number | null; lng: number | null }) {
   const map = useMap();
+
   useEffect(() => {
     if (lat !== null && lng !== null) {
       map.setView([lat, lng], Math.max(map.getZoom(), 16));
     }
   }, [lat, lng, map]);
+
   return null;
 }
 
@@ -64,18 +67,18 @@ export function PinMap({
 
   return (
     <div className="rounded-xl overflow-hidden border border-ink-200" style={{ height: 240 }}>
-      <MapContainer center={center} zoom={14} style={{ height: "100%", width: "100%" }}>
+      <MapContainer center={center} style={{ height: "100%", width: "100%" }} zoom={14}>
         {/* CORS tile requests (OSM allows any origin) give the service worker
             a readable 200 to cache instead of an opaque response, which
             browsers count as several MB of quota each. */}
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           crossOrigin="anonymous"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onPick={onPick} />
         <RecenterOnChange lat={lat} lng={lng} />
-        {lat !== null && lng !== null && <Marker position={[lat, lng]} icon={icon} />}
+        {lat !== null && lng !== null && <Marker icon={icon} position={[lat, lng]} />}
       </MapContainer>
     </div>
   );

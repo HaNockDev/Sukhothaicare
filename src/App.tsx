@@ -1,5 +1,6 @@
 import { useEffect, useReducer, type ReactNode } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
+
 import { useDraftStore } from "./lib/store";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "./lib/db";
 import { syncAll } from "./lib/sync";
@@ -58,6 +59,7 @@ export default function App({ banner }: { banner?: ReactNode }) {
         if (isReviewer(getProfile())) pullAllHouseholdsForReviewer();
       });
     };
+
     syncThenPull();
     window.addEventListener("online", syncThenPull);
 
@@ -103,29 +105,29 @@ export default function App({ banner }: { banner?: ReactNode }) {
       <div className="flex-1 min-h-0">
         <HashRouter>
           <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/register" element={<Register />} />
+            <Route element={<Login />} path="/login" />
+            <Route element={<ForgotPassword />} path="/forgot-password" />
+            <Route element={<Register />} path="/register" />
 
             {/* Everything else needs a logged-in, approved surveyor — see
                 RequireApprovedSurveyor, which redirects to /login or
                 /register as appropriate. */}
             <Route element={<RequireApprovedSurveyor />}>
-              <Route path="/" element={<Main />} />
-              <Route path="/heatmap" element={<Heatmap />} />
+              <Route element={<Main />} path="/" />
+              <Route element={<Heatmap />} path="/heatmap" />
 
-              <Route path="/survey/pin" element={<Step2Pin />} />
-              <Route path="/survey/house-type" element={<Step3HouseType />} />
-              <Route path="/survey/go-bag" element={<Step4GoBag />} />
-              <Route path="/survey/caregivers" element={<StepCaregivers />} />
-              <Route path="/survey/photo" element={<Step5Photo />} />
-              <Route path="/survey/review" element={<Review />} />
+              <Route element={<Step2Pin />} path="/survey/pin" />
+              <Route element={<Step3HouseType />} path="/survey/house-type" />
+              <Route element={<Step4GoBag />} path="/survey/go-bag" />
+              <Route element={<StepCaregivers />} path="/survey/caregivers" />
+              <Route element={<Step5Photo />} path="/survey/photo" />
+              <Route element={<Review />} path="/survey/review" />
 
-              <Route path="/survey/member/1/info" element={<Member1Info />} />
-              <Route path="/survey/member/2/medical" element={<Member2Medical />} />
-              <Route path="/survey/member/3/risk" element={<Member3Risk />} />
-              <Route path="/survey/member/4/evac" element={<Member4Evac />} />
-              <Route path="/survey/member/5/mood" element={<Member5Mood />} />
+              <Route element={<Member1Info />} path="/survey/member/1/info" />
+              <Route element={<Member2Medical />} path="/survey/member/2/medical" />
+              <Route element={<Member3Risk />} path="/survey/member/3/risk" />
+              <Route element={<Member4Evac />} path="/survey/member/4/evac" />
+              <Route element={<Member5Mood />} path="/survey/member/5/mood" />
 
               {/* NOT reviewer-only: this is also every surveyor's only way to
                   view/edit a household's own data after the initial survey
@@ -135,7 +137,7 @@ export default function App({ banner }: { banner?: ReactNode }) {
                   screen. Making this reviewer-only blocked surveyors from
                   reaching their own households at all, which broke the
                   "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep. */}
-              <Route path="/approve/:id" element={<ApproveDetail />} />
+              <Route element={<ApproveDetail />} path="/approve/:id" />
             </Route>
 
             {/* Reviewer-only: approving/rejecting a submitted household (or a
@@ -151,8 +153,8 @@ export default function App({ banner }: { banner?: ReactNode }) {
                 one specific household only through their own home list,
                 never this shared queue. */}
             <Route element={<RequireReviewer />}>
-              <Route path="/approve" element={<ApproveList />} />
-              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route element={<ApproveList />} path="/approve" />
+              <Route element={<AdminUsers />} path="/admin/users" />
             </Route>
           </Routes>
         </HashRouter>

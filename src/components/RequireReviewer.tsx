@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { getProfile, isApproved, isReviewer } from "../lib/authProfile";
-import { hasSession } from "../lib/auth";
+
+import { getProfile, isApproved, isReviewer } from "@/lib/authProfile";
+import { hasSession } from "@/lib/auth";
 
 /**
  * Route guard for /admin/* — approving/rejecting other people's
@@ -25,8 +26,10 @@ import { hasSession } from "../lib/auth";
  */
 export function RequireReviewer() {
   const profile = getProfile();
-  if (!hasSession()) return <Navigate to="/login" replace />;
-  if (!isApproved(profile)) return <Navigate to="/register" replace />;
-  if (!isReviewer(profile)) return <Navigate to="/" replace />;
+
+  if (!hasSession()) return <Navigate replace to="/login" />;
+  if (!isApproved(profile)) return <Navigate replace to="/register" />;
+  if (!isReviewer(profile)) return <Navigate replace to="/" />;
+
   return <Outlet />;
 }

@@ -3,6 +3,7 @@ import { beforeEach } from "vitest";
 
 function createStorage(): Storage {
   const map = new Map<string, string>();
+
   return {
     get length() {
       return map.size;

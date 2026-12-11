@@ -46,6 +46,7 @@ const KEY = "sukhothaicare:surveyorProfile";
 
 export function getProfile(): SurveyorProfile | null {
   const raw = localStorage.getItem(KEY);
+
   if (!raw) return null;
   try {
     return JSON.parse(raw) as SurveyorProfile;

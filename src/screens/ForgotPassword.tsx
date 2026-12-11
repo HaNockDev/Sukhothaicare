@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PhoneInput, TextInput, PasswordInput } from "../components/FormPrimitives";
-import { forgotPassword, resetPassword } from "../lib/auth";
+
+import { PhoneInput, TextInput, PasswordInput } from "@/components/FormPrimitives";
+import { forgotPassword, resetPassword } from "@/lib/auth";
 
 /**
  * Two-step "ลืมรหัสผ่าน" flow against the real backend (see
@@ -33,8 +34,10 @@ export default function ForgotPassword() {
 
   const submitPhone = async () => {
     const digits = phone.replace(/\D/g, "");
+
     if (digits.length < 9) {
       setError("กรุณากรอกเบอร์โทรศัพท์ให้ครบ");
+
       return;
     }
     setError(null);
@@ -48,22 +51,27 @@ export default function ForgotPassword() {
   const submitReset = async () => {
     if (!/^\d{6}$/.test(code.trim())) {
       setError("กรุณากรอกรหัส 6 หลักจากอีเมล");
+
       return;
     }
     if (newPassword.length < 8) {
       setError("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร");
+
       return;
     }
     if (newPassword !== newPasswordConfirm) {
       setError("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+
       return;
     }
     setError(null);
     setBusy(true);
     const result = await resetPassword(phone, code.trim(), newPassword);
+
     setBusy(false);
     if (!result.ok) {
       setError(result.error.message || "เปลี่ยนรหัสผ่านไม่สำเร็จ รหัสอาจไม่ถูกต้องหรือหมดอายุ");
+
       return;
     }
     navigate("/login");
@@ -87,9 +95,9 @@ export default function ForgotPassword() {
               <PhoneInput value={phone} onChange={setPhone} />
             </div>
             <button
-              onClick={submitPhone}
-              disabled={busy}
               className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold disabled:opacity-60"
+              disabled={busy}
+              onClick={submitPhone}
             >
               {busy ? "กำลังส่ง..." : "ส่งรหัสไปยังอีเมล"}
             </button>
@@ -98,20 +106,20 @@ export default function ForgotPassword() {
           <>
             <div className="flex flex-col gap-1.5 mb-3">
               <div className="text-[13px] font-bold text-ink-900">รหัส 6 หลักจากอีเมล</div>
-              <TextInput value={code} onChange={setCode} placeholder="000000" />
+              <TextInput placeholder="000000" value={code} onChange={setCode} />
             </div>
             <div className="flex flex-col gap-1.5 mb-3">
               <div className="text-[13px] font-bold text-ink-900">รหัสผ่านใหม่</div>
-              <PasswordInput value={newPassword} onChange={setNewPassword} placeholder="อย่างน้อย 8 ตัวอักษร" />
+              <PasswordInput placeholder="อย่างน้อย 8 ตัวอักษร" value={newPassword} onChange={setNewPassword} />
             </div>
             <div className="flex flex-col gap-1.5 mb-4">
               <div className="text-[13px] font-bold text-ink-900">ยืนยันรหัสผ่านใหม่</div>
-              <PasswordInput value={newPasswordConfirm} onChange={setNewPasswordConfirm} placeholder="กรอกอีกครั้ง" />
+              <PasswordInput placeholder="กรอกอีกครั้ง" value={newPasswordConfirm} onChange={setNewPasswordConfirm} />
             </div>
             <button
-              onClick={submitReset}
-              disabled={busy}
               className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold disabled:opacity-60"
+              disabled={busy}
+              onClick={submitReset}
             >
               {busy ? "กำลังบันทึก..." : "ตั้งรหัสผ่านใหม่"}
             </button>
@@ -119,7 +127,7 @@ export default function ForgotPassword() {
         )}
 
         <div className="flex items-center justify-center mt-5 text-[13px]">
-          <button onClick={() => navigate("/login")} className="text-primary font-bold">
+          <button className="text-primary font-bold" onClick={() => navigate("/login")}>
             กลับไปหน้าเข้าสู่ระบบ
           </button>
         </div>

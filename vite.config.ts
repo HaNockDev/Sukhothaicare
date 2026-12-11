@@ -1,9 +1,12 @@
+import path from "node:path";
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 // SukhothaiCare อสม. Survey App — offline-first PWA, responsive mobile + tablet/iPad.
 export default defineConfig({
+  resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   plugins: [
     react(),
     VitePWA({

@@ -1,5 +1,6 @@
-import { db } from "./db";
 import type { Household } from "./types";
+
+import { db } from "./db";
 
 export const DRAFT_KEY = "current";
 

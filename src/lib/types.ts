@@ -182,12 +182,14 @@ export function caregiverFullName(c: Pick<Caregiver, "firstName" | "lastName">):
  */
 export function householdTitle(h: Pick<Household, "displayCode" | "addressText">): string {
   const where = h.addressText.trim() || "(ยังไม่ระบุที่อยู่)";
+
   return h.displayCode ? `${h.displayCode} · ${where}` : where;
 }
 
 export function householdSubtitle(h: Pick<Household, "members">): string {
   const head = h.members[0] ? memberFullName(h.members[0]) : "";
   const count = `${h.members.length} คนในครัวเรือน`;
+
   return head ? `${head} · ${count}` : count;
 }
 
@@ -198,6 +200,7 @@ export function householdRiskLevel(h: Pick<Household, "members">): RiskLevel | n
   if (h.members.some((m) => m.riskLevel === "critical_red")) return "critical_red";
   if (h.members.some((m) => m.riskLevel === "high_yellow")) return "high_yellow";
   if (h.members.some((m) => m.riskLevel === "low_white")) return "low_white";
+
   return null;
 }
 
@@ -206,6 +209,7 @@ export function householdRiskLevel(h: Pick<Household, "members">): RiskLevel | n
  * field's comment). */
 export function householdCaregiverNames(h: Pick<Household, "caregivers">): string {
   const names = h.caregivers.map((c) => caregiverFullName(c) || "(ไม่ระบุชื่อ)");
+
   return names.length ? names.join(", ") : "ยังไม่ได้เพิ่มผู้ดูแล";
 }
 
@@ -237,8 +241,10 @@ export function householdDerivedReviewStatus(
 ): "approved" | "rejected" | "pending_review" {
   if (members.length === 0) return "pending_review";
   const statuses = members.map((m) => sectionStatus[memberSectionKey(m.memberId)] ?? "pending");
+
   if (statuses.some((s) => s === "rejected")) return "rejected";
   if (statuses.every((s) => s === "approved")) return "approved";
+
   return "pending_review";
 }
 
@@ -270,6 +276,7 @@ export function emptyCaregiver(): Caregiver {
 
 export function emptyHousehold(): Household {
   const now = new Date().toISOString();
+
   return {
     householdUuid: crypto.randomUUID(),
     displayCode: null,

@@ -1,8 +1,9 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, CheckboxRow, RadioCardGroup } from "../../components/FormPrimitives";
-import { MemberTabs } from "../../components/MemberTabs";
-import { useDraftStore } from "../../lib/store";
-import type { MoodCategory } from "../../lib/types";
+import type { MoodCategory } from "@/lib/types";
+
+import { WizardShell } from "@/components/WizardShell";
+import { Section, CheckboxRow, RadioCardGroup } from "@/components/FormPrimitives";
+import { MemberTabs } from "@/components/MemberTabs";
+import { useDraftStore } from "@/lib/store";
 
 const CATEGORIES: { value: MoodCategory; label: string }[] = [
   { value: "normal", label: "ปกติ ไม่พบความเครียดผิดปกติ" },
@@ -24,18 +25,18 @@ export default function Member5Mood() {
 
   return (
     <WizardShell
-      title="การคัดกรองสุขภาพจิต"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 5/5`}
       backTo="/survey/member/4/evac"
-      nextTo="/survey/caregivers"
-      nextLabel="ถัดไป: ผู้ดูแล"
-      progress={{ current: 5, total: 5 }}
       extra={<MemberTabs />}
+      nextLabel="ถัดไป: ผู้ดูแล"
+      nextTo="/survey/caregivers"
+      progress={{ current: 5, total: 5 }}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 5/5`}
+      title="การคัดกรองสุขภาพจิต"
     >
       <div className="bg-primary-tint border border-primary/20 rounded-xl p-3">
         <CheckboxRow
-          label="ได้รับความยินยอมจากผู้เปราะบาง/ผู้ดูแล ในการประเมินและบันทึกข้อมูลสุขภาพจิตโดยเฉพาะ (PDPA)"
           checked={m.mood.consentGiven}
+          label="ได้รับความยินยอมจากผู้เปราะบาง/ผู้ดูแล ในการประเมินและบันทึกข้อมูลสุขภาพจิตโดยเฉพาะ (PDPA)"
           onToggle={() =>
             updateActiveMember((x) => ({
               ...x,
@@ -46,7 +47,7 @@ export default function Member5Mood() {
       </div>
 
       {m.mood.consentGiven ? (
-        <Section title="ผลการสังเกต/คัดกรองเบื้องต้น" required>
+        <Section required title="ผลการสังเกต/คัดกรองเบื้องต้น">
           <RadioCardGroup
             options={CATEGORIES}
             value={m.mood.category}

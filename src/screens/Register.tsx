@@ -1,14 +1,16 @@
+import type { SurveyorRole } from "@/lib/types";
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Section, TextInput, PhoneInput, RadioCardGroup, PillGroup, PasswordInput } from "../components/FormPrimitives";
-import { ThaiAddressPicker } from "../components/ThaiAddressPicker";
-import { SURVEYOR_ROLES } from "../lib/roles";
-import { NAME_PREFIXES, type NamePrefix } from "../lib/namePrefixes";
-import { findSubdistrict } from "../lib/thaiAddress";
-import { getProfile, clearProfile, type SurveyorProfile } from "../lib/authProfile";
-import { register, updateProfile } from "../lib/auth";
-import { confirmAndLogout } from "../lib/logoutFlow";
-import type { SurveyorRole } from "../lib/types";
+
+import { Section, TextInput, PhoneInput, RadioCardGroup, PillGroup, PasswordInput } from "@/components/FormPrimitives";
+import { ThaiAddressPicker } from "@/components/ThaiAddressPicker";
+import { SURVEYOR_ROLES } from "@/lib/roles";
+import { NAME_PREFIXES, type NamePrefix } from "@/lib/namePrefixes";
+import { findSubdistrict } from "@/lib/thaiAddress";
+import { getProfile, clearProfile, type SurveyorProfile } from "@/lib/authProfile";
+import { register, updateProfile } from "@/lib/auth";
+import { confirmAndLogout } from "@/lib/logoutFlow";
 
 /**
  * Register / account-status screen. One route (/register), three views
@@ -101,6 +103,7 @@ export default function Register() {
   const saveProfileEdit = async () => {
     if (!editPrefix || !editFirstName.trim() || !editLastName.trim() || !editRole) {
       setEditError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล และเลือกประเภทผู้สำรวจให้ครบ");
+
       return;
     }
     setEditError(null);
@@ -119,9 +122,11 @@ export default function Register() {
       role: editRole,
       roleOtherText: editRoleOtherText,
     });
+
     setEditBusy(false);
     if (!result.ok) {
       setEditError(result.error.message || "บันทึกไม่สำเร็จ กรุณาลองใหม่");
+
       return;
     }
     setProfile(getProfile());
@@ -131,18 +136,22 @@ export default function Register() {
   const submit = async () => {
     if (!prefix || !firstName.trim() || !lastName.trim() || !phone || !role) {
       setError("กรุณากรอกคำนำหน้าชื่อ ชื่อ นามสกุล เบอร์โทร และเลือกประเภทผู้สำรวจให้ครบ");
+
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("กรุณากรอกอีเมลให้ถูกต้อง (ใช้สำหรับกู้คืนรหัสผ่านหากลืม)");
+
       return;
     }
     if (password.length < 8) {
       setError("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+
       return;
     }
     if (password !== passwordConfirm) {
       setError("รหัสผ่านทั้งสองช่องไม่ตรงกัน");
+
       return;
     }
     setError(null);
@@ -164,9 +173,11 @@ export default function Register() {
       role,
       roleOtherText,
     });
+
     setBusy(false);
     if (!result.ok) {
       setError(result.error.message || "ลงทะเบียนไม่สำเร็จ กรุณาลองใหม่");
+
       return;
     }
     setProfile(getProfile());
@@ -200,6 +211,7 @@ export default function Register() {
   const addressLabel = (p: SurveyorProfile) => {
     const sub = findSubdistrict(p.provinceCode, p.districtCode, p.subdistrictCode);
     const parts = [p.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean);
+
     return parts.length ? parts.join(" ") : "—";
   };
 
@@ -220,39 +232,39 @@ export default function Register() {
           </div>
           <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
             <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
-              <Section title="คำนำหน้าชื่อ" required>
+              <Section required title="คำนำหน้าชื่อ">
                 <PillGroup options={NAME_PREFIXES} value={editPrefix} onChange={setEditPrefix} />
                 {editPrefix === "other" && (
                   <div className="mt-2">
-                    <TextInput value={editPrefixOtherText} onChange={setEditPrefixOtherText} placeholder="ระบุคำนำหน้าชื่อ" />
+                    <TextInput placeholder="ระบุคำนำหน้าชื่อ" value={editPrefixOtherText} onChange={setEditPrefixOtherText} />
                   </div>
                 )}
               </Section>
 
               <div className="grid grid-cols-2 gap-3">
-                <Section title="ชื่อ" required>
-                  <TextInput value={editFirstName} onChange={setEditFirstName} placeholder="ชื่อ" />
+                <Section required title="ชื่อ">
+                  <TextInput placeholder="ชื่อ" value={editFirstName} onChange={setEditFirstName} />
                 </Section>
-                <Section title="นามสกุล" required>
-                  <TextInput value={editLastName} onChange={setEditLastName} placeholder="นามสกุล" />
+                <Section required title="นามสกุล">
+                  <TextInput placeholder="นามสกุล" value={editLastName} onChange={setEditLastName} />
                 </Section>
               </div>
 
-              <Section title="เบอร์โทรศัพท์" hint="แก้ไขเบอร์โทรไม่ได้ที่นี่ เพราะใช้เป็นบัญชีเข้าสู่ระบบ — ติดต่อแอดมินหากต้องเปลี่ยน">
-                <TextInput value={profile.phone} onChange={() => undefined} disabled />
+              <Section hint="แก้ไขเบอร์โทรไม่ได้ที่นี่ เพราะใช้เป็นบัญชีเข้าสู่ระบบ — ติดต่อแอดมินหากต้องเปลี่ยน" title="เบอร์โทรศัพท์">
+                <TextInput disabled value={profile.phone} onChange={() => undefined} />
               </Section>
 
               <Section title="LINE ID">
-                <TextInput value={editLineId} onChange={setEditLineId} placeholder="ถ้ามี" />
+                <TextInput placeholder="ถ้ามี" value={editLineId} onChange={setEditLineId} />
               </Section>
 
               <Section title="ที่อยู่ (บ้านเลขที่ / หมู่ / ถนน / ซอย)">
-                <TextInput value={editAddressText} onChange={setEditAddressText} placeholder="เช่น 99/1 หมู่ 3" />
+                <TextInput placeholder="เช่น 99/1 หมู่ 3" value={editAddressText} onChange={setEditAddressText} />
               </Section>
 
               <ThaiAddressPicker
-                provinceCode={editProvinceCode}
                 districtCode={editDistrictCode}
+                provinceCode={editProvinceCode}
                 subdistrictCode={editSubdistrictCode}
                 onChange={(next) => {
                   setEditProvinceCode(next.provinceCode);
@@ -263,11 +275,11 @@ export default function Register() {
               />
               {editPostalCode && <div className="text-[11px] text-ink-400 -mt-2">รหัสไปรษณีย์: {editPostalCode}</div>}
 
-              <Section title="ประเภทผู้สำรวจ" required>
+              <Section required title="ประเภทผู้สำรวจ">
                 <RadioCardGroup options={SURVEYOR_ROLES} value={editRole} onChange={setEditRole} />
                 {editRole === "other" && (
                   <div className="mt-2">
-                    <TextInput value={editRoleOtherText} onChange={setEditRoleOtherText} placeholder="ระบุประเภทผู้สำรวจ" />
+                    <TextInput placeholder="ระบุประเภทผู้สำรวจ" value={editRoleOtherText} onChange={setEditRoleOtherText} />
                   </div>
                 )}
               </Section>
@@ -278,15 +290,15 @@ export default function Register() {
           <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
             <div className="flex gap-2.5 tablet:max-w-xl tablet:mx-auto">
               <button
-                onClick={() => setEditing(false)}
                 className="flex-1 bg-white text-ink-700 border border-ink-100 rounded-xl py-3 text-[13.5px] font-semibold"
+                onClick={() => setEditing(false)}
               >
                 ยกเลิก
               </button>
               <button
-                onClick={saveProfileEdit}
-                disabled={editBusy}
                 className="flex-[2] bg-primary text-white rounded-xl py-3 text-[13.5px] font-bold disabled:opacity-60"
+                disabled={editBusy}
+                onClick={saveProfileEdit}
               >
                 {editBusy ? "กำลังบันทึก..." : "บันทึก"}
               </button>
@@ -301,8 +313,8 @@ export default function Register() {
         <div className="flex-shrink-0 bg-white border-b border-ink-100 px-4 pt-4 pb-3 tablet:px-8 flex items-start justify-between gap-2">
           <div className="text-[28px] font-bold text-ink-900 tracking-tight">บัญชีของฉัน</div>
           <button
-            onClick={() => startEditing(profile)}
             className="flex-shrink-0 mt-1.5 text-primary text-[13px] font-bold"
+            onClick={() => startEditing(profile)}
           >
             แก้ไข
           </button>
@@ -326,24 +338,24 @@ export default function Register() {
             <Row label="เบอร์โทรศัพท์" value={profile.phone || "—"} />
             <Row label="อีเมล" value={profile.email || "—"} />
             <Row label="LINE ID" value={profile.lineId || "—"} />
-            <Row label="ที่อยู่" value={addressLabel(profile)} last />
+            <Row last label="ที่อยู่" value={addressLabel(profile)} />
           </div>
 
           <button
-            onClick={() => navigate("/")}
             className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold mb-2.5"
+            onClick={() => navigate("/")}
           >
             เข้าสู่แอป
           </button>
           <button
+            className="w-full bg-white border border-ink-200 text-ink-700 rounded-xl py-3 text-[13.5px] font-bold mb-2.5"
             onClick={async () => {
               if (await confirmAndLogout()) navigate("/login");
             }}
-            className="w-full bg-white border border-ink-200 text-ink-700 rounded-xl py-3 text-[13.5px] font-bold mb-2.5"
           >
             ออกจากระบบ
           </button>
-          <button onClick={startOver} className="w-full text-danger text-[12.5px] font-semibold py-1">
+          <button className="w-full text-danger text-[12.5px] font-semibold py-1" onClick={startOver}>
             ล้างข้อมูลในเครื่องนี้ (ไม่ลบบัญชีจริง)
           </button>
         </div>
@@ -354,6 +366,7 @@ export default function Register() {
   // ---- View: pending / rejected — status screen ----
   if (profile) {
     const pending = profile.status === "pending_approval";
+
     return (
       <div className="h-full flex flex-col bg-ink-50">
         <BackToLoginHeader />
@@ -364,12 +377,12 @@ export default function Register() {
             }`}
           >
             {pending ? (
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#92400E" strokeWidth="2">
+              <svg fill="none" height="34" stroke="#92400E" strokeWidth="2" viewBox="0 0 24 24" width="34">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 3" />
               </svg>
             ) : (
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
+              <svg fill="none" height="34" stroke="#DC2626" strokeWidth="2" viewBox="0 0 24 24" width="34">
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             )}
@@ -384,15 +397,15 @@ export default function Register() {
           </div>
 
           {!pending && (
-            <button onClick={startOver} className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-8">
+            <button className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-8" onClick={startOver}>
               ลงทะเบียนใหม่
             </button>
           )}
 
           {pending && (
             <button
-              onClick={() => navigate("/login")}
               className="bg-primary text-white rounded-xl px-5 py-3 text-[13.5px] font-bold mb-2"
+              onClick={() => navigate("/login")}
             >
               ตรวจสอบสถานะอีกครั้ง (เข้าสู่ระบบ)
             </button>
@@ -417,51 +430,51 @@ export default function Register() {
       </div>
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
-          <Section title="คำนำหน้าชื่อ" required>
+          <Section required title="คำนำหน้าชื่อ">
             <PillGroup options={NAME_PREFIXES} value={prefix} onChange={setPrefix} />
             {prefix === "other" && (
               <div className="mt-2">
-                <TextInput value={prefixOtherText} onChange={setPrefixOtherText} placeholder="ระบุคำนำหน้าชื่อ" />
+                <TextInput placeholder="ระบุคำนำหน้าชื่อ" value={prefixOtherText} onChange={setPrefixOtherText} />
               </div>
             )}
           </Section>
 
           <div className="grid grid-cols-2 gap-3">
-            <Section title="ชื่อ" required>
-              <TextInput value={firstName} onChange={setFirstName} placeholder="ชื่อ" />
+            <Section required title="ชื่อ">
+              <TextInput placeholder="ชื่อ" value={firstName} onChange={setFirstName} />
             </Section>
-            <Section title="นามสกุล" required>
-              <TextInput value={lastName} onChange={setLastName} placeholder="นามสกุล" />
+            <Section required title="นามสกุล">
+              <TextInput placeholder="นามสกุล" value={lastName} onChange={setLastName} />
             </Section>
           </div>
 
-          <Section title="เบอร์โทรศัพท์" required>
+          <Section required title="เบอร์โทรศัพท์">
             <PhoneInput value={phone} onChange={setPhone} />
           </Section>
 
-          <Section title="อีเมล" required hint="ใช้สำหรับส่งรหัสกู้คืนบัญชี กรณีลืมรหัสผ่าน">
-            <TextInput value={email} onChange={setEmail} placeholder="name@example.com" />
+          <Section required hint="ใช้สำหรับส่งรหัสกู้คืนบัญชี กรณีลืมรหัสผ่าน" title="อีเมล">
+            <TextInput placeholder="name@example.com" value={email} onChange={setEmail} />
           </Section>
 
-          <Section title="รหัสผ่าน" required hint="อย่างน้อย 8 ตัวอักษร">
-            <PasswordInput value={password} onChange={setPassword} placeholder="รหัสผ่าน" />
+          <Section required hint="อย่างน้อย 8 ตัวอักษร" title="รหัสผ่าน">
+            <PasswordInput placeholder="รหัสผ่าน" value={password} onChange={setPassword} />
           </Section>
 
-          <Section title="ยืนยันรหัสผ่าน" required>
-            <PasswordInput value={passwordConfirm} onChange={setPasswordConfirm} placeholder="กรอกรหัสผ่านอีกครั้ง" />
+          <Section required title="ยืนยันรหัสผ่าน">
+            <PasswordInput placeholder="กรอกรหัสผ่านอีกครั้ง" value={passwordConfirm} onChange={setPasswordConfirm} />
           </Section>
 
           <Section title="LINE ID">
-            <TextInput value={lineId} onChange={setLineId} placeholder="ถ้ามี" />
+            <TextInput placeholder="ถ้ามี" value={lineId} onChange={setLineId} />
           </Section>
 
           <Section title="ที่อยู่ (บ้านเลขที่ / หมู่ / ถนน / ซอย)">
-            <TextInput value={addressText} onChange={setAddressText} placeholder="เช่น 99/1 หมู่ 3" />
+            <TextInput placeholder="เช่น 99/1 หมู่ 3" value={addressText} onChange={setAddressText} />
           </Section>
 
           <ThaiAddressPicker
-            provinceCode={provinceCode}
             districtCode={districtCode}
+            provinceCode={provinceCode}
             subdistrictCode={subdistrictCode}
             onChange={(next) => {
               setProvinceCode(next.provinceCode);
@@ -472,11 +485,11 @@ export default function Register() {
           />
           {postalCode && <div className="text-[11px] text-ink-400 -mt-2">รหัสไปรษณีย์: {postalCode}</div>}
 
-          <Section title="ประเภทผู้สำรวจ" required>
+          <Section required title="ประเภทผู้สำรวจ">
             <RadioCardGroup options={SURVEYOR_ROLES} value={role} onChange={setRole} />
             {role === "other" && (
               <div className="mt-2">
-                <TextInput value={roleOtherText} onChange={setRoleOtherText} placeholder="ระบุประเภทผู้สำรวจ" />
+                <TextInput placeholder="ระบุประเภทผู้สำรวจ" value={roleOtherText} onChange={setRoleOtherText} />
               </div>
             )}
           </Section>
@@ -487,9 +500,9 @@ export default function Register() {
       <div className="flex-shrink-0 bg-white border-t border-ink-100 px-4 py-3 pb-5 tablet:px-8">
         <div className="tablet:max-w-xl tablet:mx-auto">
           <button
-            onClick={submit}
-            disabled={busy}
             className="w-full bg-primary text-white rounded-xl py-3.5 text-[14px] font-bold disabled:opacity-60"
+            disabled={busy}
+            onClick={submit}
           >
             {busy ? "กำลังส่งคำขอ..." : "ส่งคำขอลงทะเบียน"}
           </button>
@@ -508,14 +521,15 @@ export default function Register() {
  */
 function BackToLoginHeader() {
   const navigate = useNavigate();
+
   return (
     <div className="flex-shrink-0 bg-white px-4 pt-3 tablet:px-8">
       <button
         aria-label="ยกเลิกและกลับไปหน้าเข้าสู่ระบบ"
-        onClick={() => navigate("/login")}
         className="flex items-center gap-1 text-ink-500 text-[13px] font-semibold py-1"
+        onClick={() => navigate("/login")}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg fill="none" height="18" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="18">
           <path d="M15 18l-6-6 6-6" />
         </svg>
         ยกเลิก

@@ -1,4 +1,5 @@
 import type { SurveyorRole } from "./types";
+
 import { getProfile, isApproved } from "./authProfile";
 import { findSubdistrict } from "./thaiAddress";
 
@@ -26,6 +27,7 @@ export interface CurrentSurveyor {
 
 export function getCurrentSurveyor(): CurrentSurveyor | null {
   const profile = getProfile();
+
   if (!isApproved(profile)) return null;
   // Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
   // ตำบล codes (see authProfile.ts), same shape as a household's own
@@ -33,6 +35,7 @@ export function getCurrentSurveyor(): CurrentSurveyor | null {
   // this autofill) that just want "the surveyor's address" as text.
   const sub = findSubdistrict(profile.provinceCode, profile.districtCode, profile.subdistrictCode);
   const address = [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
+
   return {
     userId: profile.userId,
     firstName: profile.firstName,

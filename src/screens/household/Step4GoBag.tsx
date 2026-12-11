@@ -1,7 +1,8 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, RadioCardGroup } from "../../components/FormPrimitives";
-import { useDraftStore } from "../../lib/store";
-import type { GoBagStatus } from "../../lib/types";
+import type { GoBagStatus } from "@/lib/types";
+
+import { WizardShell } from "@/components/WizardShell";
+import { Section, RadioCardGroup } from "@/components/FormPrimitives";
+import { useDraftStore } from "@/lib/store";
 
 const STATUSES: { value: GoBagStatus; label: string }[] = [
   { value: "ready", label: "มีถุงยังชีพพร้อมอพยพแล้ว" },
@@ -14,14 +15,14 @@ export default function Step4GoBag() {
 
   return (
     <WizardShell
-      title="ถุงยังชีพฉุกเฉิน"
-      subtitle="ขั้นตอน 3 จาก 5 · ครัวเรือน"
       backTo="/survey/house-type"
-      nextTo="/survey/member/1/info"
       nextLabel="ถัดไป: ข้อมูลสมาชิก"
+      nextTo="/survey/member/1/info"
       progress={{ current: 3, total: 5 }}
+      subtitle="ขั้นตอน 3 จาก 5 · ครัวเรือน"
+      title="ถุงยังชีพฉุกเฉิน"
     >
-      <Section title="สถานะถุงยังชีพ (Go-Bag)" required>
+      <Section required title="สถานะถุงยังชีพ (Go-Bag)">
         <RadioCardGroup
           options={STATUSES}
           value={draft.goBagStatus}

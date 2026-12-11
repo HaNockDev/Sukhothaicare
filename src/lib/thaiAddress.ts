@@ -1,4 +1,4 @@
-import rawProvinces from "../data/thaiAddress.json";
+import rawProvinces from "@/data/thaiAddress.json";
 
 // Standard Thai administrative-division dataset (province → อำเภอ → ตำบล,
 // with the postal code attached at the ตำบล level) — generated once from the
@@ -44,6 +44,7 @@ export function listDistricts(provinceCode: string | null): ThaiDistrict[] {
 
 export function findDistrict(provinceCode: string | null, districtCode: string | null): ThaiDistrict | undefined {
   if (!districtCode) return undefined;
+
   return listDistricts(provinceCode).find((d) => d.code === districtCode);
 }
 
@@ -57,5 +58,6 @@ export function findSubdistrict(
   subdistrictCode: string | null
 ): ThaiSubdistrict | undefined {
   if (!subdistrictCode) return undefined;
+
   return listSubdistricts(provinceCode, districtCode).find((s) => s.code === subdistrictCode);
 }

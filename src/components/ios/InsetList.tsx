@@ -30,10 +30,11 @@ export function InsetListRow({
   last?: boolean;
 }) {
   const Tag = onClick ? "button" : "div";
+
   return (
     <Tag
-      onClick={onClick}
       className={`w-full flex items-center gap-2.5 px-3.5 py-3 text-left ${last ? "" : "border-b border-ink-100"}`}
+      onClick={onClick}
     >
       {leading}
       <div className="flex-1 min-w-0">
@@ -42,7 +43,7 @@ export function InsetListRow({
       </div>
       {trailing}
       {chevron && (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" strokeWidth="2.5" className="flex-shrink-0">
+        <svg className="flex-shrink-0" fill="none" height="16" stroke="#C7C7CC" strokeWidth="2.5" viewBox="0 0 24 24" width="16">
           <path d="M9 6l6 6-6 6" />
         </svg>
       )}

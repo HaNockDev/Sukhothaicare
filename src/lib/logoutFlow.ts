@@ -15,6 +15,7 @@ async function pendingCount(): Promise<number> {
  */
 export async function confirmAndLogout(): Promise<boolean> {
   let pending = await pendingCount();
+
   if (pending > 0) {
     if (window.confirm(`มี ${pending} ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?`)) {
       await syncAll();
@@ -28,5 +29,6 @@ export async function confirmAndLogout(): Promise<boolean> {
   }
   await logout();
   await clearLocalData();
+
   return true;
 }

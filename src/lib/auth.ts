@@ -1,5 +1,6 @@
 import type { SurveyorRole } from "./types";
 import type { NamePrefix } from "./namePrefixes";
+
 import { saveProfile, clearProfile, getProfile, type SurveyorProfile, type ProfileStatus } from "./authProfile";
 
 // Real backend auth (sukhothaicare-backend's /auth/* routes — see its
@@ -76,6 +77,7 @@ function apiUserToProfile(u: ApiUser): SurveyorProfile {
 
 function getTokens(): StoredTokens | null {
   const raw = localStorage.getItem(TOKENS_KEY);
+
   if (!raw) return null;
   try {
     return JSON.parse(raw) as StoredTokens;
@@ -120,6 +122,7 @@ async function post<T>(
       body: JSON.stringify(body),
     });
     const data = await res.json().catch(() => null);
+
     if (!res.ok) {
       return {
         ok: false,
@@ -127,6 +130,7 @@ async function post<T>(
         error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
       };
     }
+
     return { ok: true, data: data as T };
   } catch (e) {
     return {
@@ -157,8 +161,10 @@ export interface RegisterInput {
 
 export async function register(input: RegisterInput): Promise<{ ok: true } | { ok: false; error: ApiError }> {
   const res = await post<{ user: ApiUser }>("/auth/register", input);
+
   if (!res.ok) return res;
   saveProfile(apiUserToProfile(res.data.user));
+
   return { ok: true };
 }
 
@@ -172,18 +178,22 @@ export async function login(phone: string, password: string): Promise<LoginResul
     phone,
     password,
   });
+
   if (!res.ok) return res;
   saveProfile(apiUserToProfile(res.data.user));
   if (res.data.accessToken && res.data.refreshToken) {
     saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+
     return { ok: true, approved: true };
   }
+
   return { ok: true, approved: false, status: res.data.user.status as "pending_approval" | "rejected" };
 }
 
 /** Best-effort — called on explicit "ออกจากระบบ". Clears local session either way. */
 export async function logout(): Promise<void> {
   const tokens = getTokens();
+
   if (tokens) {
     await post("/auth/logout", { refreshToken: tokens.refreshToken }).catch(() => undefined);
   }
@@ -202,19 +212,23 @@ let inflight: Promise<string | null> | null = null;
 
 async function doRefresh(): Promise<string | null> {
   const tokens = getTokens();
+
   if (!tokens) return null;
   const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
     refreshToken: tokens.refreshToken,
   });
+
   if (!res.ok) {
     // Only a definite "no" from the server (400/401/403: expired, revoked or
     // reused) ends the session; clear it so the app falls back to /login.
     // A network error or a 5xx keeps the tokens: a volunteer with a weak
     // signal must not be logged out (and lose local data) because of it.
     if (res.status === 400 || res.status === 401 || res.status === 403) clearTokens();
+
     return null;
   }
   saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+
   return res.data.accessToken;
 }
 
@@ -227,6 +241,7 @@ export function refreshAccessToken(): Promise<string | null> {
       inflight = null;
     });
   }
+
   return inflight;
 }
 
@@ -246,20 +261,26 @@ export function refreshAccessToken(): Promise<string | null> {
  */
 export async function refreshProfile(): Promise<boolean> {
   const token = getAccessToken();
+
   if (!token || !BASE_URL) return false;
   try {
     let res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+
     if (res.status === 401) {
       const fresh = await refreshAccessToken();
+
       if (!fresh) return false;
       res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${fresh}` } });
     }
     if (!res.ok) return false;
     const data = (await res.json().catch(() => null)) as { user: ApiUser } | null;
+
     if (!data?.user) return false;
     const before = JSON.stringify(getProfile());
     const next = apiUserToProfile(data.user);
+
     saveProfile(next);
+
     return JSON.stringify(next) !== before;
   } catch {
     // offline or unreachable — keep the cached profile as-is
@@ -295,6 +316,7 @@ export async function updateProfile(
   input: ProfileUpdateInput
 ): Promise<{ ok: true } | { ok: false; error: ApiError }> {
   const token = getAccessToken();
+
   if (!token || !BASE_URL) {
     return { ok: false, error: { code: "NO_SESSION", message: "ไม่พบเซสชันผู้ใช้" } };
   }
@@ -304,18 +326,23 @@ export async function updateProfile(
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify(input),
     });
+
   try {
     let res = await doPatch(token);
+
     if (res.status === 401) {
       const fresh = await refreshAccessToken();
+
       if (!fresh) return { ok: false, error: { code: "SESSION_EXPIRED", message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" } };
       res = await doPatch(fresh);
     }
     const data = await res.json().catch(() => null);
+
     if (!res.ok) {
       return { ok: false, error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` } };
     }
     if (data?.user) saveProfile(apiUserToProfile(data.user));
+
     return { ok: true };
   } catch (e) {
     return {
@@ -338,6 +365,8 @@ export async function resetPassword(
   newPassword: string
 ): Promise<{ ok: true } | { ok: false; error: ApiError }> {
   const res = await post("/auth/reset-password", { phone, code, newPassword });
+
   if (!res.ok) return res;
+
   return { ok: true };
 }

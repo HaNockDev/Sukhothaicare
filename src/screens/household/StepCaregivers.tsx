@@ -1,7 +1,7 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, TextInput, PhoneInput } from "../../components/FormPrimitives";
-import { useDraftStore } from "../../lib/store";
-import { emptyCaregiver, type Caregiver } from "../../lib/types";
+import { WizardShell } from "@/components/WizardShell";
+import { Section, TextInput, PhoneInput } from "@/components/FormPrimitives";
+import { useDraftStore } from "@/lib/store";
+import { emptyCaregiver, type Caregiver } from "@/lib/types";
 
 /**
  * "ผู้ดูแล" (caregiver) used to be a free-text name/phone pair typed
@@ -32,16 +32,16 @@ export default function StepCaregivers() {
 
   return (
     <WizardShell
-      title="ผู้ดูแลครัวเรือน"
-      subtitle="ขั้นตอน 4 จาก 5 · ครัวเรือน"
       backTo="/survey/member/5/mood"
-      nextTo="/survey/photo"
       nextLabel="ถัดไป"
+      nextTo="/survey/photo"
       progress={{ current: 4, total: 5 }}
+      subtitle="ขั้นตอน 4 จาก 5 · ครัวเรือน"
+      title="ผู้ดูแลครัวเรือน"
     >
       <Section
-        title="ผู้ดูแลในครัวเรือนนี้"
         hint="ผู้ดูแลอาจเป็นใครก็ได้ ไม่จำเป็นต้องเป็นสมาชิกกลุ่มเปราะบางที่สำรวจไว้ข้างต้น (เช่น เพื่อนบ้าน หรือญาติที่ไม่ได้ป่วย) — เพิ่มได้มากกว่า 1 คน หรือไม่เพิ่มเลยก็ได้ถ้าไม่มี"
+        title="ผู้ดูแลในครัวเรือนนี้"
       >
         <div className="flex flex-col gap-3">
           {draft.caregivers.map((c, i) => (
@@ -49,8 +49,8 @@ export default function StepCaregivers() {
               <div className="flex items-center justify-between mb-2.5">
                 <div className="text-[12px] font-bold text-ink-900">ผู้ดูแลคนที่ {i + 1}</div>
                 <button
-                  onClick={() => removeCaregiver(c.caregiverId)}
                   className="text-[11.5px] font-semibold text-danger"
+                  onClick={() => removeCaregiver(c.caregiverId)}
                 >
                   ลบ
                 </button>
@@ -77,8 +77,8 @@ export default function StepCaregivers() {
           )}
 
           <button
-            onClick={addCaregiver}
             className="w-full text-[12px] font-semibold text-primary border border-dashed border-primary rounded-xl py-2.5"
+            onClick={addCaregiver}
           >
             + เพิ่มผู้ดูแล
           </button>

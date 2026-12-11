@@ -1,21 +1,22 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, logChange, saveReviewDecision } from "../../lib/db";
-import { patchSection, patchStatus } from "../../lib/api";
-import { WizardHeader } from "../../components/WizardHeader";
-import { RiskDot } from "../../components/StatusPill";
-import { InsetList, InsetListRow } from "../../components/ios/InsetList";
-import { HouseIcon } from "../../components/HouseIcon";
-import { useDraftStore, hasUnsavedDraft } from "../../lib/store";
-import { getProfile, isReviewer } from "../../lib/authProfile";
+
+import { db, logChange, saveReviewDecision } from "@/lib/db";
+import { patchSection, patchStatus } from "@/lib/api";
+import { WizardHeader } from "@/components/WizardHeader";
+import { RiskDot } from "@/components/StatusPill";
+import { InsetList, InsetListRow } from "@/components/ios/InsetList";
+import { HouseIcon } from "@/components/HouseIcon";
+import { useDraftStore, hasUnsavedDraft } from "@/lib/store";
+import { getProfile, isReviewer } from "@/lib/authProfile";
 import {
   memberFullName,
   surveyorFullName,
   householdCaregiverNames,
   householdDerivedReviewStatus,
   memberSectionKey,
-} from "../../lib/types";
+} from "@/lib/types";
 
 /**
  * Item 5 rework: approving/rejecting is per *member* again, not the whole
@@ -101,6 +102,7 @@ export default function ApproveDetail() {
         rejectReason: reasonForThisReject ?? (derivedStatus === "rejected" ? household.review.rejectReason : null),
       },
     };
+
     // Not saveHousehold: that would queue the record for /sync, which is
     // surveyor-only, so a reviewer device would hold it as unsynced forever.
     await saveReviewDecision(updated);
@@ -115,6 +117,7 @@ export default function ApproveDetail() {
     });
 
     const sectionResult = await patchSection(household.householdUuid, key, status, reviewerName);
+
     if (!sectionResult.ok) {
       setError(`บันทึกการตัดสินใจสมาชิกคนนี้ไปเซิร์ฟเวอร์ไม่สำเร็จ: ${sectionResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
     } else if (sectionResult.data) {
@@ -122,6 +125,7 @@ export default function ApproveDetail() {
     }
     if (derivedStatus !== "pending_review") {
       const statusResult = await patchStatus(household.householdUuid, derivedStatus, reviewerName, reasonForThisReject ?? undefined);
+
       if (!statusResult.ok) {
         setError(`บันทึกสถานะครัวเรือนไปเซิร์ฟเวอร์ไม่สำเร็จ: ${statusResult.error} (บันทึกในเครื่องไว้แล้ว จะลองใหม่เมื่อซิงก์ครั้งถัดไป)`);
       } else if (statusResult.data) {
@@ -139,9 +143,9 @@ export default function ApproveDetail() {
   return (
     <div className="h-full flex flex-col bg-ink-50">
       <WizardHeader
-        title={householdTitle}
-        subtitle={`${household.members.length} คนในครัวเรือน · ${canDecide ? "ตรวจสอบและอนุมัติ" : "ดู/แก้ไขข้อมูล"}`}
         backTo="/approve"
+        subtitle={`${household.members.length} คนในครัวเรือน · ${canDecide ? "ตรวจสอบและอนุมัติ" : "ดู/แก้ไขข้อมูล"}`}
+        title={householdTitle}
       />
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-4 tablet:px-8 tablet:py-6">
         <div className="flex flex-col gap-4 tablet:max-w-xl tablet:mx-auto">
@@ -159,9 +163,9 @@ export default function ApproveDetail() {
             <InsetListRow
               chevron
               last
-              onClick={() => editAt("/survey/pin")}
-              title={household.addressText || "ยังไม่ระบุที่อยู่"}
               subtitle={household.access.landmark || "ไม่มีจุดสังเกต"}
+              title={household.addressText || "ยังไม่ระบุที่อยู่"}
+              onClick={() => editAt("/survey/pin")}
             />
           </InsetList>
 
@@ -169,8 +173,8 @@ export default function ApproveDetail() {
             <InsetListRow
               chevron
               last
-              onClick={() => editAt("/survey/house-type")}
               title={household.houseStructure || "ยังไม่ระบุลักษณะบ้าน"}
+              onClick={() => editAt("/survey/house-type")}
             />
           </InsetList>
 
@@ -178,13 +182,13 @@ export default function ApproveDetail() {
             <InsetListRow
               chevron
               last
-              onClick={() => editAt("/survey/go-bag")}
               title={household.goBagStatus || "ยังไม่ระบุสถานะถุงยังชีพ"}
+              onClick={() => editAt("/survey/go-bag")}
             />
           </InsetList>
 
           <InsetList caption="ผู้ดูแลครัวเรือน">
-            <InsetListRow chevron last onClick={() => editAt("/survey/caregivers")} title={householdCaregiverNames(household)} />
+            <InsetListRow chevron last title={householdCaregiverNames(household)} onClick={() => editAt("/survey/caregivers")} />
           </InsetList>
 
           <div>
@@ -194,11 +198,12 @@ export default function ApproveDetail() {
             <div className="flex flex-col gap-2.5">
               {household.members.map((m, i) => {
                 const decision = household.review.sectionStatus[memberSectionKey(m.memberId)] ?? "pending";
+
                 return (
                   <div key={m.memberId} className="bg-white rounded-xl shadow-card p-3.5">
                     <button
-                      onClick={() => editAt("/survey/member/1/info", i)}
                       className="w-full flex items-center gap-2.5 text-left mb-2.5"
+                      onClick={() => editAt("/survey/member/1/info", i)}
                     >
                       <RiskDot level={m.riskLevel} />
                       <div className="flex-1 min-w-0">
@@ -222,16 +227,16 @@ export default function ApproveDetail() {
                     {canDecide && (
                       <div className="flex gap-2">
                         <button
+                          className="flex-1 bg-white border border-danger text-danger rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
                           disabled={busyMemberId === m.memberId}
                           onClick={() => decideMember(m.memberId, "rejected")}
-                          className="flex-1 bg-white border border-danger text-danger rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
                         >
                           ตีกลับ
                         </button>
                         <button
+                          className="flex-1 bg-success text-white rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
                           disabled={busyMemberId === m.memberId}
                           onClick={() => decideMember(m.memberId, "approved")}
-                          className="flex-1 bg-success text-white rounded-xl py-2 text-[12.5px] font-bold disabled:opacity-60"
                         >
                           อนุมัติ
                         </button>
@@ -242,8 +247,8 @@ export default function ApproveDetail() {
               })}
             </div>
             <button
-              onClick={() => editAt("/survey/member/1/info", household.members.length ? household.members.length - 1 : 0)}
               className="w-full mt-2.5 text-[12px] font-semibold text-primary border border-dashed border-primary rounded-xl py-2.5"
+              onClick={() => editAt("/survey/member/1/info", household.members.length ? household.members.length - 1 : 0)}
             >
               + แก้ไข/เพิ่มสมาชิกในครัวเรือนนี้
             </button>
@@ -255,11 +260,11 @@ export default function ApproveDetail() {
           {canDecide && (
             <div>
               <textarea
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
+                className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
                 placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
                 rows={2}
-                className="w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-[12.5px]"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
               />
               {error && <div className="text-[11.5px] text-danger mt-2">{error}</div>}
             </div>

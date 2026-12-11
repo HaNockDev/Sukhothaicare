@@ -1,5 +1,5 @@
-import { useDraftStore } from "../lib/store";
-import { useGoBack } from "../lib/useGoBack";
+import { useDraftStore } from "@/lib/store";
+import { useGoBack } from "@/lib/useGoBack";
 
 interface Props {
   title: string;
@@ -24,10 +24,10 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
       <div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
         <button
           aria-label="ย้อนกลับ"
-          onClick={goBack}
           className="w-8 h-8 flex items-center justify-center flex-shrink-0 text-ink-900"
+          onClick={goBack}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg fill="none" height="20" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" width="20">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
@@ -38,8 +38,8 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
         <div className="flex items-center gap-0.5 bg-ink-50 border border-ink-100 rounded-full px-1.5 py-1 flex-shrink-0">
           <button
             aria-label="ลดขนาดตัวอักษร"
-            onClick={() => bumpFont(-0.1)}
             className="w-[18px] h-[18px] text-ink-500 text-[11px] font-bold"
+            onClick={() => bumpFont(-0.1)}
           >
             &minus;
           </button>
@@ -48,8 +48,8 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
           </span>
           <button
             aria-label="เพิ่มขนาดตัวอักษร"
-            onClick={() => bumpFont(0.1)}
             className="w-[18px] h-[18px] text-ink-500 text-xs font-bold"
+            onClick={() => bumpFont(0.1)}
           >
             A+
           </button>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { countPendingHouseholds } from "../lib/localData";
-import { syncAll } from "../lib/sync";
+
+import { countPendingHouseholds } from "@/lib/localData";
+import { syncAll } from "@/lib/sync";
 
 /**
  * Item 10: "ควรมีสถานะบอกว่าตอนนี้เชื่อมต่อ Internet ได้หรือไหม และหากต่อ
@@ -25,8 +26,10 @@ export function OnlineStatusPill() {
   useEffect(() => {
     const goOnline = () => setOnline(true);
     const goOffline = () => setOnline(false);
+
     window.addEventListener("online", goOnline);
     window.addEventListener("offline", goOffline);
+
     return () => {
       window.removeEventListener("online", goOnline);
       window.removeEventListener("offline", goOffline);
@@ -36,16 +39,18 @@ export function OnlineStatusPill() {
   useEffect(() => {
     if (!online || pendingCount === 0) return;
     let cancelled = false;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync status flag set when the sync starts; behaviour kept as is
     setSyncing(true);
     syncAll().finally(() => {
       if (!cancelled) setSyncing(false);
     });
+
     return () => {
       cancelled = true;
     };
     // Re-run whenever we come online or the pending count changes (e.g. a
     // new household was just saved while already online).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [online, pendingCount]);
 
   // Kept short on purpose: this pill lives in an already-tight header row

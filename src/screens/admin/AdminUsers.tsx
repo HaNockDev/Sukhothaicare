@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
-import { AppShell } from "../../components/AppShell";
-import { LargeTitleBar } from "../../components/ios/LargeTitleBar";
-import { InsetList, InsetListRow } from "../../components/ios/InsetList";
-import { StatusPill } from "../../components/StatusPill";
-import { NAME_PREFIXES } from "../../lib/namePrefixes";
-import { SURVEYOR_ROLES } from "../../lib/roles";
+
+import { AppShell } from "@/components/AppShell";
+import { LargeTitleBar } from "@/components/ios/LargeTitleBar";
+import { InsetList, InsetListRow } from "@/components/ios/InsetList";
+import { StatusPill } from "@/components/StatusPill";
+import { NAME_PREFIXES } from "@/lib/namePrefixes";
+import { SURVEYOR_ROLES } from "@/lib/roles";
 import {
   fetchSurveyors,
   approveSurveyor,
   rejectSurveyor,
   resetSurveyorPassword,
   type AdminSurveyor,
-} from "../../lib/api";
+} from "@/lib/api";
 
 const TABS: { key: AdminSurveyor["status"]; label: string }[] = [
   { key: "pending_approval", label: "รออนุมัติ" },
@@ -21,6 +22,7 @@ const TABS: { key: AdminSurveyor["status"]; label: string }[] = [
 
 function fullName(s: AdminSurveyor): string {
   const prefix = NAME_PREFIXES.find((p) => p.value === s.prefix)?.label ?? s.prefixOtherText;
+
   return `${prefix} ${s.firstName} ${s.lastName}`.trim();
 }
 
@@ -55,26 +57,30 @@ export default function AdminUsers() {
     setLoading(true);
     setLoadError(null);
     const res = await fetchSurveyors(status);
+
     setLoading(false);
     if (!res.ok) {
       setLoadError(res.error);
       setItems([]);
+
       return;
     }
     setItems(res.data.surveyors);
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load() fetches then sets state; runs once per tab change, as before
     load(tab);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
   const doApprove = async (s: AdminSurveyor) => {
     setBusyId(s.userId);
     const res = await approveSurveyor(s.userId);
+
     setBusyId(null);
     if (!res.ok) {
       setBanner({ kind: "error", text: res.error });
+
       return;
     }
     setBanner({ kind: "ok", text: `อนุมัติ ${fullName(s)} แล้ว` });
@@ -84,11 +90,13 @@ export default function AdminUsers() {
   const doReject = async (s: AdminSurveyor) => {
     setBusyId(s.userId);
     const res = await rejectSurveyor(s.userId, rejectReason.trim() || undefined);
+
     setBusyId(null);
     setRejectingId(null);
     setRejectReason("");
     if (!res.ok) {
       setBanner({ kind: "error", text: res.error });
+
       return;
     }
     setBanner({ kind: "ok", text: `ตีกลับคำขอของ ${fullName(s)} แล้ว` });
@@ -98,9 +106,11 @@ export default function AdminUsers() {
   const doResetPassword = async (s: AdminSurveyor) => {
     setBusyId(s.userId);
     const res = await resetSurveyorPassword(s.userId);
+
     setBusyId(null);
     if (!res.ok) {
       setBanner({ kind: "error", text: res.error });
+
       return;
     }
     setBanner({
@@ -112,17 +122,17 @@ export default function AdminUsers() {
   return (
     <AppShell active="admin">
       <div className="flex-1 min-h-0 flex flex-col bg-ink-50">
-        <LargeTitleBar title="อนุมัติผู้ใช้งาน" subtitle="คำขอลงทะเบียน อสม./อปพร." />
+        <LargeTitleBar subtitle="คำขอลงทะเบียน อสม./อปพร." title="อนุมัติผู้ใช้งาน" />
 
         <div className="flex-shrink-0 px-4 pt-3 tablet:px-8 tablet:max-w-2xl tablet:mx-auto tablet:w-full">
           <div className="flex gap-2">
             {TABS.map((t) => (
               <button
                 key={t.key}
-                onClick={() => setTab(t.key)}
                 className={`flex-1 text-[12.5px] font-bold rounded-full py-2 ${
                   tab === t.key ? "bg-primary text-white" : "bg-white text-ink-700 border border-ink-200"
                 }`}
+                onClick={() => setTab(t.key)}
               >
                 {t.label}
               </button>
@@ -136,7 +146,7 @@ export default function AdminUsers() {
               }`}
             >
               <span className="flex-1">{banner.text}</span>
-              <button onClick={() => setBanner(null)} className="font-bold flex-shrink-0">
+              <button className="font-bold flex-shrink-0" onClick={() => setBanner(null)}>
                 ✕
               </button>
             </div>
@@ -149,7 +159,7 @@ export default function AdminUsers() {
           ) : loadError ? (
             <div className="text-center text-[12.5px] text-danger mt-10">
               โหลดรายชื่อไม่สำเร็จ: {loadError}
-              <button onClick={() => load(tab)} className="block mx-auto mt-2 text-primary font-bold">
+              <button className="block mx-auto mt-2 text-primary font-bold" onClick={() => load(tab)}>
                 ลองใหม่
               </button>
             </div>
@@ -161,8 +171,8 @@ export default function AdminUsers() {
                 <div key={s.userId} className={i === items.length - 1 ? "" : "border-b border-ink-100"}>
                   <InsetListRow
                     last
-                    title={fullName(s)}
                     subtitle={`${s.phone} · ${roleLabel(s)}`}
+                    title={fullName(s)}
                     trailing={<StatusPill status={s.status} />}
                   />
                   <div className="px-3.5 pb-3 -mt-1 flex flex-col gap-2">
@@ -176,25 +186,25 @@ export default function AdminUsers() {
                     {rejectingId === s.userId ? (
                       <div className="flex flex-col gap-2">
                         <input
+                          className="w-full box-border border border-ink-200 rounded-[9px] px-2.5 py-2 text-[12.5px] text-ink-900"
+                          placeholder="เหตุผลที่ตีกลับ (ไม่บังคับ)"
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
-                          placeholder="เหตุผลที่ตีกลับ (ไม่บังคับ)"
-                          className="w-full box-border border border-ink-200 rounded-[9px] px-2.5 py-2 text-[12.5px] text-ink-900"
                         />
                         <div className="flex gap-2">
                           <button
-                            onClick={() => doReject(s)}
-                            disabled={busyId === s.userId}
                             className="flex-1 bg-danger text-white rounded-lg py-2 text-[12.5px] font-bold disabled:opacity-60"
+                            disabled={busyId === s.userId}
+                            onClick={() => doReject(s)}
                           >
                             {busyId === s.userId ? "กำลังบันทึก..." : "ยืนยันตีกลับ"}
                           </button>
                           <button
+                            className="flex-1 bg-white border border-ink-200 text-ink-700 rounded-lg py-2 text-[12.5px] font-bold"
                             onClick={() => {
                               setRejectingId(null);
                               setRejectReason("");
                             }}
-                            className="flex-1 bg-white border border-ink-200 text-ink-700 rounded-lg py-2 text-[12.5px] font-bold"
                           >
                             ยกเลิก
                           </button>
@@ -204,27 +214,27 @@ export default function AdminUsers() {
                       <div className="flex gap-2 flex-wrap">
                         {tab === "pending_approval" && (
                           <button
-                            onClick={() => doApprove(s)}
-                            disabled={busyId === s.userId}
                             className="flex-1 bg-primary text-white rounded-lg py-2 text-[12.5px] font-bold disabled:opacity-60"
+                            disabled={busyId === s.userId}
+                            onClick={() => doApprove(s)}
                           >
                             {busyId === s.userId ? "กำลังบันทึก..." : "อนุมัติ"}
                           </button>
                         )}
                         {tab !== "rejected" && (
                           <button
-                            onClick={() => setRejectingId(s.userId)}
-                            disabled={busyId === s.userId}
                             className="flex-1 bg-white border border-danger text-danger rounded-lg py-2 text-[12.5px] font-bold disabled:opacity-60"
+                            disabled={busyId === s.userId}
+                            onClick={() => setRejectingId(s.userId)}
                           >
                             ตีกลับ
                           </button>
                         )}
                         {tab === "approved" && (
                           <button
-                            onClick={() => doResetPassword(s)}
-                            disabled={busyId === s.userId}
                             className="flex-1 bg-white border border-ink-200 text-ink-700 rounded-lg py-2 text-[12.5px] font-bold disabled:opacity-60"
+                            disabled={busyId === s.userId}
+                            onClick={() => doResetPassword(s)}
                           >
                             {busyId === s.userId ? "กำลังสร้าง..." : "รีเซ็ตรหัสผ่าน"}
                           </button>

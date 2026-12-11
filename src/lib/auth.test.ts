@@ -5,6 +5,7 @@ const TOKENS_KEY = "sukhothaicare:tokens";
 async function loadAuth() {
   vi.resetModules();
   vi.stubEnv("VITE_API_BASE_URL", "http://api.test");
+
   return import("./auth");
 }
 
@@ -29,6 +30,7 @@ describe("refreshAccessToken single flight", () => {
           setTimeout(() => resolve(new Response(JSON.stringify(tokenPair(1)), { status: 200 })), 10)
         )
     );
+
     vi.stubGlobal("fetch", fetchMock);
     const { refreshAccessToken } = await loadAuth();
 
@@ -41,6 +43,7 @@ describe("refreshAccessToken single flight", () => {
   it("starts a new refresh once the previous one has settled", async () => {
     let n = 0;
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(tokenPair(++n)), { status: 200 }));
+
     vi.stubGlobal("fetch", fetchMock);
     const { refreshAccessToken } = await loadAuth();
 
@@ -56,10 +59,12 @@ describe("refreshAccessToken single flight", () => {
           setTimeout(() => resolve(new Response(JSON.stringify({ error: { code: "X", message: "no" } }), { status: 401 })), 10)
         )
     );
+
     vi.stubGlobal("fetch", fetchMock);
     const { refreshAccessToken } = await loadAuth();
 
     const results = await Promise.all([refreshAccessToken(), refreshAccessToken()]);
+
     expect(results).toEqual([null, null]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem(TOKENS_KEY)).toBeNull();
@@ -75,6 +80,7 @@ describe("refreshAccessToken keeps the session on transient failures", () => {
   it("keeps the tokens on a network error", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     const { refreshAccessToken } = await loadAuth();
+
     expect(await refreshAccessToken()).toBeNull();
     expect(JSON.parse(localStorage.getItem(TOKENS_KEY)!).refreshToken).toBe("old-refresh");
   });
@@ -82,6 +88,7 @@ describe("refreshAccessToken keeps the session on transient failures", () => {
   it("keeps the tokens on a 503", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("unavailable", { status: 503 })));
     const { refreshAccessToken } = await loadAuth();
+
     expect(await refreshAccessToken()).toBeNull();
     expect(JSON.parse(localStorage.getItem(TOKENS_KEY)!).refreshToken).toBe("old-refresh");
   });
@@ -92,6 +99,7 @@ describe("refreshAccessToken keeps the session on transient failures", () => {
       vi.fn(async () => new Response(JSON.stringify({ error: { code: "INVALID_REFRESH", message: "no" } }), { status: 401 }))
     );
     const { refreshAccessToken } = await loadAuth();
+
     expect(await refreshAccessToken()).toBeNull();
     expect(localStorage.getItem(TOKENS_KEY)).toBeNull();
   });

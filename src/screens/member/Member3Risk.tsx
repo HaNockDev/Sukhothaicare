@@ -1,8 +1,9 @@
-import { WizardShell } from "../../components/WizardShell";
-import { Section, CheckboxRow } from "../../components/FormPrimitives";
-import { MemberTabs } from "../../components/MemberTabs";
-import { useDraftStore } from "../../lib/store";
-import type { RiskLevel } from "../../lib/types";
+import type { RiskLevel } from "@/lib/types";
+
+import { WizardShell } from "@/components/WizardShell";
+import { Section, CheckboxRow } from "@/components/FormPrimitives";
+import { MemberTabs } from "@/components/MemberTabs";
+import { useDraftStore } from "@/lib/store";
 
 const LEVELS: { value: RiskLevel; label: string; dot: string; desc: string }[] = [
   { value: "critical_red", label: "สีแดง · เสี่ยงวิกฤต", dot: "bg-danger", desc: "ช่วยเหลือตัวเองไม่ได้เลย ต้องอพยพก่อนลำดับแรก" },
@@ -29,25 +30,26 @@ export default function Member3Risk() {
 
   return (
     <WizardShell
-      title="ระดับความเสี่ยง"
-      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 3/5`}
       backTo="/survey/member/2/medical"
-      nextTo="/survey/member/4/evac"
-      nextLabel="ถัดไป"
-      progress={{ current: 3, total: 5 }}
       extra={<MemberTabs />}
+      nextLabel="ถัดไป"
+      nextTo="/survey/member/4/evac"
+      progress={{ current: 3, total: 5 }}
+      subtitle={`สมาชิกคนที่ ${activeMemberIndex + 1} · ขั้นตอน 3/5`}
+      title="ระดับความเสี่ยง"
     >
-      <Section title="ระดับความเสี่ยง" required>
+      <Section required title="ระดับความเสี่ยง">
         <div className="flex flex-col gap-2">
           {LEVELS.map((l) => {
             const sel = m.riskLevel === l.value;
+
             return (
               <button
                 key={l.value}
-                onClick={() => updateActiveMember((x) => ({ ...x, riskLevel: l.value, riskCriteria: [] }))}
                 className={`text-left rounded-xl px-3.5 py-3 flex items-start gap-2.5 ${
                   sel ? "bg-primary-tint border-[1.5px] border-primary" : "bg-white border-[1.5px] border-ink-100"
                 }`}
+                onClick={() => updateActiveMember((x) => ({ ...x, riskLevel: l.value, riskCriteria: [] }))}
               >
                 <span className={`w-3 h-3 rounded-full mt-0.5 flex-shrink-0 ${l.dot}`} />
                 <div>
@@ -61,28 +63,28 @@ export default function Member3Risk() {
       </Section>
 
       {m.riskLevel && (
-        <Section title="เข้าข่ายเกณฑ์ใดบ้าง" hint="เลือกได้มากกว่า 1 ข้อ">
+        <Section hint="เลือกได้มากกว่า 1 ข้อ" title="เข้าข่ายเกณฑ์ใดบ้าง">
           <div className="flex flex-col gap-2">
             {criteriaOptions.map((c) => (
-              <CheckboxRow key={c} label={c} checked={m.riskCriteria.includes(c)} onToggle={() => toggleCriterion(c)} />
+              <CheckboxRow key={c} checked={m.riskCriteria.includes(c)} label={c} onToggle={() => toggleCriterion(c)} />
             ))}
             <CheckboxRow
-              label="อื่น ๆ"
               checked={m.riskCriteria.some((c) => c.startsWith("อื่น ๆ:"))}
-              onToggle={() =>
-                updateActiveMember((x) => ({
-                  ...x,
-                  riskCriteria: x.riskCriteria.some((c) => c.startsWith("อื่น ๆ:"))
-                    ? x.riskCriteria.filter((c) => !c.startsWith("อื่น ๆ:"))
-                    : [...x.riskCriteria, "อื่น ๆ:"],
-                }))
-              }
+              label="อื่น ๆ"
               note="โปรดระบุ"
               noteValue={m.riskCriteria.find((c) => c.startsWith("อื่น ๆ:"))?.replace("อื่น ๆ:", "") ?? ""}
               onNoteChange={(v) =>
                 updateActiveMember((x) => ({
                   ...x,
                   riskCriteria: [...x.riskCriteria.filter((c) => !c.startsWith("อื่น ๆ:")), `อื่น ๆ:${v}`],
+                }))
+              }
+              onToggle={() =>
+                updateActiveMember((x) => ({
+                  ...x,
+                  riskCriteria: x.riskCriteria.some((c) => c.startsWith("อื่น ๆ:"))
+                    ? x.riskCriteria.filter((c) => !c.startsWith("อื่น ๆ:"))
+                    : [...x.riskCriteria, "อื่น ๆ:"],
                 }))
               }
             />
