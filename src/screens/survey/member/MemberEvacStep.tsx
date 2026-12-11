@@ -67,7 +67,7 @@ export default function MemberEvacStep() {
 			{m.evacNeeds.types.includes("ต้องพกยาประจำตัวติดตัว") && (
 				<Section title="รายละเอียดยาที่ต้องพกติดตัว">
 					<textarea
-						className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-[13px]"
+						className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-base"
 						placeholder="ชื่อยา / ขนาด / เวลาที่ต้องกิน"
 						rows={2}
 						value={m.evacNeeds.medicationNote}

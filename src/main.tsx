@@ -4,6 +4,8 @@ import ReactDOM from "react-dom/client";
 import { Root } from "@/app/Root";
 import { loadDraft as loadPersistedDraft } from "@/db/drafts";
 import { hydrateDraft, flushDraftSave } from "@/stores/draft";
+// Imported for its side effect: it sets the saved font size on <html> before the first render.
+import "@/stores/settings";
 import "@/styles/index.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);

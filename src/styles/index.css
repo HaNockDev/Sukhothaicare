@@ -1,7 +1,8 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
-	--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans Thai", sans-serif;
+	--font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
 
 	--color-brand: #c9972c;
 
@@ -64,22 +65,6 @@ html,
 body,
 #root {
 	height: 100%;
-}
-
-html,
-body {
-	/*
-   * Safety net against horizontal scrollbars on mobile. The app scales via
-   * CSS `zoom` on its root wrapper (app/App.tsx) so the A+/A- control works —
-   * but zoom inflates the *rendered* size of a box beyond its CSS width,
-   * so a flex row that fits exactly at 100% can spill a few px past the
-   * real viewport at 110-150% zoom. Rather than relying on every row's
-   * contents always fitting with zero margin, clip at the document level:
-   * any stray overflow gets cut off instead of producing a sideways-
-   * scrolling page.
-   */
-	overflow-x: hidden;
-	width: 100%;
 }
 
 body {

@@ -26,7 +26,7 @@ export function AutocompleteInput({
 	return (
 		<>
 			<input
-				className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-[13px] text-ink-900 tablet:py-3 tablet:text-sm"
+				className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-base text-ink-900 tablet:py-3"
 				list={listId}
 				placeholder={placeholder}
 				value={value}

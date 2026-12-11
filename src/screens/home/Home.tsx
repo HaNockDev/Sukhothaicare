@@ -7,6 +7,7 @@ import { db } from "@/db/schema";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
 import { syncAll } from "@/services/sync";
 import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
+import { useSettingsStore } from "@/stores/settings";
 import { getCurrentSurveyor } from "@/services/currentUser";
 import { getProfile, isReviewer } from "@/services/authProfile";
 import {
@@ -59,7 +60,8 @@ export default function Home() {
 	// a reviewer's own device (never used to survey anything) would have
 	// nothing in it to show here at all.
 	const reviewer = isReviewer(getProfile());
-	const { startNewDraft, fontScale, bumpFont } = useDraftStore();
+	const { startNewDraft } = useDraftStore();
+	const { fontSize, bumpFontSize } = useSettingsStore();
 	const [filter, setFilter] = useState<Filter>("all");
 	// Item 1: a finer-grained area filter alongside the status/risk one
 	// above — independent dimensions, so both can be active together
@@ -252,16 +254,16 @@ export default function Home() {
 							<div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/20 bg-white/15 px-1.5 py-1">
 								<button
 									className="h-[18px] w-[18px] text-[11px] font-bold text-white"
-									onClick={() => bumpFont(-0.1)}
+									onClick={() => bumpFontSize(-10)}
 								>
 									&minus;
 								</button>
 								<span className="px-0.5 text-[9px] font-semibold text-white">
-									A {Math.round(fontScale * 100)}%
+									A {fontSize}%
 								</span>
 								<button
 									className="h-[18px] w-[18px] text-xs font-bold text-white"
-									onClick={() => bumpFont(0.1)}
+									onClick={() => bumpFontSize(10)}
 								>
 									A+
 								</button>

@@ -205,7 +205,7 @@ export default function AdminUsers() {
 										{rejectingId === s.userId ? (
 											<div className="flex flex-col gap-2">
 												<input
-													className="box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-[12.5px] text-ink-900"
+													className="box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-base text-ink-900"
 													placeholder="เหตุผลที่ตีกลับ (ไม่บังคับ)"
 													value={rejectReason}
 													onChange={(e) =>

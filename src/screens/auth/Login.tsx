@@ -28,7 +28,7 @@ import { login } from "@/services/auth";
  * CSS loop (`@keyframes lw-drift`, defined once in index.css) for a
  * subtle "moving water" feel — paused for anyone with
  * prefers-reduced-motion. The submit button stays `primary` blue, never
- * the brand gold, per the design system's own rule (tailwind.config.ts:
+ * the brand gold, per the design system's own rule (src/styles/index.css @theme:
  * "brand ... never on buttons").
  *
  * Calls the real backend (services/auth.ts -> POST /auth/login):
@@ -161,13 +161,13 @@ export default function Login() {
 
 					<div className="mb-1 flex flex-col gap-3">
 						<PhoneInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-hidden focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-base text-ink-900 outline-hidden focus:border-primary"
 							placeholder="เบอร์โทรศัพท์"
 							value={phone}
 							onChange={setPhone}
 						/>
 						<PasswordInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-hidden focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-base text-ink-900 outline-hidden focus:border-primary"
 							placeholder="รหัสผ่าน"
 							value={password}
 							onChange={setPassword}

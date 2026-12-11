@@ -1,7 +1,6 @@
 import { useEffect, useReducer, type ReactNode } from "react";
 import { HashRouter } from "react-router-dom";
 
-import { useDraftStore } from "@/stores/draft";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
 import { syncAll } from "@/services/sync";
 import { hasSession, refreshProfile } from "@/services/auth";
@@ -11,14 +10,13 @@ import { AppRoutes } from "@/app/routes";
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.
  * Individual screens handle the mobile-vs-tablet layout split themselves via
- * the `tablet:` breakpoint (>= 768px — see tailwind.config.ts): single-column
+ * the `tablet:` breakpoint (>= 768px — see src/styles/index.css @theme): single-column
  * wizard on a phone, master-detail / multi-column on an iPad.
  *
  * `banner` (the update banner) sits above the screens in normal flow, so it
  * pushes them down instead of covering a screen's header.
  */
 export function App({ banner }: { banner?: ReactNode }) {
-	const fontScale = useDraftStore((s) => s.fontScale);
 	const [, rerender] = useReducer((n: number) => n + 1, 0);
 
 	useEffect(() => {
@@ -60,31 +58,7 @@ export function App({ banner }: { banner?: ReactNode }) {
 	}, []);
 
 	return (
-		// `zoom` (not `fontSize`) is what actually makes the A-/A+ control work:
-		// every screen sizes text with fixed-px Tailwind arbitrary values
-		// (text-[13px] etc.), which ignore an ancestor's font-size entirely, so
-		// the old `fontSize: "%"` approach had no visible effect. `zoom` scales
-		// the whole rendered tree — text, spacing, buttons — uniformly.
-		//
-		// Bug fix (responsive/mobile horizontal scrollbar): `zoom` doesn't just
-		// magnify this box's *content*, it magnifies the box's own rendered
-		// size too. With width/height set to 100vw/100vh (literally "the real
-		// viewport size"), zoom:1.15 made this div paint at 115% of the
-		// viewport on every single screen — 15% of it always hanging off the
-		// right/bottom edge, independent of whatever was inside. That's what
-		// produced the horizontal scrollbar on mobile (and would have on
-		// desktop too, just less noticeably, since desktop windows are wider
-		// than their content). The fix: pre-shrink the box by 1/zoom *before*
-		// zoom inflates it, so the two cancel out and it always renders at
-		// exactly 100vw x 100vh, whatever fontScale is.
-		<div
-			className="flex flex-col overflow-hidden bg-white"
-			style={{
-				zoom: fontScale,
-				width: `${100 / fontScale}vw`,
-				height: `${100 / fontScale}vh`,
-			}}
-		>
+		<div className="flex h-screen w-screen flex-col overflow-hidden bg-white">
 			{banner}
 			<div className="min-h-0 flex-1">
 				<HashRouter>

@@ -47,7 +47,7 @@ export default defineConfig({
 				],
 			},
 			workbox: {
-				globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+				globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
 				runtimeCaching: [
 					{
 						urlPattern: /^https:\/\/[abc]?\.?tile\.openstreetmap\.org\//,

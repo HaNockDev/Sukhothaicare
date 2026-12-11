@@ -308,7 +308,7 @@ export default function HouseholdDetail() {
 					{canDecide && (
 						<div>
 							<textarea
-								className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-[12.5px]"
+								className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-base"
 								placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
 								rows={2}
 								value={rejectReason}

@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 
-import { useDraftStore } from "@/stores/draft";
+import { useSettingsStore } from "@/stores/settings";
 import { useGoBack } from "@/hooks/useGoBack";
 
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
  */
 export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 	const goBack = useGoBack(backTo);
-	const { fontScale, bumpFont } = useDraftStore();
+	const { fontSize, bumpFontSize } = useSettingsStore();
 
 	return (
 		<div className="shrink-0 border-b border-ink-100 bg-white">
@@ -43,17 +43,17 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 					<button
 						aria-label="ลดขนาดตัวอักษร"
 						className="h-[18px] w-[18px] text-[11px] font-bold text-ink-500"
-						onClick={() => bumpFont(-0.1)}
+						onClick={() => bumpFontSize(-10)}
 					>
 						&minus;
 					</button>
 					<span className="px-0.5 text-[9px] font-semibold text-ink-500">
-						A {Math.round(fontScale * 100)}%
+						A {fontSize}%
 					</span>
 					<button
 						aria-label="เพิ่มขนาดตัวอักษร"
 						className="h-[18px] w-[18px] text-xs font-bold text-ink-500"
-						onClick={() => bumpFont(0.1)}
+						onClick={() => bumpFontSize(10)}
 					>
 						A+
 					</button>

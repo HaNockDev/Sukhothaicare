@@ -43,7 +43,7 @@ logic do not change.
 
 Every screen is single-source, there is no separate tablet codebase. Layout
 forks on Tailwind's custom `tablet:` breakpoint (`>= 768px`, see
-`tailwind.config.ts`):
+`src/styles/index.css` `@theme`):
 
 - **Phone (default, no prefix):** edge-to-edge single column, exactly the
   wizard flow from the approved Design canvas, one topic per page, big
