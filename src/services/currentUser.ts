@@ -30,7 +30,7 @@ export async function getCurrentSurveyor(): Promise<CurrentSurveyor | null> {
 
 	if (!isApproved(profile)) return null;
 	// The subdistrict name comes from the on-demand address dataset. If it
-	// cannot load, leave the address out entirely: never a partial one.
+	// cannot load, keep the free-text address and drop only the ต. part.
 	let addressReady = true;
 
 	try {
@@ -38,20 +38,16 @@ export async function getCurrentSurveyor(): Promise<CurrentSurveyor | null> {
 	} catch (e) {
 		addressReady = false;
 		// eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
-		console.error("address data failed to load; not prefilling the address", e);
+		console.error("address data failed to load; prefilling without the subdistrict", e);
 	}
 	// Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
 	// ตำบล codes (see authProfile.ts), same shape as a household's own
 	// address — join it back into one display string for the places (like
 	// this autofill) that just want "the surveyor's address" as text.
-	const sub = findSubdistrict(
-		profile.provinceCode,
-		profile.districtCode,
-		profile.subdistrictCode
-	);
-	const address = !addressReady
-		? ""
-		: [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
+	const sub = addressReady
+		? findSubdistrict(profile.provinceCode, profile.districtCode, profile.subdistrictCode)
+		: undefined;
+	const address = [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
 
 	return {
 		userId: profile.userId,

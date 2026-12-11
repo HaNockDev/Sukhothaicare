@@ -11,7 +11,7 @@ export function TextArea({
 }) {
 	return (
 		<textarea
-			className="box-border w-full resize-none rounded-xl border border-ink-200 px-3 py-2.5 text-base text-ink-900"
+			className="box-border w-full resize-none rounded-xl border border-ink-200 px-3 py-2.5 text-input text-ink-900"
 			placeholder={placeholder}
 			rows={rows}
 			value={value}

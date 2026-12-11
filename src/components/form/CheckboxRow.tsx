@@ -36,7 +36,7 @@ export function CheckboxRow({
 			</button>
 			{checked && note !== undefined && (
 				<input
-					className="mt-1.5 box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-base text-ink-900"
+					className="mt-1.5 box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-input text-ink-900"
 					placeholder={note}
 					value={noteValue ?? ""}
 					onChange={(e) => onNoteChange?.(e.target.value)}

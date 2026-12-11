@@ -5,7 +5,7 @@
 pin/heatmap กลับไปแสดงบนแผนที่สาธารณะที่มีอยู่แล้ว
 
 ฝั่งแอป (client) เก็บข้อมูลแบบ local-first ใน IndexedDB อยู่แล้ว (ดู
-`src/lib/db.ts`, `src/lib/types.ts`) และ sync ขึ้น backend เมื่อมีสัญญาณเท่านั้น,
+`src/db/schema.ts`, `src/types/household.ts`) และ sync ขึ้น backend เมื่อมีสัญญาณเท่านั้น,
 API ชุดนี้จึงต้องเป็น **idempotent** และรับ batch ได้ เพราะอุปกรณ์หนึ่งเครื่อง
 อาจออฟไลน์หลายวันแล้ว sync ข้อมูลหลายครัวเรือนพร้อมกันทีเดียว
 
@@ -25,17 +25,17 @@ API ชุดนี้จึงต้องเป็น **idempotent** และ
 
 ## 2. Endpoint สรุป
 
-| Method  | Path                                              | ใช้งานโดย                 | คำอธิบาย                                                     |
-| ------- | ------------------------------------------------- | ------------------------ | ----------------------------------------------------------- |
-| `POST`  | `/households/sync`                                | แอป อสม.                 | รับข้อมูลครัวเรือนแบบ batch (upsert, idempotent)                 |
-| `GET`   | `/households`                                     | แอป อสม. + หน้าตรวจสอบ    | ดึงรายการครัวเรือน (filter ได้)                                 |
-| `GET`   | `/households/:householdUuid`                      | ทั้งสองฝั่ง                  | ดึงรายละเอียดครัวเรือนเดียว                                      |
-| `PATCH` | `/households/:householdUuid/sections/:sectionKey` | สสจ. (หน้า ApproveDetail) | อนุมัติ/ตีกลับรายส่วน                                             |
-| `PATCH` | `/households/:householdUuid/status`               | สสจ.                     | อนุมัติ/ตีกลับทั้งฉบับ                                              |
-| `GET`   | `/households/:householdUuid/audit-log`            | สสจ. / ผู้ดูแลระบบ          | ประวัติการเปลี่ยนแปลงทั้งหมด                                      |
-| `POST`  | `/households/:householdUuid/photos`               | แอป อสม.                 | อัปโหลดรูปถ่าย 1 รูป (multipart) ดู §3.1                         |
-| `GET`   | `/households/:householdUuid/photos/:assetId`      | ทั้งสองฝั่ง                  | ดึงไฟล์รูป (stream)                                            |
-| `GET`   | `/map/vulnerable-households.geojson`              | แผนที่สาธารณะเดิม           | GeoJSON สำหรับ pin/heatmap (เฉพาะที่อนุมัติแล้ว + ตัดข้อมูลอ่อนไหวออก) |
+| Method  | Path                                              | ใช้งานโดย                   | คำอธิบาย                                                     |
+| ------- | ------------------------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| `POST`  | `/households/sync`                                | แอป อสม.                   | รับข้อมูลครัวเรือนแบบ batch (upsert, idempotent)                 |
+| `GET`   | `/households`                                     | แอป อสม. + หน้าตรวจสอบ      | ดึงรายการครัวเรือน (filter ได้)                                 |
+| `GET`   | `/households/:householdUuid`                      | ทั้งสองฝั่ง                    | ดึงรายละเอียดครัวเรือนเดียว                                      |
+| `PATCH` | `/households/:householdUuid/sections/:sectionKey` | สสจ. (หน้า HouseholdDetail) | อนุมัติ/ตีกลับรายส่วน                                             |
+| `PATCH` | `/households/:householdUuid/status`               | สสจ.                       | อนุมัติ/ตีกลับทั้งฉบับ                                              |
+| `GET`   | `/households/:householdUuid/audit-log`            | สสจ. / ผู้ดูแลระบบ            | ประวัติการเปลี่ยนแปลงทั้งหมด                                      |
+| `POST`  | `/households/:householdUuid/photos`               | แอป อสม.                   | อัปโหลดรูปถ่าย 1 รูป (multipart) ดู §3.1                         |
+| `GET`   | `/households/:householdUuid/photos/:assetId`      | ทั้งสองฝั่ง                    | ดึงไฟล์รูป (stream)                                            |
+| `GET`   | `/map/vulnerable-households.geojson`              | แผนที่สาธารณะเดิม             | GeoJSON สำหรับ pin/heatmap (เฉพาะที่อนุมัติแล้ว + ตัดข้อมูลอ่อนไหวออก) |
 
 ---
 
@@ -122,7 +122,7 @@ API ชุดนี้จึงต้องเป็น **idempotent** และ
 ```
 
 > **รูปภาพและลำดับการส่ง:** ฟิลด์ `photos[].assetId` ฝั่งแอปตอนออฟไลน์เป็น id
-> ชั่วคราวในเครื่อง (`local:<id>`) แอปส่งข้อมูลผ่าน `syncAll()` ใน `src/lib/sync.ts`
+> ชั่วคราวในเครื่อง (`local:<id>`) แอปส่งข้อมูลผ่าน `syncAll()` ใน `src/services/sync.ts`
 > ตามลำดับนี้
 >
 > 1. แทน `local:` ที่อัปโหลดรูปไปแล้วด้วย `assetId` จาก server ก่อน เพื่อไม่ให้ id

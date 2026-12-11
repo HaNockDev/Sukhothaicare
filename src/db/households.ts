@@ -168,7 +168,7 @@ export async function pullHouseholdReviewUpdates(): Promise<{
 // never created itself — which is fine for a surveyor (their own local data
 // is everything they need), but means a reviewer logging in on their own
 // phone, one that's never been used to survey anything, would see zero
-// households: ApproveList.tsx and Main.tsx's reviewer view both just query
+// households: ApproveList.tsx and Home.tsx's reviewer view both just query
 // local Dexie. This is the other half of that: a full upsert of every
 // household the server will hand back for this account (which, for a
 // reviewer token, is every household — see the backend's GET /households

@@ -25,7 +25,7 @@ export function PasswordInput({
 	const [visible, setVisible] = useState(false);
 	const base =
 		className ??
-		"w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-base text-ink-900 tablet:py-3";
+		"w-full box-border border border-ink-200 rounded-xl px-3 py-2.5 text-input text-ink-900 tablet:py-3";
 
 	return (
 		<div className="relative">

@@ -19,7 +19,7 @@ class SukhothaiCareDB extends Dexie {
 			households: "householdUuid, review.status, syncMeta.syncedAt",
 			auditLog: "++id, householdUuid, changedAt",
 		});
-		// v2: Main.tsx sorts the household list by syncMeta.lastModifiedAt, which
+		// v2: Home.tsx sorts the household list by syncMeta.lastModifiedAt, which
 		// requires that keyPath to be indexed — it wasn't in v1, which crashed the
 		// app on load with "KeyPath syncMeta.lastModifiedAt ... is not indexed".
 		this.version(2).stores({

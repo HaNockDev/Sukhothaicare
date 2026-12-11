@@ -9,7 +9,7 @@ import { useState } from "react";
  *
  * Why not reuse <select>/<datalist> for this (items 3 & 4): a native
  * <select>'s open dropdown is drawn by the OS, not the page — Tailwind's
- * text-base on the closed trigger (ThaiAddressPicker's old selectClass)
+ * text-input on the closed trigger (ThaiAddressPicker's old selectClass)
  * never reached the actual option *list*, which some Android browsers
  * still render at a tiny OS-default size regardless of page CSS. This
  * list is a plain <div>, styled the same way as every other list in the
@@ -42,7 +42,7 @@ export function SearchableSelect({
 	return (
 		<div className="relative">
 			<input
-				className="box-border w-full rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-base text-ink-900 disabled:bg-ink-50 disabled:text-ink-400 tablet:py-3"
+				className="box-border w-full rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-input text-ink-900 disabled:bg-ink-50 disabled:text-ink-400 tablet:py-3"
 				disabled={disabled}
 				placeholder={disabled ? disabledPlaceholder : placeholder}
 				value={open ? query : (selected?.name ?? "")}

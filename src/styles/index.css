@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
+/* Input text never renders below 16px, even when the root font size is 80-90%. */
+@utility text-input {
+	font-size: max(1rem, 16px);
+}
+
 @theme {
 	--font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
 

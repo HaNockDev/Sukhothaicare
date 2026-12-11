@@ -13,7 +13,7 @@ export default defineConfig({
 		tailwindcss(),
 		VitePWA({
 			registerType: "prompt",
-			// Registered explicitly in main.tsx instead (so it can also poll for
+			// Registered explicitly in app/pwaUpdate.ts instead (so it can also poll for
 			// updates while the app stays open) — injectRegister:false stops
 			// vite-plugin-pwa from additionally auto-injecting its own
 			// registerSW.js script tag, which would register the SW a second
@@ -47,6 +47,7 @@ export default defineConfig({
 				],
 			},
 			workbox: {
+				clientsClaim: true,
 				globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
 				runtimeCaching: [
 					{
@@ -72,8 +73,8 @@ export default defineConfig({
 		}),
 	],
 	build: {
-		// The Thai address dataset chunk is ~600 kB raw (~85 kB gzip). Screens
-		// import it synchronously, so it cannot be split further.
+		// The Thai address dataset chunk is ~600 kB raw (~85 kB gzip). It is
+		// loaded on demand with a dynamic import and cannot be split further.
 		chunkSizeWarningLimit: 650,
 		rollupOptions: {
 			output: {

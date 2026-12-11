@@ -30,7 +30,7 @@ export function PhoneInput({
 			autoComplete="tel"
 			className={
 				className ??
-				"box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-base text-ink-900 tablet:py-3"
+				"box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input text-ink-900 tablet:py-3"
 			}
 			inputMode="numeric"
 			placeholder={placeholder}

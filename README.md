@@ -12,7 +12,7 @@ review.
 > (Node + Express + MongoDB). Its README lists the environment variables to set
 > before a deploy (`MONGODB_URI`, `JWT_ACCESS_SECRET`, `CORS_ORIGINS`, and the
 > Resend and bootstrap reviewer settings). Deploy the backend before this app.
-> To point the app at a server, set `VITE_API_BASE_URL` (see `src/lib/api.ts`).
+> To point the app at a server, set `VITE_API_BASE_URL` (see `src/services/api.ts`).
 
 ## Quick start
 
@@ -35,7 +35,7 @@ npm run build     # production build + PWA service worker, in dist/
 | Offline shell             | vite-plugin-pwa               | Installable app icon + service worker caching of the app shell and of OpenStreetMap tiles already viewed (cache `osm-tiles`, up to 800 tiles, 30 days) |
 
 If a native app (App Store / Play Store distribution, not just "Add to Home
-Screen") turns out to be a hard requirement later, the screens/ and lib/
+Screen") turns out to be a hard requirement later, the screens/ and services/
 folders port to React Native with moderate rework; the data model and sync
 logic do not change.
 
@@ -49,47 +49,47 @@ forks on Tailwind's custom `tablet:` breakpoint (`>= 768px`, see
   wizard flow from the approved Design canvas, one topic per page, big
   tap targets, bottom tab bar.
 - **Tablet/iPad (`tablet:` prefix, >= 768px):**
-    - **Main (household list)** and **ApproveList** switch to a **master-detail**
+    - **Home (household list)** and **ApproveList** switch to a **master-detail**
       layout: the list stays docked in a fixed-width left column, detail renders
       in a pane on the right, the same pattern iPad Mail/Notes/Settings use,
       instead of stretching a phone list full-bleed across a 1024px screen.
-    - **Wizard forms** (Step1–5, Member1–5) cap their content at a centered
+    - **Wizard forms** (the household and member steps) cap their content at a centered
       `max-w-xl` column with generous side margins, rather than stretching
       inputs edge to edge.
     - **RadioCardGroup** options lay out as a 2-column grid instead of a
       stacked list, since there's width to spare.
-    - **ApproveDetail**'s per-section approve/reject cards lay out as a 2-column
+    - **HouseholdDetail**'s per-section approve/reject cards lay out as a 2-column
       grid so a reviewer can scan more of the household at once.
     - Bottom tab bar is hidden on tablet (`tablet:hidden`) in favor of the
       side panes doing double duty as navigation.
 
 To extend this to a new screen: wrap content in the existing `WizardShell` (it
 already handles the breakpoint), or follow the `tablet:` pattern used in
-`Main.tsx` / `ApproveDetail.tsx` for anything that needs its own layout.
+`Home.tsx` / `HouseholdDetail.tsx` for anything that needs its own layout.
 
 ## Screen inventory
 
 | Screen                | Route                      | Notes                                                                                                                                                                                                                                                                   |
 | --------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main (household list) | `/`                        | Master-detail on tablet; FAB starts new survey                                                                                                                                                                                                                          |
+| Home (household list) | `/`                        | Master-detail on tablet; FAB starts new survey                                                                                                                                                                                                                          |
 | Heatmap               | `/heatmap`                 | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น", toggles between this device's local data and the backend's public approved-only GeoJSON feed |
-| Step1 Surveyor        | `/survey/surveyor`         | อสม. identity                                                                                                                                                                                                                                                           |
-| Step2 Pin             | `/survey/pin`              | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below)                                                                                                                                                                                    |
-| Step3 House type      | `/survey/house-type`       |                                                                                                                                                                                                                                                                         |
-| Step4 Go-bag          | `/survey/go-bag`           |                                                                                                                                                                                                                                                                         |
-| Member1 Info          | `/survey/member/1/info`    | Per-member tabs (`MemberTabs`) let a household add/switch between several vulnerable people                                                                                                                                                                             |
-| Member2 Medical       | `/survey/member/2/medical` |                                                                                                                                                                                                                                                                         |
-| Member3 Risk          | `/survey/member/3/risk`    | Red/Yellow/White tiers, each with its own criteria checklist incl. "อื่น ๆ: ระบุ"                                                                                                                                                                                          |
-| Member4 Evac          | `/survey/member/4/evac`    |                                                                                                                                                                                                                                                                         |
-| Member5 Mood          | `/survey/member/5/mood`    | Separate PDPA consent gate for mental-health data specifically                                                                                                                                                                                                          |
-| Step5 Photo           | `/survey/photo`            | Camera capture, local preview                                                                                                                                                                                                                                           |
+| CaregiversStep        | `/survey/caregivers`       | Caregivers of the household                                                                                                                                                                                                                                             |
+| LocationStep          | `/survey/pin`              | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below)                                                                                                                                                                                    |
+| HouseTypeStep         | `/survey/house-type`       |                                                                                                                                                                                                                                                                         |
+| GoBagStep             | `/survey/go-bag`           |                                                                                                                                                                                                                                                                         |
+| MemberInfoStep        | `/survey/member/1/info`    | Per-member tabs (`MemberTabs`) let a household add/switch between several vulnerable people                                                                                                                                                                             |
+| MemberMedicalStep     | `/survey/member/2/medical` |                                                                                                                                                                                                                                                                         |
+| MemberRiskStep        | `/survey/member/3/risk`    | Red/Yellow/White tiers, each with its own criteria checklist incl. "อื่น ๆ: ระบุ"                                                                                                                                                                                          |
+| MemberEvacStep        | `/survey/member/4/evac`    |                                                                                                                                                                                                                                                                         |
+| MemberMoodStep        | `/survey/member/5/mood`    | Separate PDPA consent gate for mental-health data specifically                                                                                                                                                                                                          |
+| PhotoStep             | `/survey/photo`            | Camera capture, local preview                                                                                                                                                                                                                                           |
 | Review                | `/survey/review`           | Per-section "แก้ไข" jump links; submit flips status to `submitted`                                                                                                                                                                                                       |
 | ApproveList           | `/approve`                 | สสจ. review queue                                                                                                                                                                                                                                                       |
-| ApproveDetail         | `/approve/:id`             | **Per-section** approve/reject (location, house, each member), whole-household approve is disabled until every section is approved                                                                                                                                      |
+| HouseholdDetail       | `/approve/:id`             | **Per-section** approve/reject (location, house, each member), whole-household approve is disabled until every section is approved                                                                                                                                      |
 
 ## Data model
 
-Local-first in IndexedDB (`src/lib/db.ts`, schema in `src/lib/types.ts`),
+Local-first in IndexedDB (`src/db/schema.ts`, types in `src/types/household.ts`),
 shaped to match 1:1 with the agreed MongoDB backend schema so the sync payload
 is a straight serialization of the local record:
 
@@ -112,13 +112,13 @@ is a straight serialization of the local record:
 The original single free-text field is split into three structured fields
 (`access.accessType`, `access.landmark`, `access.notes`) so a rescue team can
 filter/search by access category instead of reading prose under time pressure.
-See `Step2Pin.tsx`.
+See `LocationStep.tsx`.
 
 ## Offline sync
 
 - Every screen writes straight to IndexedDB via `saveHousehold()`, so the app
   is fully usable with zero network from the first screen onward.
-- When there is a connection, `syncAll()` in `src/lib/sync.ts` sends local
+- When there is a connection, `syncAll()` in `src/services/sync.ts` sends local
   data in this order:
     1. Swap: a household still holding a `local:` photo id whose photo was
        already uploaded gets the server `assetId` first, so a stale local id
@@ -152,9 +152,9 @@ See `Step2Pin.tsx`.
 
 ## PDPA / consent
 
-- General health-data consent is captured per member on Member1 Info
+- General health-data consent is captured per member on MemberInfoStep
   (`healthDataConsent`).
-- Mental-health screening (Member5 Mood) requires its **own** separate
+- Mental-health screening (MemberMoodStep) requires its **own** separate
   consent (`mood.consentGiven`) before any category can be recorded, since
   it's a more sensitive special category than general health data, this
   was explicit in the agreed design ("เห็นด้วยกับ PDPA").

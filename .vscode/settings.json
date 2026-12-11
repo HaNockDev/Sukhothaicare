@@ -4,5 +4,5 @@
 	"editor.codeActionsOnSave": {
 		"source.fixAll.eslint": "explicit"
 	},
-	"tailwindCSS.experimental.configFile": "tailwind.config.ts"
+	"tailwindCSS.experimental.configFile": "src/styles/index.css"
 }
