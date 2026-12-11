@@ -1,5 +1,3 @@
-import rawProvinces from "@/data/thaiAddress.json";
-
 // Standard Thai administrative-division dataset (province → อำเภอ → ตำบล,
 // with the postal code attached at the ตำบล level) — generated once from the
 // `thai-address-database` package's search tables (see git history) rather
@@ -28,14 +26,35 @@ export interface ThaiProvince {
 	districts: ThaiDistrict[];
 }
 
-const PROVINCES = rawProvinces as ThaiProvince[];
+// The dataset is ~1 MB of JSON, so it is its own chunk, fetched on demand the
+// first time anything calls loadThaiAddress() — not bundled into the main
+// entry. The promise is cached at module level, so the file is fetched once.
+// The sync list*/find* helpers below read the loaded data; before it has
+// loaded they return empty/undefined, so a caller that needs real results
+// must await loadThaiAddress() first (or wait on useThaiAddressReady()).
+let provinces: ThaiProvince[] = [];
+let loadPromise: Promise<ThaiProvince[]> | null = null;
+
+export function loadThaiAddress(): Promise<ThaiProvince[]> {
+	loadPromise ??= import("@/data/thaiAddress.json").then((m) => {
+		provinces = m.default as ThaiProvince[];
+
+		return provinces;
+	});
+
+	return loadPromise;
+}
+
+export function isThaiAddressLoaded(): boolean {
+	return provinces.length > 0;
+}
 
 export function listProvinces(): ThaiProvince[] {
-	return PROVINCES;
+	return provinces;
 }
 
 export function findProvince(code: string | null): ThaiProvince | undefined {
-	return code ? PROVINCES.find((p) => p.code === code) : undefined;
+	return code ? provinces.find((p) => p.code === code) : undefined;
 }
 
 export function listDistricts(provinceCode: string | null): ThaiDistrict[] {

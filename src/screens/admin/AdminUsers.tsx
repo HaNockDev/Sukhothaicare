@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { InsetList, InsetListRow } from "@/components/ui/InsetList";
+import { InsetList, InsetListRow } from "@/components/ui";
 import { StatusPill } from "@/components/domain/StatusPill";
 import { NAME_PREFIXES } from "@/utils/namePrefixes";
 import { SURVEYOR_ROLES } from "@/utils/roles";

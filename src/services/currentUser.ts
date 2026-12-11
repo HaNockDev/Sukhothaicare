@@ -1,7 +1,7 @@
 import type { SurveyorRole } from "@/types/surveyor";
 
 import { getProfile, isApproved } from "@/services/authProfile";
-import { findSubdistrict } from "@/utils/thaiAddress";
+import { findSubdistrict, loadThaiAddress } from "@/utils/thaiAddress";
 
 /**
  * The Register screen now owns real account state (services/authProfile.ts):
@@ -25,10 +25,12 @@ export interface CurrentSurveyor {
 	address: string;
 }
 
-export function getCurrentSurveyor(): CurrentSurveyor | null {
+export async function getCurrentSurveyor(): Promise<CurrentSurveyor | null> {
 	const profile = getProfile();
 
 	if (!isApproved(profile)) return null;
+	// The subdistrict name comes from the on-demand address dataset.
+	await loadThaiAddress();
 	// Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
 	// ตำบล codes (see authProfile.ts), same shape as a household's own
 	// address — join it back into one display string for the places (like

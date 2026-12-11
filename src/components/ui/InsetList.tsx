@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { ChevronRight } from "lucide-react";
+
 /** iOS "insetGrouped" list group: an optional uppercase caption above a white
  * rounded card, rows inside divided by hairlines — the Settings-app look,
  * reused for the approve queue, approve detail, and the profile screen. */
@@ -49,17 +51,12 @@ export function InsetListRow({
 			</div>
 			{trailing}
 			{chevron && (
-				<svg
+				<ChevronRight
 					className="flex-shrink-0"
-					fill="none"
-					height="16"
-					stroke="#C7C7CC"
-					strokeWidth="2.5"
-					viewBox="0 0 24 24"
-					width="16"
-				>
-					<path d="M9 6l6 6-6 6" />
-				</svg>
+					color="#C7C7CC"
+					size={16}
+					strokeWidth={2.5}
+				/>
 			)}
 		</Tag>
 	);

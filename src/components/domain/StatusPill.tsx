@@ -1,3 +1,5 @@
+import { CloudOff } from "lucide-react";
+
 // Item 7 fix: "submitted" used to be labeled "รอ sync" ("waiting to
 // sync"), which conflates two unrelated things — syncMeta.syncedAt (did
 // this record actually reach the server yet?) and review.status (has a
@@ -37,17 +39,7 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
 					className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-ink-400"
 					title="ยังไม่ได้ sync ขึ้นระบบกลาง"
 				>
-					<svg
-						fill="none"
-						height="10"
-						stroke="currentColor"
-						strokeWidth="2.5"
-						viewBox="0 0 24 24"
-						width="10"
-					>
-						<path d="M3 3l18 18" />
-						<path d="M16 17H6a4 4 0 01-1-7.87A5.5 5.5 0 0115 7a4.5 4.5 0 014.5 4.5c0 .3-.02.6-.06.88" />
-					</svg>
+					<CloudOff size={10} strokeWidth={2.5} />
 					ไม่ sync
 				</span>
 			)}

@@ -1,3 +1,4 @@
+import { Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
@@ -15,12 +16,13 @@ import {
 	memberFullName,
 } from "@/utils/household";
 import { findDistrict, findSubdistrict } from "@/utils/thaiAddress";
+import { useThaiAddressReady } from "@/hooks/useThaiAddressReady";
 import { StatusPill, RiskDot } from "@/components/domain/StatusPill";
 import { AppShell } from "@/components/layout/AppShell";
 import { SyncStatus } from "@/components/domain/SyncStatus";
 import { RoleBadge } from "@/components/domain/RoleBadge";
 import { HouseIcon } from "@/components/domain/HouseIcon";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SegmentedControl } from "@/components/ui";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
 
@@ -40,6 +42,9 @@ type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved
  */
 export default function Home() {
 	const navigate = useNavigate();
+
+	// Re-render once the address dataset has loaded (district/subdistrict filter names).
+	useThaiAddressReady();
 	// A reviewer's job is approving/rejecting what surveyors already
 	// submitted — not surveying households themselves, so the FAB below
 	// ("start new survey") is surveyor-only. A reviewer still sees the same
@@ -130,7 +135,7 @@ export default function Home() {
 	// happens once, on the account's own profile screen (/register's
 	// approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
 	// Review.tsx, or the "บัญชี" tab), not per household.
-	const startNewSurvey = () => {
+	const startNewSurvey = async () => {
 		// A draft recovered after a reload/kill is still in the store; let the
 		// user resume it instead of silently deleting it. An edit draft resumes
 		// at the review step, where it is saved back over its household. A draft
@@ -145,7 +150,7 @@ export default function Home() {
 
 			return;
 		}
-		const current = getCurrentSurveyor();
+		const current = await getCurrentSurveyor();
 
 		startNewDraft(
 			current
@@ -261,17 +266,12 @@ export default function Home() {
 				{!reviewer && unsyncedCount > 0 && (
 					<div className="mx-4 mt-2.5 flex-shrink-0 rounded-xl border border-pending-text/20 bg-pending-bg px-2.5 py-2 tablet:mx-8">
 						<div className="flex items-center gap-2">
-							<svg
+							<TriangleAlert
 								className="flex-shrink-0"
-								fill="none"
-								height="15"
-								stroke="#92400E"
-								strokeWidth="2.3"
-								viewBox="0 0 24 24"
-								width="15"
-							>
-								<path d="M12 8v5M12 16.5h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" />
-							</svg>
+								color="#92400E"
+								size={15}
+								strokeWidth={2.3}
+							/>
 							<span className="flex-1 text-[11.5px] text-pending-text">
 								มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
 							</span>
@@ -437,16 +437,7 @@ export default function Home() {
 						style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
 						onClick={startNewSurvey}
 					>
-						<svg
-							fill="none"
-							height="24"
-							stroke="currentColor"
-							strokeWidth="2.3"
-							viewBox="0 0 24 24"
-							width="24"
-						>
-							<path d="M12 5v14M5 12h14" />
-						</svg>
+						<Plus size={24} strokeWidth={2.3} />
 					</button>
 				)}
 			</div>

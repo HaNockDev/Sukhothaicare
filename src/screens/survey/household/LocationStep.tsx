@@ -1,5 +1,6 @@
 import type { AccessType } from "@/types/household";
 
+import { LocateFixed } from "lucide-react";
 import { useState } from "react";
 
 import { WizardShell } from "@/components/layout/WizardShell";
@@ -83,17 +84,7 @@ export default function LocationStep() {
 					type="button"
 					onClick={useCurrentLocation}
 				>
-					<svg
-						fill="none"
-						height="14"
-						stroke="currentColor"
-						strokeWidth="2"
-						viewBox="0 0 24 24"
-						width="14"
-					>
-						<circle cx="12" cy="12" r="3" />
-						<path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-					</svg>
+					<LocateFixed size={14} strokeWidth={2} />
 					{locating ? "กำลังค้นหาตำแหน่ง..." : "ใช้ตำแหน่งปัจจุบัน"}
 				</button>
 				{locationError && (

@@ -1,5 +1,6 @@
 import type { RiskLevel } from "@/types/household";
 
+import { LocateFixed } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import L from "leaflet";
@@ -10,7 +11,7 @@ import { db } from "@/db/schema";
 import { apiConfigured } from "@/services/api";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SegmentedControl } from "@/components/ui";
 
 const SUKHOTHAI_CENTER: [number, number] = [17.0068, 99.8265];
 
@@ -229,17 +230,7 @@ export default function Heatmap() {
 						type="button"
 						onClick={useCurrentLocation}
 					>
-						<svg
-							fill="none"
-							height="20"
-							stroke="currentColor"
-							strokeWidth="2"
-							viewBox="0 0 24 24"
-							width="20"
-						>
-							<circle cx="12" cy="12" r="3" />
-							<path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-						</svg>
+						<LocateFixed size={20} strokeWidth={2} />
 					</button>
 					{locationError && (
 						<div className="absolute bottom-[72px] left-4 right-4 z-[1000] rounded-xl border border-danger/30 bg-white px-3 py-2 text-[11px] text-danger shadow-card">

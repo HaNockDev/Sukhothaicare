@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 /**
@@ -42,36 +43,7 @@ export function PasswordInput({
 				type="button"
 				onClick={() => setVisible((v) => !v)}
 			>
-				{visible ? (
-					<svg
-						fill="none"
-						height="19"
-						stroke="currentColor"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						strokeWidth="2"
-						viewBox="0 0 24 24"
-						width="19"
-					>
-						<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-						<circle cx="12" cy="12" r="3" />
-					</svg>
-				) : (
-					<svg
-						fill="none"
-						height="19"
-						stroke="currentColor"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						strokeWidth="2"
-						viewBox="0 0 24 24"
-						width="19"
-					>
-						<path d="M3 3l18 18" />
-						<path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a13.8 13.8 0 0 1-3.2 4.1M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7a9.9 9.9 0 0 0 4.1-.9" />
-						<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-					</svg>
-				)}
+				{visible ? <Eye size={19} strokeWidth={2} /> : <EyeOff size={19} strokeWidth={2} />}
 			</button>
 		</div>
 	);

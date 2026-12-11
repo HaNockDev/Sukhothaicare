@@ -5,7 +5,7 @@ import { db } from "@/db/schema";
 import { StatusPill, RiskDot } from "@/components/domain/StatusPill";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { InsetList, InsetListRow } from "@/components/ui/InsetList";
+import { InsetList, InsetListRow } from "@/components/ui";
 import { HouseIcon } from "@/components/domain/HouseIcon";
 import { householdTitle, householdSubtitle, householdRiskLevel } from "@/utils/household";
 

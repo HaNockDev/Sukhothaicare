@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+
 /** a single checkbox row, optionally with a conditional "specify" input underneath */
 export function CheckboxRow({
 	label,
@@ -28,18 +30,7 @@ export function CheckboxRow({
 						checked ? "border-primary bg-primary" : "border-ink-200 bg-white"
 					}`}
 				>
-					{checked && (
-						<svg
-							fill="none"
-							height="11"
-							stroke="#fff"
-							strokeWidth="3"
-							viewBox="0 0 24 24"
-							width="11"
-						>
-							<path d="M20 6L9 17l-5-5" />
-						</svg>
-					)}
+					{checked && <Check color="#fff" size={11} strokeWidth={3} />}
 				</div>
 				<span className="flex-1 text-[12.5px] text-ink-900">{label}</span>
 			</button>

@@ -1,31 +1,12 @@
 import { useEffect, useReducer, type ReactNode } from "react";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
 
 import { useDraftStore } from "@/stores/draft";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
 import { syncAll } from "@/services/sync";
 import { hasSession, refreshProfile } from "@/services/auth";
 import { getProfile, isReviewer } from "@/services/authProfile";
-import Home from "@/screens/home/Home";
-import Heatmap from "@/screens/heatmap/Heatmap";
-import LocationStep from "@/screens/survey/household/LocationStep";
-import HouseTypeStep from "@/screens/survey/household/HouseTypeStep";
-import GoBagStep from "@/screens/survey/household/GoBagStep";
-import PhotoStep from "@/screens/survey/household/PhotoStep";
-import CaregiversStep from "@/screens/survey/household/CaregiversStep";
-import Review from "@/screens/survey/Review";
-import MemberInfoStep from "@/screens/survey/member/MemberInfoStep";
-import MemberMedicalStep from "@/screens/survey/member/MemberMedicalStep";
-import MemberRiskStep from "@/screens/survey/member/MemberRiskStep";
-import MemberEvacStep from "@/screens/survey/member/MemberEvacStep";
-import MemberMoodStep from "@/screens/survey/member/MemberMoodStep";
-import ApproveList from "@/screens/review/ApproveList";
-import HouseholdDetail from "@/screens/review/HouseholdDetail";
-import Register from "@/screens/auth/Register";
-import Login from "@/screens/auth/Login";
-import ForgotPassword from "@/screens/auth/ForgotPassword";
-import { RequireApprovedSurveyor, RequireReviewer } from "@/app/guards";
-import AdminUsers from "@/screens/admin/AdminUsers";
+import { AppRoutes } from "@/app/routes";
 
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.
@@ -107,62 +88,7 @@ export function App({ banner }: { banner?: ReactNode }) {
 			{banner}
 			<div className="min-h-0 flex-1">
 				<HashRouter>
-					<Routes>
-						<Route element={<Login />} path="/login" />
-						<Route element={<ForgotPassword />} path="/forgot-password" />
-						<Route element={<Register />} path="/register" />
-
-						{/* Everything else needs a logged-in, approved surveyor — see
-                RequireApprovedSurveyor, which redirects to /login or
-                /register as appropriate. */}
-						<Route element={<RequireApprovedSurveyor />}>
-							<Route element={<Home />} path="/" />
-							<Route element={<Heatmap />} path="/heatmap" />
-
-							<Route element={<LocationStep />} path="/survey/pin" />
-							<Route element={<HouseTypeStep />} path="/survey/house-type" />
-							<Route element={<GoBagStep />} path="/survey/go-bag" />
-							<Route element={<CaregiversStep />} path="/survey/caregivers" />
-							<Route element={<PhotoStep />} path="/survey/photo" />
-							<Route element={<Review />} path="/survey/review" />
-
-							<Route element={<MemberInfoStep />} path="/survey/member/1/info" />
-							<Route
-								element={<MemberMedicalStep />}
-								path="/survey/member/2/medical"
-							/>
-							<Route element={<MemberRiskStep />} path="/survey/member/3/risk" />
-							<Route element={<MemberEvacStep />} path="/survey/member/4/evac" />
-							<Route element={<MemberMoodStep />} path="/survey/member/5/mood" />
-
-							{/* NOT reviewer-only: this is also every surveyor's only way to
-                  view/edit a household's own data after the initial survey
-                  (Home.tsx's household rows link here, on both mobile and
-                  tablet) — HouseholdDetail.tsx itself hides the approve/reject
-                  controls from a non-reviewer, it just isn't the whole
-                  screen. Making this reviewer-only blocked surveyors from
-                  reaching their own households at all, which broke the
-                  "เพิ่ม/แก้ไข/ลบ ข้อมูลได้" a surveyor is supposed to keep. */}
-							<Route element={<HouseholdDetail />} path="/approve/:id" />
-						</Route>
-
-						{/* Reviewer-only: approving/rejecting a submitted household (or a
-                new อสม./อปพร. registration) is not a surveyor action — a
-                surveyor can only add/edit/delete their own survey data (item
-                5's explicit feedback). See RequireReviewer for the exact
-                access check; BottomNav/SideRail also hide these tabs
-                from a plain surveyor account, so this is defense-in-depth,
-                not the only place this is enforced (the backend's own
-                requireRole("reviewer") on these endpoints is the real
-                boundary). The approve *queue* (/approve, listing every
-                pending household) stays reviewer-only — a surveyor reaches
-                one specific household only through their own home list,
-                never this shared queue. */}
-						<Route element={<RequireReviewer />}>
-							<Route element={<ApproveList />} path="/approve" />
-							<Route element={<AdminUsers />} path="/admin/users" />
-						</Route>
-					</Routes>
+					<AppRoutes />
 				</HashRouter>
 			</div>
 		</div>

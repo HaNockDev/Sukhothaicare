@@ -1,3 +1,5 @@
+import { Check } from "lucide-react";
+
 /** rows with a radio-circle on the right, single-select (surveyor role, house type, go-bag) */
 export function RadioCardGroup<T extends string>({
 	options,
@@ -28,16 +30,7 @@ export function RadioCardGroup<T extends string>({
 							{o.label}
 						</div>
 						{sel ? (
-							<svg
-								fill="none"
-								height="18"
-								stroke="#0A6CBF"
-								strokeWidth="2.4"
-								viewBox="0 0 24 24"
-								width="18"
-							>
-								<path d="M20 6L9 17l-5-5" />
-							</svg>
+							<Check color="#0A6CBF" size={18} strokeWidth={2.4} />
 						) : (
 							<div className="h-[18px] w-[18px] rounded-full border-[1.5px] border-ink-200" />
 						)}

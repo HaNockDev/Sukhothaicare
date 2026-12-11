@@ -7,7 +7,7 @@ import { logChange, saveReviewDecision } from "@/db/households";
 import { patchSection, patchStatus } from "@/services/api";
 import { WizardHeader } from "@/components/layout/WizardHeader";
 import { RiskDot } from "@/components/domain/StatusPill";
-import { InsetList, InsetListRow } from "@/components/ui/InsetList";
+import { InsetList, InsetListRow } from "@/components/ui";
 import { HouseIcon } from "@/components/domain/HouseIcon";
 import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
 import { getProfile, isReviewer } from "@/services/authProfile";

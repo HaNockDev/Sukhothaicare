@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Bell } from "lucide-react";
+
 import { getProfile } from "@/services/authProfile";
 import appLogo from "@/assets/login-logo-framed.jpg";
 
@@ -57,19 +59,7 @@ export function PageHeader({
 						aria-label="การแจ้งเตือน"
 						className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white/15"
 					>
-						<svg
-							fill="none"
-							height="16"
-							stroke="white"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							strokeWidth="2"
-							viewBox="0 0 24 24"
-							width="16"
-						>
-							<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-							<path d="M13.73 21a2 2 0 01-3.46 0" />
-						</svg>
+						<Bell color="white" size={16} strokeWidth={2} />
 					</button>
 				</div>
 			</div>

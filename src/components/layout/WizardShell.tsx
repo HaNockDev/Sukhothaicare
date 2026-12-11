@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { WizardHeader } from "./WizardHeader";
@@ -57,17 +58,7 @@ export function WizardShell({
 			{extra}
 			{offlineNotice && (
 				<div className="mx-4 mt-2.5 flex flex-shrink-0 items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-2.5 py-2 tablet:mx-8">
-					<svg
-						className="flex-shrink-0"
-						fill="none"
-						height="15"
-						stroke="#15803D"
-						strokeWidth="2.3"
-						viewBox="0 0 24 24"
-						width="15"
-					>
-						<path d="M20 6L9 17l-5-5" />
-					</svg>
+					<Check className="flex-shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
 					<span className="text-[11.5px] text-success">
 						บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
 					</span>

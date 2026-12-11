@@ -1,5 +1,6 @@
 import type { SurveyorRole } from "@/types/surveyor";
 
+import { Clock, X, ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -13,6 +14,7 @@ import { ThaiAddressPicker } from "@/components/form/ThaiAddressPicker";
 import { SURVEYOR_ROLES } from "@/utils/roles";
 import { NAME_PREFIXES, type NamePrefix } from "@/utils/namePrefixes";
 import { findSubdistrict } from "@/utils/thaiAddress";
+import { useThaiAddressReady } from "@/hooks/useThaiAddressReady";
 import { getProfile, clearProfile, type SurveyorProfile } from "@/services/authProfile";
 import { register, updateProfile } from "@/services/auth";
 import { confirmAndLogout } from "@/services/logoutFlow";
@@ -47,6 +49,9 @@ import { confirmAndLogout } from "@/services/logoutFlow";
  */
 export default function Register() {
 	const navigate = useNavigate();
+
+	// Re-render once the address dataset has loaded (addressLabel reads it).
+	useThaiAddressReady();
 	const [profile, setProfile] = useState<SurveyorProfile | null>(() => getProfile());
 
 	const [prefix, setPrefix] = useState<NamePrefix | null>(null);
@@ -440,28 +445,9 @@ export default function Register() {
 						}`}
 					>
 						{pending ? (
-							<svg
-								fill="none"
-								height="34"
-								stroke="#92400E"
-								strokeWidth="2"
-								viewBox="0 0 24 24"
-								width="34"
-							>
-								<circle cx="12" cy="12" r="9" />
-								<path d="M12 7v5l3 3" />
-							</svg>
+							<Clock color="#92400E" size={34} strokeWidth={2} />
 						) : (
-							<svg
-								fill="none"
-								height="34"
-								stroke="#DC2626"
-								strokeWidth="2"
-								viewBox="0 0 24 24"
-								width="34"
-							>
-								<path d="M18 6L6 18M6 6l12 12" />
-							</svg>
+							<X color="#DC2626" size={34} strokeWidth={2} />
 						)}
 					</div>
 					<div className="mb-1.5 text-[19px] font-bold text-ink-900">
@@ -645,16 +631,7 @@ function BackToLoginHeader() {
 				className="flex items-center gap-1 py-1 text-[13px] font-semibold text-ink-500"
 				onClick={() => navigate("/login")}
 			>
-				<svg
-					fill="none"
-					height="18"
-					stroke="currentColor"
-					strokeWidth="2"
-					viewBox="0 0 24 24"
-					width="18"
-				>
-					<path d="M15 18l-6-6 6-6" />
-				</svg>
+				<ChevronLeft size={18} strokeWidth={2} />
 				ยกเลิก
 			</button>
 		</div>

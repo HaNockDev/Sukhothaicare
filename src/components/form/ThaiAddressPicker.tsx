@@ -1,6 +1,7 @@
 import { Section } from "./Section";
 import { SearchableSelect } from "./SearchableSelect";
 
+import { useThaiAddressReady } from "@/hooks/useThaiAddressReady";
 import {
 	listProvinces,
 	listDistricts,
@@ -39,6 +40,9 @@ export function ThaiAddressPicker({
 		postalCode: string;
 	}) => void;
 }) {
+	// The address dataset loads on demand; every level stays in its disabled
+	// state until it has arrived.
+	const ready = useThaiAddressReady();
 	const provinces = listProvinces();
 	const districts = listDistricts(provinceCode);
 	const subdistricts = listSubdistricts(provinceCode, districtCode);
@@ -47,6 +51,8 @@ export function ThaiAddressPicker({
 		<div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">
 			<Section required title="จังหวัด">
 				<SearchableSelect
+					disabled={!ready}
+					disabledPlaceholder="พิมพ์เพื่อค้นหาจังหวัด"
 					options={provinces.map((p) => ({ code: p.code, name: p.name }))}
 					placeholder="พิมพ์เพื่อค้นหาจังหวัด"
 					value={provinceCode}
@@ -63,7 +69,7 @@ export function ThaiAddressPicker({
 
 			<Section required title="อำเภอ / เขต">
 				<SearchableSelect
-					disabled={!provinceCode}
+					disabled={!ready || !provinceCode}
 					disabledPlaceholder="เลือกจังหวัดก่อน"
 					options={districts.map((d) => ({ code: d.code, name: d.name }))}
 					placeholder="พิมพ์เพื่อค้นหาอำเภอ"
@@ -81,7 +87,7 @@ export function ThaiAddressPicker({
 
 			<Section required title="ตำบล / แขวง">
 				<SearchableSelect
-					disabled={!districtCode}
+					disabled={!ready || !districtCode}
 					disabledPlaceholder="เลือกอำเภอก่อน"
 					options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
 					placeholder="พิมพ์เพื่อค้นหาตำบล"
