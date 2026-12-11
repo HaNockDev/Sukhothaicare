@@ -44,9 +44,10 @@ export function PageHeader({
 	return (
 		<Clay
 			as="header"
-			className="shrink-0 rounded-b-[28px] bg-surface px-4 pt-4 pb-4 tablet:px-8 tablet:pt-5 tablet:pb-5"
+			className="bg-surface px-4 pt-4 pb-4 tablet:px-8 tablet:pt-5 tablet:pb-5"
 			level="raised-1"
 			radius="md"
+			slotClassName="shrink-0"
 		>
 			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-1 basis-9 items-center gap-2">
@@ -63,18 +64,20 @@ export function PageHeader({
 					{trailing}
 					<button
 						aria-label="การแจ้งเตือน"
-						className="flex h-10 w-10 shrink-0 items-center justify-center rounded-clay-xs bg-well text-ink"
+						className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center rounded-clay-xs bg-well text-ink"
 					>
 						<Bell size={16} strokeWidth={2} />
 					</button>
 				</div>
 			</div>
 			<div className="min-w-0">
-				<div className="truncate text-[1.25rem] leading-tight font-bold tracking-tight text-ink">
+				<div className="text-[1.25rem] leading-tight font-bold tracking-tight break-words text-ink">
 					{displayTitle}
 				</div>
 				{subtitle && (
-					<div className="mt-0.5 truncate text-[0.78125rem] text-ink-2">{subtitle}</div>
+					<div className="mt-0.5 text-[0.78125rem] break-words text-ink-2">
+						{subtitle}
+					</div>
 				)}
 			</div>
 		</Clay>

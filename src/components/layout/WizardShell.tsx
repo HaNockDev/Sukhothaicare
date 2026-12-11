@@ -59,7 +59,7 @@ export function WizardShell({
 			{extra}
 			{offlineNotice && (
 				<div className="mx-4 mt-2.5 flex shrink-0 items-center gap-2 rounded-clay-xs bg-success-tint px-2.5 py-2 tablet:mx-8">
-					<Check className="shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
+					<Check className="shrink-0 text-success-ink" size={15} strokeWidth={2.3} />
 					<span className="text-[0.71875rem] text-success-ink">
 						บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
 					</span>

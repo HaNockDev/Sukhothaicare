@@ -9,12 +9,6 @@
 	font-size: max(1rem, 16px);
 }
 
-@media (max-width: 16.5em) {
-	[data-app="scf"] .brand-name {
-		display: none;
-	}
-}
-
 @theme {
 	--color-brand: #c9972c;
 

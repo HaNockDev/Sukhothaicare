@@ -27,7 +27,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 			<div className="flex items-center gap-2.5 px-4 py-2.5 tablet:px-8 tablet:py-3">
 				<button
 					aria-label="ย้อนกลับ"
-					className="flex h-8 w-8 shrink-0 items-center justify-center text-ink-900"
+					className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center text-ink-900"
 					onClick={goBack}
 				>
 					<ChevronLeft size={20} strokeWidth={2} />

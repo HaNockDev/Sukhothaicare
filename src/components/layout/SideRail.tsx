@@ -54,18 +54,18 @@ export function SideRail({ active }: { active: Tab }) {
 
 	return (
 		<aside
-			className="hidden h-full w-[240px] shrink-0 flex-col bg-ground tablet:flex"
+			className="hidden h-full w-60 shrink-0 flex-col bg-ground tablet:flex"
 			data-app="scf"
 		>
 			<div className="flex items-center gap-3 px-4 pt-5 pb-4">
 				<div className="flex size-10 shrink-0 items-center justify-center rounded-clay-xs bg-accent font-bold text-on-accent">
 					S
 				</div>
-				<div className="brand-name min-w-0">
-					<div className="text-[0.9375rem] leading-tight font-bold whitespace-nowrap text-ink">
+				<div className="min-w-0">
+					<div className="text-[0.9375rem] leading-tight font-bold break-words text-ink">
 						Sukhothaicare
 					</div>
-					<div className="text-[0.65625rem] leading-tight whitespace-nowrap text-ink-2">
+					<div className="text-[0.65625rem] leading-tight break-words text-ink-2">
 						กลุ่มเปราะบาง
 					</div>
 				</div>
@@ -103,17 +103,17 @@ export function SideRail({ active }: { active: Tab }) {
 			</div>
 
 			<button
-				className="flex shrink-0 items-center gap-2.5 border-t border-ink-100 px-4 py-3 text-left"
+				className="mt-1 flex min-h-[var(--tap)] shrink-0 items-center gap-2.5 px-4 py-3 text-left hover:bg-well"
 				onClick={() => navigate("/register")}
 			>
-				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[0.6875rem] font-bold text-white">
+				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-bold text-on-accent">
 					{profile?.firstName?.charAt(0) ?? "?"}
 				</div>
 				<div className="min-w-0">
-					<div className="truncate text-[0.78125rem] font-semibold text-ink-900">
+					<div className="truncate text-[0.78125rem] font-semibold text-ink">
 						{profile ? `${profile.firstName} ${profile.lastName}` : "บัญชีของฉัน"}
 					</div>
-					<div className="text-[0.65625rem] text-ink-400">ดูโปรไฟล์</div>
+					<div className="text-[0.65625rem] text-ink-3">ดูโปรไฟล์</div>
 				</div>
 			</button>
 		</aside>

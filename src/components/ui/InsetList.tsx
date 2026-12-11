@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { Clay } from "@/components/ui/Clay";
 
 /** iOS "insetGrouped" list group: an optional uppercase caption above a white
- * rounded card, rows inside divided by hairlines — the Settings-app look,
+ * rounded card, rows separated by alternating fill — the Settings-app look,
  * reused for the approve queue, approve detail, and the profile screen. */
 export function InsetList({ caption, children }: { caption?: string; children: ReactNode }) {
 	return (
@@ -15,7 +15,11 @@ export function InsetList({ caption, children }: { caption?: string; children: R
 					{caption}
 				</div>
 			)}
-			<Clay className="overflow-hidden" level="raised-1" radius="md">
+			<Clay
+				className="overflow-hidden [&>*:nth-child(even)]:bg-ground"
+				level="raised-1"
+				radius="md"
+			>
 				{children}
 			</Clay>
 		</div>
@@ -29,7 +33,6 @@ export function InsetListRow({
 	trailing,
 	chevron,
 	onClick,
-	last,
 }: {
 	leading?: ReactNode;
 	title: ReactNode;
@@ -43,7 +46,7 @@ export function InsetListRow({
 
 	return (
 		<Tag
-			className={`flex min-h-[var(--tap)] w-full items-center gap-2.5 px-3.5 py-3 text-left ${last ? "" : "shadow-[inset_0_-1px_0_rgb(87_78_69_/_0.1)]"}`}
+			className={`flex min-h-[var(--tap)] w-full items-center gap-2.5 px-3.5 py-3 text-left`}
 			onClick={onClick}
 		>
 			{leading}

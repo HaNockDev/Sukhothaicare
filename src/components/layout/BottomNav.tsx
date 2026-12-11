@@ -71,7 +71,7 @@ export function BottomNav({ active }: { active: Tab }) {
 		: TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
 
 	return (
-		<div className="shrink-0 px-3 pt-1 pb-3 tablet:hidden">
+		<div className="shrink-0 px-3 pt-1 pb-[max(12px,env(safe-area-inset-bottom))] tablet:hidden">
 			<Clay
 				className="flex items-center justify-around px-2 py-1.5"
 				level="floating"
@@ -83,6 +83,7 @@ export function BottomNav({ active }: { active: Tab }) {
 					return (
 						<button
 							key={t.key}
+							aria-current={isActive ? "page" : undefined}
 							className={`flex min-h-[var(--tap)] flex-1 flex-col items-center justify-center gap-0.5 rounded-clay-xs py-1.5 ${
 								isActive ? "bg-accent-tint text-accent-ink" : "text-ink-2"
 							}`}

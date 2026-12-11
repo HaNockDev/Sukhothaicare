@@ -3,6 +3,8 @@ import { useState } from "react";
 
 import { FieldWell } from "@/components/ui/Field";
 
+const BARE_WELL = "bg-transparent! p-0! [box-shadow:none]!";
+
 /**
  * Password field with a show/hide ("eye") toggle — every `type="password"`
  * field in the app (Login, Register, ForgotPassword) should use this
@@ -27,10 +29,10 @@ export function PasswordInput({
 	const [visible, setVisible] = useState(false);
 
 	return (
-		<FieldWell className={`relative ${className ?? ""}`}>
+		<FieldWell className={className ? BARE_WELL : undefined}>
 			<input
 				autoComplete="current-password"
-				className="min-w-0 flex-1 bg-transparent px-3 py-2.5 pr-11 text-input text-ink outline-none placeholder:text-ink-3 tablet:py-3"
+				className={`min-w-0 flex-1 text-input text-ink outline-none placeholder:text-ink-3 ${className ?? "bg-transparent px-3 py-2.5 tablet:py-3"}`}
 				placeholder={placeholder}
 				type={visible ? "text" : "password"}
 				value={value}
