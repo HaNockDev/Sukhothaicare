@@ -25,11 +25,11 @@ import { hasSession } from "@/lib/auth";
  * in again once for isReviewer() to see it.
  */
 export function RequireReviewer() {
-  const profile = getProfile();
+	const profile = getProfile();
 
-  if (!hasSession()) return <Navigate replace to="/login" />;
-  if (!isApproved(profile)) return <Navigate replace to="/register" />;
-  if (!isReviewer(profile)) return <Navigate replace to="/" />;
+	if (!hasSession()) return <Navigate replace to="/login" />;
+	if (!isApproved(profile)) return <Navigate replace to="/register" />;
+	if (!isReviewer(profile)) return <Navigate replace to="/" />;
 
-  return <Outlet />;
+	return <Outlet />;
 }

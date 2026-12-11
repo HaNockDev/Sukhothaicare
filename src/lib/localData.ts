@@ -10,27 +10,34 @@ import { useDraftStore } from "./store";
  * would otherwise keep the count above zero forever.
  */
 export async function countPendingHouseholds(): Promise<number> {
-  const households = await db.households.toArray();
-  const pending = new Set(households.filter((h) => h.syncMeta.syncedAt === null).map((h) => h.householdUuid));
-  const unsentPhotos = await db.photos.where("uploaded").equals(0).toArray();
+	const households = await db.households.toArray();
+	const pending = new Set(
+		households.filter((h) => h.syncMeta.syncedAt === null).map((h) => h.householdUuid)
+	);
+	const unsentPhotos = await db.photos.where("uploaded").equals(0).toArray();
 
-  if (unsentPhotos.length === 0) return pending.size;
+	if (unsentPhotos.length === 0) return pending.size;
 
-  const referenced = new Set(households.flatMap((h) => h.photos.map((p) => p.assetId)));
-  const draft = (await db.drafts.get(DRAFT_KEY))?.value.draft;
+	const referenced = new Set(households.flatMap((h) => h.photos.map((p) => p.assetId)));
+	const draft = (await db.drafts.get(DRAFT_KEY))?.value.draft;
 
-  for (const p of draft?.photos ?? []) referenced.add(p.assetId);
-  for (const p of unsentPhotos) {
-    if (referenced.has("local:" + p.id)) pending.add(p.householdUuid);
-  }
+	for (const p of draft?.photos ?? []) referenced.add(p.assetId);
+	for (const p of unsentPhotos) {
+		if (referenced.has("local:" + p.id)) pending.add(p.householdUuid);
+	}
 
-  return pending.size;
+	return pending.size;
 }
 
 /** Wipes everything this device stored: used on logout so the next user starts clean. */
 export async function clearLocalData(): Promise<void> {
-  await db.transaction("rw", [db.households, db.auditLog, db.photos, db.drafts], async () => {
-    await Promise.all([db.households.clear(), db.auditLog.clear(), db.photos.clear(), db.drafts.clear()]);
-  });
-  useDraftStore.getState().resetDraft();
+	await db.transaction("rw", [db.households, db.auditLog, db.photos, db.drafts], async () => {
+		await Promise.all([
+			db.households.clear(),
+			db.auditLog.clear(),
+			db.photos.clear(),
+			db.drafts.clear(),
+		]);
+	});
+	useDraftStore.getState().resetDraft();
 }

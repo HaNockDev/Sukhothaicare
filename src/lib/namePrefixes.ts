@@ -6,8 +6,8 @@
 export type NamePrefix = "mr" | "mrs" | "miss" | "other";
 
 export const NAME_PREFIXES: { value: NamePrefix; label: string }[] = [
-  { value: "mr", label: "นาย" },
-  { value: "mrs", label: "นาง" },
-  { value: "miss", label: "นางสาว" },
-  { value: "other", label: "อื่น ๆ" },
+	{ value: "mr", label: "นาย" },
+	{ value: "mrs", label: "นาง" },
+	{ value: "miss", label: "นางสาว" },
+	{ value: "other", label: "อื่น ๆ" },
 ];

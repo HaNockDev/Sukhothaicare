@@ -2,7 +2,6 @@ import { Section, SearchableSelect } from "./FormPrimitives";
 
 import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from "@/lib/thaiAddress";
 
-
 /**
  * Three dependent pickers — จังหวัด → อำเภอ → ตำบล — reading from the
  * standard Thai administrative-division dataset (lib/thaiAddress.ts), per
@@ -19,56 +18,80 @@ import { listProvinces, listDistricts, listSubdistricts, findSubdistrict } from 
  * text size is fully ours to control, for all three levels alike.
  */
 export function ThaiAddressPicker({
-  provinceCode,
-  districtCode,
-  subdistrictCode,
-  onChange,
+	provinceCode,
+	districtCode,
+	subdistrictCode,
+	onChange,
 }: {
-  provinceCode: string | null;
-  districtCode: string | null;
-  subdistrictCode: string | null;
-  onChange: (next: { provinceCode: string | null; districtCode: string | null; subdistrictCode: string | null; postalCode: string }) => void;
+	provinceCode: string | null;
+	districtCode: string | null;
+	subdistrictCode: string | null;
+	onChange: (next: {
+		provinceCode: string | null;
+		districtCode: string | null;
+		subdistrictCode: string | null;
+		postalCode: string;
+	}) => void;
 }) {
-  const provinces = listProvinces();
-  const districts = listDistricts(provinceCode);
-  const subdistricts = listSubdistricts(provinceCode, districtCode);
+	const provinces = listProvinces();
+	const districts = listDistricts(provinceCode);
+	const subdistricts = listSubdistricts(provinceCode, districtCode);
 
-  return (
-    <div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">
-      <Section required title="จังหวัด">
-        <SearchableSelect
-          options={provinces.map((p) => ({ code: p.code, name: p.name }))}
-          placeholder="พิมพ์เพื่อค้นหาจังหวัด"
-          value={provinceCode}
-          onChange={(code) => onChange({ provinceCode: code, districtCode: null, subdistrictCode: null, postalCode: "" })}
-        />
-      </Section>
+	return (
+		<div className="grid grid-cols-1 gap-3 tablet:grid-cols-3">
+			<Section required title="จังหวัด">
+				<SearchableSelect
+					options={provinces.map((p) => ({ code: p.code, name: p.name }))}
+					placeholder="พิมพ์เพื่อค้นหาจังหวัด"
+					value={provinceCode}
+					onChange={(code) =>
+						onChange({
+							provinceCode: code,
+							districtCode: null,
+							subdistrictCode: null,
+							postalCode: "",
+						})
+					}
+				/>
+			</Section>
 
-      <Section required title="อำเภอ / เขต">
-        <SearchableSelect
-          disabled={!provinceCode}
-          disabledPlaceholder="เลือกจังหวัดก่อน"
-          options={districts.map((d) => ({ code: d.code, name: d.name }))}
-          placeholder="พิมพ์เพื่อค้นหาอำเภอ"
-          value={districtCode}
-          onChange={(code) => onChange({ provinceCode, districtCode: code, subdistrictCode: null, postalCode: "" })}
-        />
-      </Section>
+			<Section required title="อำเภอ / เขต">
+				<SearchableSelect
+					disabled={!provinceCode}
+					disabledPlaceholder="เลือกจังหวัดก่อน"
+					options={districts.map((d) => ({ code: d.code, name: d.name }))}
+					placeholder="พิมพ์เพื่อค้นหาอำเภอ"
+					value={districtCode}
+					onChange={(code) =>
+						onChange({
+							provinceCode,
+							districtCode: code,
+							subdistrictCode: null,
+							postalCode: "",
+						})
+					}
+				/>
+			</Section>
 
-      <Section required title="ตำบล / แขวง">
-        <SearchableSelect
-          disabled={!districtCode}
-          disabledPlaceholder="เลือกอำเภอก่อน"
-          options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
-          placeholder="พิมพ์เพื่อค้นหาตำบล"
-          value={subdistrictCode}
-          onChange={(code) => {
-            const sub = findSubdistrict(provinceCode, districtCode, code);
+			<Section required title="ตำบล / แขวง">
+				<SearchableSelect
+					disabled={!districtCode}
+					disabledPlaceholder="เลือกอำเภอก่อน"
+					options={subdistricts.map((s) => ({ code: s.code, name: s.name }))}
+					placeholder="พิมพ์เพื่อค้นหาตำบล"
+					value={subdistrictCode}
+					onChange={(code) => {
+						const sub = findSubdistrict(provinceCode, districtCode, code);
 
-            onChange({ provinceCode, districtCode, subdistrictCode: code, postalCode: sub?.zipcode ?? "" });
-          }}
-        />
-      </Section>
-    </div>
-  );
+						onChange({
+							provinceCode,
+							districtCode,
+							subdistrictCode: code,
+							postalCode: sub?.zipcode ?? "",
+						});
+					}}
+				/>
+			</Section>
+		</div>
+	);
 }

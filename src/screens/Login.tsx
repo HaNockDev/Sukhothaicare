@@ -38,165 +38,184 @@ import { login } from "@/lib/auth";
  *   - correct and approved                 -> tokens stored, go to the app
  */
 export default function Login() {
-  const navigate = useNavigate();
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+	const navigate = useNavigate();
+	const [phone, setPhone] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const [busy, setBusy] = useState(false);
 
-  const submit = async () => {
-    const digits = phone.replace(/\D/g, "");
+	const submit = async () => {
+		const digits = phone.replace(/\D/g, "");
 
-    if (digits.length < 9) {
-      setError("กรุณากรอกเบอร์โทรศัพท์ให้ครบ");
+		if (digits.length < 9) {
+			setError("กรุณากรอกเบอร์โทรศัพท์ให้ครบ");
 
-      return;
-    }
-    if (!password) {
-      setError("กรุณากรอกรหัสผ่าน");
+			return;
+		}
+		if (!password) {
+			setError("กรุณากรอกรหัสผ่าน");
 
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    const result = await login(phone, password);
+			return;
+		}
+		setError(null);
+		setBusy(true);
+		const result = await login(phone, password);
 
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่");
+		setBusy(false);
+		if (!result.ok) {
+			setError(result.error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่");
 
-      return;
-    }
-    if (result.approved) {
-      navigate("/");
+			return;
+		}
+		if (result.approved) {
+			navigate("/");
 
-      return;
-    }
-    // pending_approval / rejected — Register.tsx shows the right screen.
-    navigate("/register");
-  };
+			return;
+		}
+		// pending_approval / rejected — Register.tsx shows the right screen.
+		navigate("/register");
+	};
 
-  return (
-    <div className="h-full overflow-y-auto bg-white">
-      {/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-36">
-        {/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop.
+	return (
+		<div className="h-full overflow-y-auto bg-white">
+			{/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
+			<div className="relative overflow-hidden bg-gradient-to-b from-[#1E6FBF] via-primary to-[#073D6E] pb-36 pt-10">
+				{/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop.
             One cubic bezier spans the *whole* 440-unit tile (one tile ≈ one screen width),
             so each band reads as a single bold S-sweep across the screen rather than a
             busy repeated ripple — the previous version had two humps packed into one tile,
             which read as wavy noise instead of a clean S. */}
-        <svg
-          className="lw-wave absolute left-0 w-[200%] opacity-[0.18]"
-          preserveAspectRatio="none"
-          style={{ bottom: "-16px", height: "220px", animationDuration: "22s" }}
-          viewBox="0 0 880 220"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 110 C 120 220 320 0 440 110 L440 220 L0 220 Z
+				<svg
+					className="lw-wave absolute left-0 w-[200%] opacity-[0.18]"
+					preserveAspectRatio="none"
+					style={{ bottom: "-16px", height: "220px", animationDuration: "22s" }}
+					viewBox="0 0 880 220"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						d="M0 110 C 120 220 320 0 440 110 L440 220 L0 220 Z
                M440 110 C 560 220 760 0 880 110 L880 220 L440 220 Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-        <svg
-          className="lw-wave absolute left-0 w-[200%] opacity-[0.14]"
-          preserveAspectRatio="none"
-          style={{ bottom: "-10px", height: "170px", animationDuration: "16s", animationDirection: "reverse" }}
-          viewBox="0 0 880 170"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 80 C 140 -20 300 180 440 80 L440 170 L0 170 Z
+						fill="#FFFFFF"
+					/>
+				</svg>
+				<svg
+					className="lw-wave absolute left-0 w-[200%] opacity-[0.14]"
+					preserveAspectRatio="none"
+					style={{
+						bottom: "-10px",
+						height: "170px",
+						animationDuration: "16s",
+						animationDirection: "reverse",
+					}}
+					viewBox="0 0 880 170"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						d="M0 80 C 140 -20 300 180 440 80 L440 170 L0 170 Z
                M440 80 C 580 -20 740 180 880 80 L880 170 L440 170 Z"
-            fill="#FFFFFF"
-          />
-        </svg>
+						fill="#FFFFFF"
+					/>
+				</svg>
 
-        <div className="relative flex flex-col items-center px-6">
-          <div className="w-[clamp(180px,48vw,320px)] h-[clamp(180px,48vw,320px)] rounded-[32px] overflow-hidden bg-white shadow-xl">
-            <img alt="Sukhothaicare" className="w-full h-full object-cover" src={loginLogo} />
-          </div>
-          <div className="text-[14px] text-white/80 font-semibold tracking-wide mt-3">Sukhothaicare</div>
-          <div className="text-[22px] font-bold text-white tracking-tight drop-shadow-sm mt-0.5 text-center leading-tight">
-            ระบบสำรวจกลุ่มเปราะบาง
-          </div>
-        </div>
+				<div className="relative flex flex-col items-center px-6">
+					<div className="h-[clamp(180px,48vw,320px)] w-[clamp(180px,48vw,320px)] overflow-hidden rounded-[32px] bg-white shadow-xl">
+						<img
+							alt="Sukhothaicare"
+							className="h-full w-full object-cover"
+							src={loginLogo}
+						/>
+					</div>
+					<div className="mt-3 text-[14px] font-semibold tracking-wide text-white/80">
+						Sukhothaicare
+					</div>
+					<div className="mt-0.5 text-center text-[22px] font-bold leading-tight tracking-tight text-white drop-shadow-sm">
+						ระบบสำรวจกลุ่มเปราะบาง
+					</div>
+				</div>
 
-        {/* final wave cut into the white sheet below, per the reference layout — one bold,
+				{/* final wave cut into the white sheet below, per the reference layout — one bold,
             deep S-sweep across the full width (not a shallow ripple), still drifting
             slowly, slowest of the three */}
-        <svg
-          className="lw-wave absolute left-0 w-[200%]"
-          preserveAspectRatio="none"
-          style={{ bottom: "-1px", height: "130px", animationDuration: "30s" }}
-          viewBox="0 0 880 130"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 55 C 160 150 280 -40 440 55 L440 130 L0 130 Z
+				<svg
+					className="lw-wave absolute left-0 w-[200%]"
+					preserveAspectRatio="none"
+					style={{ bottom: "-1px", height: "130px", animationDuration: "30s" }}
+					viewBox="0 0 880 130"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						d="M0 55 C 160 150 280 -40 440 55 L440 130 L0 130 Z
                M440 55 C 600 150 720 -40 880 55 L880 130 L440 130 Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-      </div>
+						fill="#FFFFFF"
+					/>
+				</svg>
+			</div>
 
-      {/* Form sheet */}
-      <div className="relative px-6 pb-10 -mt-3">
-        <div className="w-full max-w-xs tablet:max-w-sm mx-auto">
-          <div className="text-[22px] font-bold text-ink-900 mb-6 text-center">
-            <span className="font-normal">ยินดีต้อนรับ</span> กลับ!
-          </div>
+			{/* Form sheet */}
+			<div className="relative -mt-3 px-6 pb-10">
+				<div className="mx-auto w-full max-w-xs tablet:max-w-sm">
+					<div className="mb-6 text-center text-[22px] font-bold text-ink-900">
+						<span className="font-normal">ยินดีต้อนรับ</span> กลับ!
+					</div>
 
-          <div className="flex flex-col gap-3 mb-1">
-            <PhoneInput
-              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
-              placeholder="เบอร์โทรศัพท์"
-              value={phone}
-              onChange={setPhone}
-            />
-            <PasswordInput
-              className="w-full box-border bg-ink-50 border border-transparent focus:border-primary rounded-full px-5 py-3.5 text-[13.5px] text-ink-900 outline-none"
-              placeholder="รหัสผ่าน"
-              value={password}
-              onChange={setPassword}
-            />
-          </div>
+					<div className="mb-1 flex flex-col gap-3">
+						<PhoneInput
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-none focus:border-primary"
+							placeholder="เบอร์โทรศัพท์"
+							value={phone}
+							onChange={setPhone}
+						/>
+						<PasswordInput
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-[13.5px] text-ink-900 outline-none focus:border-primary"
+							placeholder="รหัสผ่าน"
+							value={password}
+							onChange={setPassword}
+						/>
+					</div>
 
-          <div className="flex justify-end mb-1 mt-2">
-            <button className="text-primary text-[12.5px] font-semibold" onClick={() => navigate("/forgot-password")}>
-              ลืมรหัสผ่าน?
-            </button>
-          </div>
+					<div className="mb-1 mt-2 flex justify-end">
+						<button
+							className="text-[12.5px] font-semibold text-primary"
+							onClick={() => navigate("/forgot-password")}
+						>
+							ลืมรหัสผ่าน?
+						</button>
+					</div>
 
-          {error && <div className="text-[12px] text-danger mb-2 text-center">{error}</div>}
+					{error && (
+						<div className="mb-2 text-center text-[12px] text-danger">{error}</div>
+					)}
 
-          <button
-            className="w-full bg-primary text-white rounded-full py-3.5 text-[14px] font-bold mt-3 shadow-lg shadow-primary/30 disabled:opacity-60 disabled:shadow-none transition-shadow"
-            disabled={busy}
-            onClick={submit}
-          >
-            {busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-          </button>
+					<button
+						className="mt-3 w-full rounded-full bg-primary py-3.5 text-[14px] font-bold text-white shadow-lg shadow-primary/30 transition-shadow disabled:opacity-60 disabled:shadow-none"
+						disabled={busy}
+						onClick={submit}
+					>
+						{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
+					</button>
 
-          <div className="flex items-center justify-center gap-1.5 mt-5 text-[13px]">
-            <span className="text-ink-400">ยังไม่มีบัญชี?</span>
-            <button className="text-primary font-bold" onClick={() => navigate("/register")}>
-              ลงทะเบียน
-            </button>
-          </div>
+					<div className="mt-5 flex items-center justify-center gap-1.5 text-[13px]">
+						<span className="text-ink-400">ยังไม่มีบัญชี?</span>
+						<button
+							className="font-bold text-primary"
+							onClick={() => navigate("/register")}
+						>
+							ลงทะเบียน
+						</button>
+					</div>
 
-          {/* Item 1: credits the research project this app was built for,
+					{/* Item 1: credits the research project this app was built for,
               on the one screen every user — even one who never registers —
               definitely sees. */}
-          <div className="text-center text-[10.5px] text-ink-400 leading-relaxed mt-8 px-2">
-            โครงการวิจัยการพัฒนาระบบและกลไกความร่วมมือเพื่อบริหารจัดการภัยพิบัติในพื้นที่เสี่ยงภัย
-            <br />
-            กรณีศึกษา จังหวัดสุโขทัย
-            <br />
-            มหาวิทยาลัยราชภัฏพิบูลสงคราม
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+					<div className="mt-8 px-2 text-center text-[10.5px] leading-relaxed text-ink-400">
+						โครงการวิจัยการพัฒนาระบบและกลไกความร่วมมือเพื่อบริหารจัดการภัยพิบัติในพื้นที่เสี่ยงภัย
+						<br />
+						กรณีศึกษา จังหวัดสุโขทัย
+						<br />
+						มหาวิทยาลัยราชภัฏพิบูลสงคราม
+					</div>
+				</div>
+			</div>
+		</div>
+	);
 }

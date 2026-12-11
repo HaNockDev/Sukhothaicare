@@ -1,7 +1,13 @@
 import type { SurveyorRole } from "./types";
 import type { NamePrefix } from "./namePrefixes";
 
-import { saveProfile, clearProfile, getProfile, type SurveyorProfile, type ProfileStatus } from "./authProfile";
+import {
+	saveProfile,
+	clearProfile,
+	getProfile,
+	type SurveyorProfile,
+	type ProfileStatus,
+} from "./authProfile";
 
 // Real backend auth (sukhothaicare-backend's /auth/* routes — see its
 // README "Auth" section). This replaces the local-only register/login
@@ -19,186 +25,202 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL as string | undefined;
 const TOKENS_KEY = "sukhothaicare:tokens";
 
 interface StoredTokens {
-  accessToken: string;
-  refreshToken: string;
+	accessToken: string;
+	refreshToken: string;
 }
 
 interface ApiUser {
-  // The backend's publicUser() (routes/auth.ts) deliberately renames
-  // Mongo's _id to userId before it ever reaches a client — this type
-  // must match that, not the raw Mongoose document shape.
-  userId: string;
-  prefix: NamePrefix;
-  prefixOtherText: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  email: string;
-  lineId: string;
-  addressText: string;
-  provinceCode: string | null;
-  districtCode: string | null;
-  subdistrictCode: string | null;
-  postalCode: string;
-  role: SurveyorRole;
-  roleOtherText: string;
-  // "reviewer" accounts can see /admin/users (approve/reject other
-  // registrations); every self-registered account is "surveyor" — there's
-  // no self-service way to become a reviewer (see backend's admin.ts).
-  accessRole: "surveyor" | "reviewer";
-  status: ProfileStatus;
-  rejectReason: string | null;
-  submittedAt: string;
+	// The backend's publicUser() (routes/auth.ts) deliberately renames
+	// Mongo's _id to userId before it ever reaches a client — this type
+	// must match that, not the raw Mongoose document shape.
+	userId: string;
+	prefix: NamePrefix;
+	prefixOtherText: string;
+	firstName: string;
+	lastName: string;
+	phone: string;
+	email: string;
+	lineId: string;
+	addressText: string;
+	provinceCode: string | null;
+	districtCode: string | null;
+	subdistrictCode: string | null;
+	postalCode: string;
+	role: SurveyorRole;
+	roleOtherText: string;
+	// "reviewer" accounts can see /admin/users (approve/reject other
+	// registrations); every self-registered account is "surveyor" — there's
+	// no self-service way to become a reviewer (see backend's admin.ts).
+	accessRole: "surveyor" | "reviewer";
+	status: ProfileStatus;
+	rejectReason: string | null;
+	submittedAt: string;
 }
 
 function apiUserToProfile(u: ApiUser): SurveyorProfile {
-  return {
-    userId: u.userId,
-    prefix: u.prefix,
-    prefixOtherText: u.prefixOtherText,
-    firstName: u.firstName,
-    lastName: u.lastName,
-    phone: u.phone,
-    email: u.email,
-    lineId: u.lineId,
-    addressText: u.addressText,
-    provinceCode: u.provinceCode,
-    districtCode: u.districtCode,
-    subdistrictCode: u.subdistrictCode,
-    postalCode: u.postalCode,
-    role: u.role,
-    roleOtherText: u.roleOtherText,
-    accessRole: u.accessRole,
-    status: u.status,
-    rejectReason: u.rejectReason ?? undefined,
-    submittedAt: u.submittedAt,
-  };
+	return {
+		userId: u.userId,
+		prefix: u.prefix,
+		prefixOtherText: u.prefixOtherText,
+		firstName: u.firstName,
+		lastName: u.lastName,
+		phone: u.phone,
+		email: u.email,
+		lineId: u.lineId,
+		addressText: u.addressText,
+		provinceCode: u.provinceCode,
+		districtCode: u.districtCode,
+		subdistrictCode: u.subdistrictCode,
+		postalCode: u.postalCode,
+		role: u.role,
+		roleOtherText: u.roleOtherText,
+		accessRole: u.accessRole,
+		status: u.status,
+		rejectReason: u.rejectReason ?? undefined,
+		submittedAt: u.submittedAt,
+	};
 }
 
 function getTokens(): StoredTokens | null {
-  const raw = localStorage.getItem(TOKENS_KEY);
+	const raw = localStorage.getItem(TOKENS_KEY);
 
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as StoredTokens;
-  } catch {
-    return null;
-  }
+	if (!raw) return null;
+	try {
+		return JSON.parse(raw) as StoredTokens;
+	} catch {
+		return null;
+	}
 }
 
 function saveTokens(t: StoredTokens) {
-  localStorage.setItem(TOKENS_KEY, JSON.stringify(t));
+	localStorage.setItem(TOKENS_KEY, JSON.stringify(t));
 }
 
 function clearTokens() {
-  localStorage.removeItem(TOKENS_KEY);
+	localStorage.removeItem(TOKENS_KEY);
 }
 
 export function getAccessToken(): string | null {
-  return getTokens()?.accessToken ?? null;
+	return getTokens()?.accessToken ?? null;
 }
 
 export function hasSession(): boolean {
-  return getTokens() !== null;
+	return getTokens() !== null;
 }
 
 type ApiError = { code: string; message: string; field?: string };
 
 async function post<T>(
-  path: string,
-  body: unknown,
-  accessToken?: string
+	path: string,
+	body: unknown,
+	accessToken?: string
 ): Promise<{ ok: true; data: T } | { ok: false; error: ApiError; status: number }> {
-  if (!BASE_URL) {
-    return { ok: false, status: 0, error: { code: "NO_BACKEND", message: "VITE_API_BASE_URL ยังไม่ได้ตั้งค่า" } };
-  }
-  try {
-    const res = await fetch(`${BASE_URL}${path}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => null);
+	if (!BASE_URL) {
+		return {
+			ok: false,
+			status: 0,
+			error: { code: "NO_BACKEND", message: "VITE_API_BASE_URL ยังไม่ได้ตั้งค่า" },
+		};
+	}
+	try {
+		const res = await fetch(`${BASE_URL}${path}`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+			},
+			body: JSON.stringify(body),
+		});
+		const data = await res.json().catch(() => null);
 
-    if (!res.ok) {
-      return {
-        ok: false,
-        status: res.status,
-        error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
-      };
-    }
+		if (!res.ok) {
+			return {
+				ok: false,
+				status: res.status,
+				error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
+			};
+		}
 
-    return { ok: true, data: data as T };
-  } catch (e) {
-    return {
-      ok: false,
-      status: 0,
-      error: { code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" },
-    };
-  }
+		return { ok: true, data: data as T };
+	} catch (e) {
+		return {
+			ok: false,
+			status: 0,
+			error: {
+				code: "NETWORK_ERROR",
+				message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้",
+			},
+		};
+	}
 }
 
 export interface RegisterInput {
-  prefix: NamePrefix;
-  prefixOtherText: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  email: string;
-  password: string;
-  lineId: string;
-  addressText: string;
-  provinceCode: string | null;
-  districtCode: string | null;
-  subdistrictCode: string | null;
-  postalCode: string;
-  role: SurveyorRole;
-  roleOtherText: string;
+	prefix: NamePrefix;
+	prefixOtherText: string;
+	firstName: string;
+	lastName: string;
+	phone: string;
+	email: string;
+	password: string;
+	lineId: string;
+	addressText: string;
+	provinceCode: string | null;
+	districtCode: string | null;
+	subdistrictCode: string | null;
+	postalCode: string;
+	role: SurveyorRole;
+	roleOtherText: string;
 }
 
-export async function register(input: RegisterInput): Promise<{ ok: true } | { ok: false; error: ApiError }> {
-  const res = await post<{ user: ApiUser }>("/auth/register", input);
+export async function register(
+	input: RegisterInput
+): Promise<{ ok: true } | { ok: false; error: ApiError }> {
+	const res = await post<{ user: ApiUser }>("/auth/register", input);
 
-  if (!res.ok) return res;
-  saveProfile(apiUserToProfile(res.data.user));
+	if (!res.ok) return res;
+	saveProfile(apiUserToProfile(res.data.user));
 
-  return { ok: true };
+	return { ok: true };
 }
 
 export type LoginResult =
-  | { ok: true; approved: true }
-  | { ok: true; approved: false; status: "pending_approval" | "rejected" }
-  | { ok: false; error: ApiError };
+	| { ok: true; approved: true }
+	| { ok: true; approved: false; status: "pending_approval" | "rejected" }
+	| { ok: false; error: ApiError };
 
 export async function login(phone: string, password: string): Promise<LoginResult> {
-  const res = await post<{ user: ApiUser; accessToken?: string; refreshToken?: string }>("/auth/login", {
-    phone,
-    password,
-  });
+	const res = await post<{ user: ApiUser; accessToken?: string; refreshToken?: string }>(
+		"/auth/login",
+		{
+			phone,
+			password,
+		}
+	);
 
-  if (!res.ok) return res;
-  saveProfile(apiUserToProfile(res.data.user));
-  if (res.data.accessToken && res.data.refreshToken) {
-    saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+	if (!res.ok) return res;
+	saveProfile(apiUserToProfile(res.data.user));
+	if (res.data.accessToken && res.data.refreshToken) {
+		saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
 
-    return { ok: true, approved: true };
-  }
+		return { ok: true, approved: true };
+	}
 
-  return { ok: true, approved: false, status: res.data.user.status as "pending_approval" | "rejected" };
+	return {
+		ok: true,
+		approved: false,
+		status: res.data.user.status as "pending_approval" | "rejected",
+	};
 }
 
 /** Best-effort — called on explicit "ออกจากระบบ". Clears local session either way. */
 export async function logout(): Promise<void> {
-  const tokens = getTokens();
+	const tokens = getTokens();
 
-  if (tokens) {
-    await post("/auth/logout", { refreshToken: tokens.refreshToken }).catch(() => undefined);
-  }
-  clearTokens();
-  clearProfile();
+	if (tokens) {
+		await post("/auth/logout", { refreshToken: tokens.refreshToken }).catch(() => undefined);
+	}
+	clearTokens();
+	clearProfile();
 }
 
 /**
@@ -211,38 +233,38 @@ export async function logout(): Promise<void> {
 let inflight: Promise<string | null> | null = null;
 
 async function doRefresh(): Promise<string | null> {
-  const tokens = getTokens();
+	const tokens = getTokens();
 
-  if (!tokens) return null;
-  const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
-    refreshToken: tokens.refreshToken,
-  });
+	if (!tokens) return null;
+	const res = await post<{ accessToken: string; refreshToken: string }>("/auth/refresh", {
+		refreshToken: tokens.refreshToken,
+	});
 
-  if (!res.ok) {
-    // Only a definite "no" from the server (400/401/403: expired, revoked or
-    // reused) ends the session; clear it so the app falls back to /login.
-    // A network error or a 5xx keeps the tokens: a volunteer with a weak
-    // signal must not be logged out (and lose local data) because of it.
-    if (res.status === 400 || res.status === 401 || res.status === 403) clearTokens();
+	if (!res.ok) {
+		// Only a definite "no" from the server (400/401/403: expired, revoked or
+		// reused) ends the session; clear it so the app falls back to /login.
+		// A network error or a 5xx keeps the tokens: a volunteer with a weak
+		// signal must not be logged out (and lose local data) because of it.
+		if (res.status === 400 || res.status === 401 || res.status === 403) clearTokens();
 
-    return null;
-  }
-  saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
+		return null;
+	}
+	saveTokens({ accessToken: res.data.accessToken, refreshToken: res.data.refreshToken });
 
-  return res.data.accessToken;
+	return res.data.accessToken;
 }
 
 // Single flight: the refresh token is single-use (reuse detection), so
 // concurrent 401s must share one request or the losers would look like a
 // replayed token and kill the session.
 export function refreshAccessToken(): Promise<string | null> {
-  if (!inflight) {
-    inflight = doRefresh().finally(() => {
-      inflight = null;
-    });
-  }
+	if (!inflight) {
+		inflight = doRefresh().finally(() => {
+			inflight = null;
+		});
+	}
 
-  return inflight;
+	return inflight;
 }
 
 /**
@@ -260,47 +282,51 @@ export function refreshAccessToken(): Promise<string | null> {
  * React state, so a silent localStorage write alone wouldn't update it).
  */
 export async function refreshProfile(): Promise<boolean> {
-  const token = getAccessToken();
+	const token = getAccessToken();
 
-  if (!token || !BASE_URL) return false;
-  try {
-    let res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+	if (!token || !BASE_URL) return false;
+	try {
+		let res = await fetch(`${BASE_URL}/auth/me`, {
+			headers: { Authorization: `Bearer ${token}` },
+		});
 
-    if (res.status === 401) {
-      const fresh = await refreshAccessToken();
+		if (res.status === 401) {
+			const fresh = await refreshAccessToken();
 
-      if (!fresh) return false;
-      res = await fetch(`${BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${fresh}` } });
-    }
-    if (!res.ok) return false;
-    const data = (await res.json().catch(() => null)) as { user: ApiUser } | null;
+			if (!fresh) return false;
+			res = await fetch(`${BASE_URL}/auth/me`, {
+				headers: { Authorization: `Bearer ${fresh}` },
+			});
+		}
+		if (!res.ok) return false;
+		const data = (await res.json().catch(() => null)) as { user: ApiUser } | null;
 
-    if (!data?.user) return false;
-    const before = JSON.stringify(getProfile());
-    const next = apiUserToProfile(data.user);
+		if (!data?.user) return false;
+		const before = JSON.stringify(getProfile());
+		const next = apiUserToProfile(data.user);
 
-    saveProfile(next);
+		saveProfile(next);
 
-    return JSON.stringify(next) !== before;
-  } catch {
-    // offline or unreachable — keep the cached profile as-is
-    return false;
-  }
+		return JSON.stringify(next) !== before;
+	} catch {
+		// offline or unreachable — keep the cached profile as-is
+		return false;
+	}
 }
 
 export interface ProfileUpdateInput {
-  prefix?: NamePrefix;
-  prefixOtherText?: string;
-  firstName?: string;
-  lastName?: string;
-  lineId?: string;
-  addressText?: string;
-  provinceCode?: string | null;
-  districtCode?: string | null;
-  subdistrictCode?: string | null;
-  postalCode?: string;
-  role?: SurveyorRole;
-  roleOtherText?: string;
+	prefix?: NamePrefix;
+	prefixOtherText?: string;
+	firstName?: string;
+	lastName?: string;
+	lineId?: string;
+	addressText?: string;
+	provinceCode?: string | null;
+	districtCode?: string | null;
+	subdistrictCode?: string | null;
+	postalCode?: string;
+	role?: SurveyorRole;
+	roleOtherText?: string;
 }
 
 /**
@@ -313,60 +339,70 @@ export interface ProfileUpdateInput {
  * access token has since expired.
  */
 export async function updateProfile(
-  input: ProfileUpdateInput
+	input: ProfileUpdateInput
 ): Promise<{ ok: true } | { ok: false; error: ApiError }> {
-  const token = getAccessToken();
+	const token = getAccessToken();
 
-  if (!token || !BASE_URL) {
-    return { ok: false, error: { code: "NO_SESSION", message: "ไม่พบเซสชันผู้ใช้" } };
-  }
-  const doPatch = async (accessToken: string) =>
-    fetch(`${BASE_URL}/auth/me`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify(input),
-    });
+	if (!token || !BASE_URL) {
+		return { ok: false, error: { code: "NO_SESSION", message: "ไม่พบเซสชันผู้ใช้" } };
+	}
+	const doPatch = async (accessToken: string) =>
+		fetch(`${BASE_URL}/auth/me`, {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+			body: JSON.stringify(input),
+		});
 
-  try {
-    let res = await doPatch(token);
+	try {
+		let res = await doPatch(token);
 
-    if (res.status === 401) {
-      const fresh = await refreshAccessToken();
+		if (res.status === 401) {
+			const fresh = await refreshAccessToken();
 
-      if (!fresh) return { ok: false, error: { code: "SESSION_EXPIRED", message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" } };
-      res = await doPatch(fresh);
-    }
-    const data = await res.json().catch(() => null);
+			if (!fresh)
+				return {
+					ok: false,
+					error: { code: "SESSION_EXPIRED", message: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" },
+				};
+			res = await doPatch(fresh);
+		}
+		const data = await res.json().catch(() => null);
 
-    if (!res.ok) {
-      return { ok: false, error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` } };
-    }
-    if (data?.user) saveProfile(apiUserToProfile(data.user));
+		if (!res.ok) {
+			return {
+				ok: false,
+				error: data?.error ?? { code: "UNKNOWN", message: `HTTP ${res.status}` },
+			};
+		}
+		if (data?.user) saveProfile(apiUserToProfile(data.user));
 
-    return { ok: true };
-  } catch (e) {
-    return {
-      ok: false,
-      error: { code: "NETWORK_ERROR", message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้" },
-    };
-  }
+		return { ok: true };
+	} catch (e) {
+		return {
+			ok: false,
+			error: {
+				code: "NETWORK_ERROR",
+				message: e instanceof Error ? e.message : "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้",
+			},
+		};
+	}
 }
 
 export async function forgotPassword(phone: string): Promise<void> {
-  // Always succeeds from the caller's point of view — the backend
-  // deliberately returns the same generic response whether or not the
-  // phone has an account, so this never leaks who's registered.
-  await post("/auth/forgot-password", { phone }).catch(() => undefined);
+	// Always succeeds from the caller's point of view — the backend
+	// deliberately returns the same generic response whether or not the
+	// phone has an account, so this never leaks who's registered.
+	await post("/auth/forgot-password", { phone }).catch(() => undefined);
 }
 
 export async function resetPassword(
-  phone: string,
-  code: string,
-  newPassword: string
+	phone: string,
+	code: string,
+	newPassword: string
 ): Promise<{ ok: true } | { ok: false; error: ApiError }> {
-  const res = await post("/auth/reset-password", { phone, code, newPassword });
+	const res = await post("/auth/reset-password", { phone, code, newPassword });
 
-  if (!res.ok) return res;
+	if (!res.ok) return res;
 
-  return { ok: true };
+	return { ok: true };
 }

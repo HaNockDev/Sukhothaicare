@@ -2,12 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
-  height: 100%;
+html,
+body,
+#root {
+	height: 100%;
 }
 
-html, body {
-  /*
+html,
+body {
+	/*
    * Safety net against horizontal scrollbars on mobile. The app scales via
    * CSS `zoom` on its root wrapper (App.tsx) so the A+/A- control works —
    * but zoom inflates the *rendered* size of a box beyond its CSS width,
@@ -17,18 +20,23 @@ html, body {
    * any stray overflow gets cut off instead of producing a sideways-
    * scrolling page.
    */
-  overflow-x: hidden;
-  width: 100%;
+	overflow-x: hidden;
+	width: 100%;
 }
 
 body {
-  @apply font-sans text-ink-900;
-  -webkit-tap-highlight-color: transparent;
+	@apply font-sans text-ink-900;
+	-webkit-tap-highlight-color: transparent;
 }
 
 /* hide scrollbars on the mobile-style scroll columns, keep them scrollable */
-.no-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
-.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar {
+	width: 0;
+	height: 0;
+}
+.no-scrollbar {
+	scrollbar-width: none;
+}
 
 /*
  * Slow sideways drift for the Login hero's wave bands (Login.tsx): each
@@ -38,14 +46,20 @@ body {
  * effect. Disabled for anyone who's asked for less motion.
  */
 @keyframes lw-drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
 }
 .lw-wave {
-  animation-name: lw-drift;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+	animation-name: lw-drift;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .lw-wave { animation: none; }
+	.lw-wave {
+		animation: none;
+	}
 }

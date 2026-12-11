@@ -13,29 +13,29 @@ API ชุดนี้จึงต้องเป็น **idempotent** และ
 
 ## 1. ภาพรวม
 
-| | |
-|---|---|
+|                 |                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------- |
 | Base path แนะนำ | `/api/v1/vulnerable-households/...` (namespace แยกจาก endpoint เดิมของแพลตฟอร์ม เพื่อไม่ชนของเดิม) |
-| รูปแบบข้อมูล | JSON ทั้งหมด |
-| Auth | ใช้ระบบ auth/session เดิมของแพลตฟอร์ม, ดูหัวข้อ [6. Auth & สิทธิ์](#6-auth--สิทธิ์) |
-| Database | แนะนำ MongoDB (NoSQL) ตามที่ตกลงกัน, 2 collections: `households`, `household_audit_log` |
-| Timezone | ทุก timestamp เป็น ISO-8601 UTC (`2026-12-06T08:30:00.000Z`) |
+| รูปแบบข้อมูล       | JSON ทั้งหมด                                                                                   |
+| Auth            | ใช้ระบบ auth/session เดิมของแพลตฟอร์ม, ดูหัวข้อ [6. Auth & สิทธิ์](#6-auth--สิทธิ์)                      |
+| Database        | แนะนำ MongoDB (NoSQL) ตามที่ตกลงกัน, 2 collections: `households`, `household_audit_log`         |
+| Timezone        | ทุก timestamp เป็น ISO-8601 UTC (`2026-12-06T08:30:00.000Z`)                                   |
 
 ---
 
 ## 2. Endpoint สรุป
 
-| Method | Path | ใช้งานโดย | คำอธิบาย |
-|---|---|---|---|
-| `POST` | `/households/sync` | แอป อสม. | รับข้อมูลครัวเรือนแบบ batch (upsert, idempotent) |
-| `GET` | `/households` | แอป อสม. + หน้าตรวจสอบ | ดึงรายการครัวเรือน (filter ได้) |
-| `GET` | `/households/:householdUuid` | ทั้งสองฝั่ง | ดึงรายละเอียดครัวเรือนเดียว |
-| `PATCH` | `/households/:householdUuid/sections/:sectionKey` | สสจ. (หน้า ApproveDetail) | อนุมัติ/ตีกลับรายส่วน |
-| `PATCH` | `/households/:householdUuid/status` | สสจ. | อนุมัติ/ตีกลับทั้งฉบับ |
-| `GET` | `/households/:householdUuid/audit-log` | สสจ. / ผู้ดูแลระบบ | ประวัติการเปลี่ยนแปลงทั้งหมด |
-| `POST` | `/households/:householdUuid/photos` | แอป อสม. | อัปโหลดรูปถ่าย 1 รูป (multipart) ดู §3.1 |
-| `GET` | `/households/:householdUuid/photos/:assetId` | ทั้งสองฝั่ง | ดึงไฟล์รูป (stream) |
-| `GET` | `/map/vulnerable-households.geojson` | แผนที่สาธารณะเดิม | GeoJSON สำหรับ pin/heatmap (เฉพาะที่อนุมัติแล้ว + ตัดข้อมูลอ่อนไหวออก) |
+| Method  | Path                                              | ใช้งานโดย                 | คำอธิบาย                                                     |
+| ------- | ------------------------------------------------- | ------------------------ | ----------------------------------------------------------- |
+| `POST`  | `/households/sync`                                | แอป อสม.                 | รับข้อมูลครัวเรือนแบบ batch (upsert, idempotent)                 |
+| `GET`   | `/households`                                     | แอป อสม. + หน้าตรวจสอบ    | ดึงรายการครัวเรือน (filter ได้)                                 |
+| `GET`   | `/households/:householdUuid`                      | ทั้งสองฝั่ง                  | ดึงรายละเอียดครัวเรือนเดียว                                      |
+| `PATCH` | `/households/:householdUuid/sections/:sectionKey` | สสจ. (หน้า ApproveDetail) | อนุมัติ/ตีกลับรายส่วน                                             |
+| `PATCH` | `/households/:householdUuid/status`               | สสจ.                     | อนุมัติ/ตีกลับทั้งฉบับ                                              |
+| `GET`   | `/households/:householdUuid/audit-log`            | สสจ. / ผู้ดูแลระบบ          | ประวัติการเปลี่ยนแปลงทั้งหมด                                      |
+| `POST`  | `/households/:householdUuid/photos`               | แอป อสม.                 | อัปโหลดรูปถ่าย 1 รูป (multipart) ดู §3.1                         |
+| `GET`   | `/households/:householdUuid/photos/:assetId`      | ทั้งสองฝั่ง                  | ดึงไฟล์รูป (stream)                                            |
+| `GET`   | `/map/vulnerable-households.geojson`              | แผนที่สาธารณะเดิม           | GeoJSON สำหรับ pin/heatmap (เฉพาะที่อนุมัติแล้ว + ตัดข้อมูลอ่อนไหวออก) |
 
 ---
 
@@ -50,54 +50,74 @@ API ชุดนี้จึงต้องเป็น **idempotent** และ
 
 ```json
 {
-  "deviceId": "device-8f2a1c",
-  "households": [
-    {
-      "householdUuid": "b3b1b8d2-....",
-      "surveyor": {
-        "name": "นางสมศรี ใจดี",
-        "role": "asm_apr",
-        "roleOtherText": "",
-        "address": "...",
-        "phone": "08xxxxxxxx",
-        "lineId": ""
-      },
-      "location": { "lat": 17.0068, "lng": 99.8265 },
-      "addressText": "...",
-      "access": {
-        "accessType": "narrow_alley_no_vehicle",
-        "landmark": "ถัดจากวัด...",
-        "notes": "..."
-      },
-      "houseStructure": "stilt_house",
-      "goBagStatus": "incomplete",
-      "photos": [{ "assetId": "<base64 หรือ pre-signed upload id>", "caption": "", "takenAt": "2026-12-06T08:00:00.000Z" }],
-      "photoNote": "",
-      "members": [
-        {
-          "memberId": "4b2e....",
-          "name": "...",
-          "caregiverName": "...",
-          "caregiverPhone": "...",
-          "memberContact": "...",
-          "hospitalName": "...",
-          "insuranceType": "gold_card",
-          "riskLevel": "high_yellow",
-          "riskCriteria": ["ผู้สูงอายุ 60 ปีขึ้นไปที่อยู่คนเดียว"],
-          "evacNeeds": { "types": ["ต้องพกยาประจำตัวติดตัว"], "medicationNote": "...", "otherNote": "" },
-          "mood": { "category": "normal", "consentGiven": true, "assessedAt": "2026-12-06T08:10:00.000Z" },
-          "healthDataConsent": true
-        }
-      ],
-      "review": { "status": "submitted", "reviewedBy": null, "reviewedAt": null, "rejectReason": null, "sectionStatus": {} },
-      "syncMeta": {
-        "deviceId": "device-8f2a1c",
-        "createdOfflineAt": "2026-12-05T03:14:00.000Z",
-        "syncedAt": null,
-        "lastModifiedAt": "2026-12-06T07:58:00.000Z"
-      }
-    }
-  ]
+	"deviceId": "device-8f2a1c",
+	"households": [
+		{
+			"householdUuid": "b3b1b8d2-....",
+			"surveyor": {
+				"name": "นางสมศรี ใจดี",
+				"role": "asm_apr",
+				"roleOtherText": "",
+				"address": "...",
+				"phone": "08xxxxxxxx",
+				"lineId": ""
+			},
+			"location": { "lat": 17.0068, "lng": 99.8265 },
+			"addressText": "...",
+			"access": {
+				"accessType": "narrow_alley_no_vehicle",
+				"landmark": "ถัดจากวัด...",
+				"notes": "..."
+			},
+			"houseStructure": "stilt_house",
+			"goBagStatus": "incomplete",
+			"photos": [
+				{
+					"assetId": "<base64 หรือ pre-signed upload id>",
+					"caption": "",
+					"takenAt": "2026-12-06T08:00:00.000Z"
+				}
+			],
+			"photoNote": "",
+			"members": [
+				{
+					"memberId": "4b2e....",
+					"name": "...",
+					"caregiverName": "...",
+					"caregiverPhone": "...",
+					"memberContact": "...",
+					"hospitalName": "...",
+					"insuranceType": "gold_card",
+					"riskLevel": "high_yellow",
+					"riskCriteria": ["ผู้สูงอายุ 60 ปีขึ้นไปที่อยู่คนเดียว"],
+					"evacNeeds": {
+						"types": ["ต้องพกยาประจำตัวติดตัว"],
+						"medicationNote": "...",
+						"otherNote": ""
+					},
+					"mood": {
+						"category": "normal",
+						"consentGiven": true,
+						"assessedAt": "2026-12-06T08:10:00.000Z"
+					},
+					"healthDataConsent": true
+				}
+			],
+			"review": {
+				"status": "submitted",
+				"reviewedBy": null,
+				"reviewedAt": null,
+				"rejectReason": null,
+				"sectionStatus": {}
+			},
+			"syncMeta": {
+				"deviceId": "device-8f2a1c",
+				"createdOfflineAt": "2026-12-05T03:14:00.000Z",
+				"syncedAt": null,
+				"lastModifiedAt": "2026-12-06T07:58:00.000Z"
+			}
+		}
+	]
 }
 ```
 
@@ -139,11 +159,11 @@ sync รับเฉพาะฟิลด์ที่ผู้สำรวจเ
 2. **ไม่พบ** → insert ใหม่ + generate `displayCode` **รันต่อตำบล/หมู่บ้าน** เช่น
    `BAN-MUANG-0042` (ดูรูปแบบเต็มใน §10 ข้อ 1) + set `syncMeta.syncedAt = now()`
 3. **พบแล้ว** → เทียบ `syncMeta.lastModifiedAt` ที่ส่งมา กับที่เก็บไว้
-   - ถ้าใหม่กว่า → merge เฉพาะฟิลด์ที่เปลี่ยน, เขียน `household_audit_log` 1
-     entry ต่อฟิลด์ที่เปลี่ยน (field path, old value, new value, changedBy,
-     source=`survey_app_offline`)
-   - ถ้าเก่ากว่าหรือเท่ากัน → ข้าม ไม่เขียนทับ (กัน offline device เก่าทับข้อมูล
-     ที่ สสจ. แก้ไปแล้วหลัง sync รอบก่อน)
+    - ถ้าใหม่กว่า → merge เฉพาะฟิลด์ที่เปลี่ยน, เขียน `household_audit_log` 1
+      entry ต่อฟิลด์ที่เปลี่ยน (field path, old value, new value, changedBy,
+      source=`survey_app_offline`)
+    - ถ้าเก่ากว่าหรือเท่ากัน → ข้าม ไม่เขียนทับ (กัน offline device เก่าทับข้อมูล
+      ที่ สสจ. แก้ไปแล้วหลัง sync รอบก่อน)
 4. **ห้าม sync ทับข้อมูลที่ `review.status` เป็น `approved` หรือ `rejected` แล้ว**
    จากฝั่งแอปสำรวจ, ครัวเรือนที่ผ่านการตรวจสอบแล้วแก้ไขได้เฉพาะผ่าน endpoint
    ของฝั่ง สสจ. เท่านั้น (ป้องกันข้อมูลที่อนุมัติแล้วเปลี่ยนโดยไม่มีการตรวจซ้ำ)
@@ -152,11 +172,11 @@ sync รับเฉพาะฟิลด์ที่ผู้สำรวจเ
 
 ```json
 {
-  "results": [
-    { "householdUuid": "b3b1b8d2-....", "status": "created", "displayCode": "BAN-MUANG-0042" },
-    { "householdUuid": "c91a....", "status": "updated", "displayCode": "WANG-TONG-0017" },
-    { "householdUuid": "d02f....", "status": "skipped_stale" }
-  ]
+	"results": [
+		{ "householdUuid": "b3b1b8d2-....", "status": "created", "displayCode": "BAN-MUANG-0042" },
+		{ "householdUuid": "c91a....", "status": "updated", "displayCode": "WANG-TONG-0017" },
+		{ "householdUuid": "d02f....", "status": "skipped_stale" }
+	]
 }
 ```
 
@@ -214,7 +234,9 @@ syncs แบบสองทาง (pull การเปลี่ยนแปล�
 ```json
 { "status": "approved", "reviewedBy": "<user id>" }
 ```
+
 หรือ
+
 ```json
 { "status": "rejected", "reviewedBy": "<user id>", "rejectReason": "..." }
 ```
@@ -247,23 +269,24 @@ Endpoint นี้คือจุดเชื่อมกับแผนที�
 
 ```json
 {
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [99.8265, 17.0068] },
-      "properties": {
-        "displayCode": "BAN-MUANG-0042",
-        "memberCount": 2,
-        "highestRiskLevel": "critical_red",
-        "houseStructure": "stilt_house"
-      }
-    }
-  ]
+	"type": "FeatureCollection",
+	"features": [
+		{
+			"type": "Feature",
+			"geometry": { "type": "Point", "coordinates": [99.8265, 17.0068] },
+			"properties": {
+				"displayCode": "BAN-MUANG-0042",
+				"memberCount": 2,
+				"highestRiskLevel": "critical_red",
+				"houseStructure": "stilt_house"
+			}
+		}
+	]
 }
 ```
 
 **กฎสำคัญ (PDPA):**
+
 1. แสดงเฉพาะครัวเรือนที่ `review.status == "approved"` เท่านั้น
 2. **ตัดข้อมูลระบุตัวตนออกทั้งหมด** จาก properties, ห้ามมี ชื่อ, เบอร์โทร, LINE ID,
    รายละเอียดสุขภาพจิต, ที่อยู่แบบละเอียด ส่งออกทาง endpoint สาธารณะนี้เด็ดขาด
@@ -283,16 +306,16 @@ Endpoint แบบเดียวกันแต่ **ต้อง login เป�
 
 ```json
 [
-  {
-    "householdUuid": "b3b1b8d2-....",
-    "memberId": null,
-    "fieldPath": "review.status",
-    "oldValue": "draft",
-    "newValue": "submitted",
-    "changedBy": "นางสมศรี ใจดี",
-    "changedAt": "2026-12-06T07:58:00.000Z",
-    "source": "survey_app_offline"
-  }
+	{
+		"householdUuid": "b3b1b8d2-....",
+		"memberId": null,
+		"fieldPath": "review.status",
+		"oldValue": "draft",
+		"newValue": "submitted",
+		"changedBy": "นางสมศรี ใจดี",
+		"changedAt": "2026-12-06T07:58:00.000Z",
+		"source": "survey_app_offline"
+	}
 ]
 ```
 
@@ -305,7 +328,13 @@ Endpoint แบบเดียวกันแต่ **ต้อง login เป�
 ## 9. Error format (ทุก endpoint)
 
 ```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "location.lat is required", "field": "location.lat" } }
+{
+	"error": {
+		"code": "VALIDATION_ERROR",
+		"message": "location.lat is required",
+		"field": "location.lat"
+	}
+}
 ```
 
 HTTP status ที่แนะนำ:

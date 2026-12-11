@@ -13,51 +13,57 @@ import rawProvinces from "@/data/thaiAddress.json";
 // are stable across app sessions, which is all the UI needs to key a select.
 
 export interface ThaiSubdistrict {
-  code: string;
-  name: string;
-  zipcode: string;
+	code: string;
+	name: string;
+	zipcode: string;
 }
 export interface ThaiDistrict {
-  code: string;
-  name: string;
-  subdistricts: ThaiSubdistrict[];
+	code: string;
+	name: string;
+	subdistricts: ThaiSubdistrict[];
 }
 export interface ThaiProvince {
-  code: string;
-  name: string;
-  districts: ThaiDistrict[];
+	code: string;
+	name: string;
+	districts: ThaiDistrict[];
 }
 
 const PROVINCES = rawProvinces as ThaiProvince[];
 
 export function listProvinces(): ThaiProvince[] {
-  return PROVINCES;
+	return PROVINCES;
 }
 
 export function findProvince(code: string | null): ThaiProvince | undefined {
-  return code ? PROVINCES.find((p) => p.code === code) : undefined;
+	return code ? PROVINCES.find((p) => p.code === code) : undefined;
 }
 
 export function listDistricts(provinceCode: string | null): ThaiDistrict[] {
-  return findProvince(provinceCode)?.districts ?? [];
+	return findProvince(provinceCode)?.districts ?? [];
 }
 
-export function findDistrict(provinceCode: string | null, districtCode: string | null): ThaiDistrict | undefined {
-  if (!districtCode) return undefined;
+export function findDistrict(
+	provinceCode: string | null,
+	districtCode: string | null
+): ThaiDistrict | undefined {
+	if (!districtCode) return undefined;
 
-  return listDistricts(provinceCode).find((d) => d.code === districtCode);
+	return listDistricts(provinceCode).find((d) => d.code === districtCode);
 }
 
-export function listSubdistricts(provinceCode: string | null, districtCode: string | null): ThaiSubdistrict[] {
-  return findDistrict(provinceCode, districtCode)?.subdistricts ?? [];
+export function listSubdistricts(
+	provinceCode: string | null,
+	districtCode: string | null
+): ThaiSubdistrict[] {
+	return findDistrict(provinceCode, districtCode)?.subdistricts ?? [];
 }
 
 export function findSubdistrict(
-  provinceCode: string | null,
-  districtCode: string | null,
-  subdistrictCode: string | null
+	provinceCode: string | null,
+	districtCode: string | null,
+	subdistrictCode: string | null
 ): ThaiSubdistrict | undefined {
-  if (!subdistrictCode) return undefined;
+	if (!subdistrictCode) return undefined;
 
-  return listSubdistricts(provinceCode, districtCode).find((s) => s.code === subdistrictCode);
+	return listSubdistricts(provinceCode, districtCode).find((s) => s.code === subdistrictCode);
 }

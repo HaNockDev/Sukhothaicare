@@ -16,33 +16,37 @@ import { findSubdistrict } from "./thaiAddress";
  * about it instead of asserting.
  */
 export interface CurrentSurveyor {
-  userId: string;
-  firstName: string;
-  lastName: string;
-  defaultRole: SurveyorRole;
-  phone: string;
-  lineId: string;
-  address: string;
+	userId: string;
+	firstName: string;
+	lastName: string;
+	defaultRole: SurveyorRole;
+	phone: string;
+	lineId: string;
+	address: string;
 }
 
 export function getCurrentSurveyor(): CurrentSurveyor | null {
-  const profile = getProfile();
+	const profile = getProfile();
 
-  if (!isApproved(profile)) return null;
-  // Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
-  // ตำบล codes (see authProfile.ts), same shape as a household's own
-  // address — join it back into one display string for the places (like
-  // this autofill) that just want "the surveyor's address" as text.
-  const sub = findSubdistrict(profile.provinceCode, profile.districtCode, profile.subdistrictCode);
-  const address = [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
+	if (!isApproved(profile)) return null;
+	// Register.tsx now stores address split into free text + จังหวัด/อำเภอ/
+	// ตำบล codes (see authProfile.ts), same shape as a household's own
+	// address — join it back into one display string for the places (like
+	// this autofill) that just want "the surveyor's address" as text.
+	const sub = findSubdistrict(
+		profile.provinceCode,
+		profile.districtCode,
+		profile.subdistrictCode
+	);
+	const address = [profile.addressText, sub ? `ต.${sub.name}` : null].filter(Boolean).join(" ");
 
-  return {
-    userId: profile.userId,
-    firstName: profile.firstName,
-    lastName: profile.lastName,
-    defaultRole: profile.role,
-    phone: profile.phone,
-    lineId: profile.lineId,
-    address,
-  };
+	return {
+		userId: profile.userId,
+		firstName: profile.firstName,
+		lastName: profile.lastName,
+		defaultRole: profile.role,
+		phone: profile.phone,
+		lineId: profile.lineId,
+		address,
+	};
 }

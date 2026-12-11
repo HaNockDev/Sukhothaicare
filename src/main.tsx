@@ -20,55 +20,60 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 let updateReady = false;
 const updateListeners = new Set<() => void>();
 const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    updateReady = true;
-    updateListeners.forEach((fn) => fn());
-  },
-  onRegisteredSW(_swUrl, registration) {
-    if (!registration) return;
-    setInterval(() => {
-      registration.update();
-    }, 5 * 60 * 1000);
-  },
+	immediate: true,
+	onNeedRefresh() {
+		updateReady = true;
+		updateListeners.forEach((fn) => fn());
+	},
+	onRegisteredSW(_swUrl, registration) {
+		if (!registration) return;
+		setInterval(
+			() => {
+				registration.update();
+			},
+			5 * 60 * 1000
+		);
+	},
 });
 
 function onUpdate() {
-  confirmAndUpdate(updateSW).catch((e) => {
-    // eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
-    console.error("applying the update failed", e);
-  });
+	confirmAndUpdate(updateSW).catch((e) => {
+		// eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
+		console.error("applying the update failed", e);
+	});
 }
 
 // Ask the browser not to evict IndexedDB (unsent surveys and photos) under
 // storage pressure. Best-effort: unsupported or refused is fine.
 navigator.storage?.persist?.().catch((e) => {
-  // eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
-  console.error("persistent storage request failed", e);
+	// eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
+	console.error("persistent storage request failed", e);
 });
 
 // eslint-disable-next-line react-refresh/only-export-components -- moved in Task 7/8
 function Root() {
-  const [needRefresh, setNeedRefresh] = React.useState(updateReady);
-  // ภายหลัง hides the banner for this session; the update still applies on
-  // the next cold start.
-  const [dismissed, setDismissed] = React.useState(false);
+	const [needRefresh, setNeedRefresh] = React.useState(updateReady);
+	// ภายหลัง hides the banner for this session; the update still applies on
+	// the next cold start.
+	const [dismissed, setDismissed] = React.useState(false);
 
-  React.useEffect(() => {
-    const listener = () => setNeedRefresh(true);
+	React.useEffect(() => {
+		const listener = () => setNeedRefresh(true);
 
-    updateListeners.add(listener);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- catch an update that became ready before this effect subscribed
-    if (updateReady) setNeedRefresh(true);
+		updateListeners.add(listener);
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- catch an update that became ready before this effect subscribed
+		if (updateReady) setNeedRefresh(true);
 
-    return () => {
-      updateListeners.delete(listener);
-    };
-  }, []);
-  const banner =
-    needRefresh && !dismissed ? <UpdateBanner onDismiss={() => setDismissed(true)} onUpdate={onUpdate} /> : null;
+		return () => {
+			updateListeners.delete(listener);
+		};
+	}, []);
+	const banner =
+		needRefresh && !dismissed ? (
+			<UpdateBanner onDismiss={() => setDismissed(true)} onUpdate={onUpdate} />
+		) : null;
 
-  return <App banner={banner} />;
+	return <App banner={banner} />;
 }
 
 // Restore the saved draft before the first render, but never wait forever.
@@ -79,27 +84,27 @@ const DRAFT_LOAD_TIMEOUT_MS = 3000;
 let timer: ReturnType<typeof setTimeout>;
 
 Promise.race([
-  loadPersistedDraft(),
-  new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("draft load timed out")), DRAFT_LOAD_TIMEOUT_MS);
-  }),
+	loadPersistedDraft(),
+	new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("draft load timed out")), DRAFT_LOAD_TIMEOUT_MS);
+	}),
 ])
-  .then(
-    (saved) => hydrateDraft(saved),
-    (e) => {
-      // eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
-      console.error("loading saved draft failed; draft will not be saved this session", e);
-    }
-  )
-  .finally(() => {
-    clearTimeout(timer);
-    root.render(
-      <React.StrictMode>
-        <Root />
-      </React.StrictMode>
-    );
-  });
+	.then(
+		(saved) => hydrateDraft(saved),
+		(e) => {
+			// eslint-disable-next-line no-console -- intentional error log for failures that are otherwise swallowed
+			console.error("loading saved draft failed; draft will not be saved this session", e);
+		}
+	)
+	.finally(() => {
+		clearTimeout(timer);
+		root.render(
+			<React.StrictMode>
+				<Root />
+			</React.StrictMode>
+		);
+	});
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") void flushDraftSave();
+	if (document.visibilityState === "hidden") void flushDraftSave();
 });

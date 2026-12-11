@@ -8,11 +8,4 @@
  * member being surveyed is far more likely to be a child or an elderly
  * person than the account-holder is.
  */
-export const PERSON_PREFIXES: string[] = [
-  "นาย",
-  "นาง",
-  "นางสาว",
-  "เด็กชาย",
-  "เด็กหญิง",
-  "คุณ",
-];
+export const PERSON_PREFIXES: string[] = ["นาย", "นาง", "นางสาว", "เด็กชาย", "เด็กหญิง", "คุณ"];

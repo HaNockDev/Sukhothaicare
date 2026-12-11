@@ -5,23 +5,23 @@ import "leaflet/dist/leaflet.css";
 
 // Default Leaflet marker assets break under bundlers; point them at the CDN.
 const icon = L.icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
+	iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+	iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+	shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+	iconSize: [25, 41],
+	iconAnchor: [12, 41],
 });
 
 const SUKHOTHAI_CENTER: [number, number] = [17.0068, 99.8265];
 
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
-  useMapEvents({
-    click(e) {
-      onPick(e.latlng.lat, e.latlng.lng);
-    },
-  });
+	useMapEvents({
+		click(e) {
+			onPick(e.latlng.lat, e.latlng.lng);
+		},
+	});
 
-  return null;
+	return null;
 }
 
 /**
@@ -38,15 +38,15 @@ function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }
  * coordinates change.
  */
 function RecenterOnChange({ lat, lng }: { lat: number | null; lng: number | null }) {
-  const map = useMap();
+	const map = useMap();
 
-  useEffect(() => {
-    if (lat !== null && lng !== null) {
-      map.setView([lat, lng], Math.max(map.getZoom(), 16));
-    }
-  }, [lat, lng, map]);
+	useEffect(() => {
+		if (lat !== null && lng !== null) {
+			map.setView([lat, lng], Math.max(map.getZoom(), 16));
+		}
+	}, [lat, lng, map]);
 
-  return null;
+	return null;
 }
 
 /**
@@ -55,31 +55,31 @@ function RecenterOnChange({ lat, lng }: { lat: number | null; lng: number | null
  * household-density heatmap already reads from.
  */
 export function PinMap({
-  lat,
-  lng,
-  onPick,
+	lat,
+	lng,
+	onPick,
 }: {
-  lat: number | null;
-  lng: number | null;
-  onPick: (lat: number, lng: number) => void;
+	lat: number | null;
+	lng: number | null;
+	onPick: (lat: number, lng: number) => void;
 }) {
-  const [center] = useState<[number, number]>(lat && lng ? [lat, lng] : SUKHOTHAI_CENTER);
+	const [center] = useState<[number, number]>(lat && lng ? [lat, lng] : SUKHOTHAI_CENTER);
 
-  return (
-    <div className="rounded-xl overflow-hidden border border-ink-200" style={{ height: 240 }}>
-      <MapContainer center={center} style={{ height: "100%", width: "100%" }} zoom={14}>
-        {/* CORS tile requests (OSM allows any origin) give the service worker
+	return (
+		<div className="overflow-hidden rounded-xl border border-ink-200" style={{ height: 240 }}>
+			<MapContainer center={center} style={{ height: "100%", width: "100%" }} zoom={14}>
+				{/* CORS tile requests (OSM allows any origin) give the service worker
             a readable 200 to cache instead of an opaque response, which
             browsers count as several MB of quota each. */}
-        <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          crossOrigin="anonymous"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <ClickHandler onPick={onPick} />
-        <RecenterOnChange lat={lat} lng={lng} />
-        {lat !== null && lng !== null && <Marker icon={icon} position={[lat, lng]} />}
-      </MapContainer>
-    </div>
-  );
+				<TileLayer
+					attribution="&copy; OpenStreetMap contributors"
+					crossOrigin="anonymous"
+					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+				/>
+				<ClickHandler onPick={onPick} />
+				<RecenterOnChange lat={lat} lng={lng} />
+				{lat !== null && lng !== null && <Marker icon={icon} position={[lat, lng]} />}
+			</MapContainer>
+		</div>
+	);
 }

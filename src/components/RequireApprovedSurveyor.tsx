@@ -25,10 +25,10 @@ import { hasSession } from "@/lib/auth";
  * approved-then-revoked state.
  */
 export function RequireApprovedSurveyor() {
-  const profile = getProfile();
+	const profile = getProfile();
 
-  if (!hasSession()) return <Navigate replace to="/login" />;
-  if (!isApproved(profile)) return <Navigate replace to="/register" />;
+	if (!hasSession()) return <Navigate replace to="/login" />;
+	if (!isApproved(profile)) return <Navigate replace to="/register" />;
 
-  return <Outlet />;
+	return <Outlet />;
 }

@@ -24,15 +24,15 @@ npm run build     # production build + PWA service worker, in dist/
 
 ## Stack & why
 
-| Concern | Choice | Why |
-|---|---|---|
-| UI | React 18 + TypeScript + Vite | Fast dev loop, one codebase for phone + tablet (no separate native build) |
-| Styling | Tailwind CSS | Utility breakpoints make the mobile/tablet split explicit and reviewable (see below) |
-| Offline storage | Dexie (IndexedDB) | Every write lands locally first; works with zero signal, which is the hard requirement |
-| State (in-progress draft) | Zustand | Simple cross-screen store for the multi-step wizard without prop-drilling |
-| Routing | react-router (HashRouter) | Hash routing avoids server-side routing config, which matters for a PWA that may be opened from a home-screen icon with no backend yet |
-| Map | Leaflet + OpenStreetMap tiles | Same stack already confirmed on the live sukhothaicare.in.th map, so pins are drop-in compatible |
-| Offline shell | vite-plugin-pwa | Installable app icon + service worker caching of the app shell and of OpenStreetMap tiles already viewed (cache `osm-tiles`, up to 800 tiles, 30 days) |
+| Concern                   | Choice                        | Why                                                                                                                                                    |
+| ------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| UI                        | React 18 + TypeScript + Vite  | Fast dev loop, one codebase for phone + tablet (no separate native build)                                                                              |
+| Styling                   | Tailwind CSS                  | Utility breakpoints make the mobile/tablet split explicit and reviewable (see below)                                                                   |
+| Offline storage           | Dexie (IndexedDB)             | Every write lands locally first; works with zero signal, which is the hard requirement                                                                 |
+| State (in-progress draft) | Zustand                       | Simple cross-screen store for the multi-step wizard without prop-drilling                                                                              |
+| Routing                   | react-router (HashRouter)     | Hash routing avoids server-side routing config, which matters for a PWA that may be opened from a home-screen icon with no backend yet                 |
+| Map                       | Leaflet + OpenStreetMap tiles | Same stack already confirmed on the live sukhothaicare.in.th map, so pins are drop-in compatible                                                       |
+| Offline shell             | vite-plugin-pwa               | Installable app icon + service worker caching of the app shell and of OpenStreetMap tiles already viewed (cache `osm-tiles`, up to 800 tiles, 30 days) |
 
 If a native app (App Store / Play Store distribution, not just "Add to Home
 Screen") turns out to be a hard requirement later, the screens/ and lib/
@@ -49,19 +49,19 @@ forks on Tailwind's custom `tablet:` breakpoint (`>= 768px`, see
   wizard flow from the approved Design canvas, one topic per page, big
   tap targets, bottom tab bar.
 - **Tablet/iPad (`tablet:` prefix, >= 768px):**
-  - **Main (household list)** and **ApproveList** switch to a **master-detail**
-    layout: the list stays docked in a fixed-width left column, detail renders
-    in a pane on the right, the same pattern iPad Mail/Notes/Settings use,
-    instead of stretching a phone list full-bleed across a 1024px screen.
-  - **Wizard forms** (Step1–5, Member1–5) cap their content at a centered
-    `max-w-xl` column with generous side margins, rather than stretching
-    inputs edge to edge.
-  - **RadioCardGroup** options lay out as a 2-column grid instead of a
-    stacked list, since there's width to spare.
-  - **ApproveDetail**'s per-section approve/reject cards lay out as a 2-column
-    grid so a reviewer can scan more of the household at once.
-  - Bottom tab bar is hidden on tablet (`tablet:hidden`) in favor of the
-    side panes doing double duty as navigation.
+    - **Main (household list)** and **ApproveList** switch to a **master-detail**
+      layout: the list stays docked in a fixed-width left column, detail renders
+      in a pane on the right, the same pattern iPad Mail/Notes/Settings use,
+      instead of stretching a phone list full-bleed across a 1024px screen.
+    - **Wizard forms** (Step1–5, Member1–5) cap their content at a centered
+      `max-w-xl` column with generous side margins, rather than stretching
+      inputs edge to edge.
+    - **RadioCardGroup** options lay out as a 2-column grid instead of a
+      stacked list, since there's width to spare.
+    - **ApproveDetail**'s per-section approve/reject cards lay out as a 2-column
+      grid so a reviewer can scan more of the household at once.
+    - Bottom tab bar is hidden on tablet (`tablet:hidden`) in favor of the
+      side panes doing double duty as navigation.
 
 To extend this to a new screen: wrap content in the existing `WizardShell` (it
 already handles the breakpoint), or follow the `tablet:` pattern used in
@@ -69,23 +69,23 @@ already handles the breakpoint), or follow the `tablet:` pattern used in
 
 ## Screen inventory
 
-| Screen | Route | Notes |
-|---|---|---|
-| Main (household list) | `/` | Master-detail on tablet; FAB starts new survey |
-| Heatmap | `/heatmap` | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น", toggles between this device's local data and the backend's public approved-only GeoJSON feed |
-| Step1 Surveyor | `/survey/surveyor` | อสม. identity |
-| Step2 Pin | `/survey/pin` | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below) |
-| Step3 House type | `/survey/house-type` | |
-| Step4 Go-bag | `/survey/go-bag` | |
-| Member1 Info | `/survey/member/1/info` | Per-member tabs (`MemberTabs`) let a household add/switch between several vulnerable people |
-| Member2 Medical | `/survey/member/2/medical` | |
-| Member3 Risk | `/survey/member/3/risk` | Red/Yellow/White tiers, each with its own criteria checklist incl. "อื่น ๆ: ระบุ" |
-| Member4 Evac | `/survey/member/4/evac` | |
-| Member5 Mood | `/survey/member/5/mood` | Separate PDPA consent gate for mental-health data specifically |
-| Step5 Photo | `/survey/photo` | Camera capture, local preview |
-| Review | `/survey/review` | Per-section "แก้ไข" jump links; submit flips status to `submitted` |
-| ApproveList | `/approve` | สสจ. review queue |
-| ApproveDetail | `/approve/:id` | **Per-section** approve/reject (location, house, each member), whole-household approve is disabled until every section is approved |
+| Screen                | Route                      | Notes                                                                                                                                                                                                                                                                   |
+| --------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main (household list) | `/`                        | Master-detail on tablet; FAB starts new survey                                                                                                                                                                                                                          |
+| Heatmap               | `/heatmap`                 | Density map of vulnerable households (Leaflet + `leaflet.heat`); point weight = sum of each member's risk level, per "ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน...เพื่อดูความหนาแน่น", toggles between this device's local data and the backend's public approved-only GeoJSON feed |
+| Step1 Surveyor        | `/survey/surveyor`         | อสม. identity                                                                                                                                                                                                                                                           |
+| Step2 Pin             | `/survey/pin`              | Leaflet map pin + **redesigned item 13** (access type / landmark / notes, see below)                                                                                                                                                                                    |
+| Step3 House type      | `/survey/house-type`       |                                                                                                                                                                                                                                                                         |
+| Step4 Go-bag          | `/survey/go-bag`           |                                                                                                                                                                                                                                                                         |
+| Member1 Info          | `/survey/member/1/info`    | Per-member tabs (`MemberTabs`) let a household add/switch between several vulnerable people                                                                                                                                                                             |
+| Member2 Medical       | `/survey/member/2/medical` |                                                                                                                                                                                                                                                                         |
+| Member3 Risk          | `/survey/member/3/risk`    | Red/Yellow/White tiers, each with its own criteria checklist incl. "อื่น ๆ: ระบุ"                                                                                                                                                                                          |
+| Member4 Evac          | `/survey/member/4/evac`    |                                                                                                                                                                                                                                                                         |
+| Member5 Mood          | `/survey/member/5/mood`    | Separate PDPA consent gate for mental-health data specifically                                                                                                                                                                                                          |
+| Step5 Photo           | `/survey/photo`            | Camera capture, local preview                                                                                                                                                                                                                                           |
+| Review                | `/survey/review`           | Per-section "แก้ไข" jump links; submit flips status to `submitted`                                                                                                                                                                                                       |
+| ApproveList           | `/approve`                 | สสจ. review queue                                                                                                                                                                                                                                                       |
+| ApproveDetail         | `/approve/:id`             | **Per-section** approve/reject (location, house, each member), whole-household approve is disabled until every section is approved                                                                                                                                      |
 
 ## Data model
 
@@ -120,25 +120,26 @@ See `Step2Pin.tsx`.
   is fully usable with zero network from the first screen onward.
 - When there is a connection, `syncAll()` in `src/lib/sync.ts` sends local
   data in this order:
-  1. Swap: a household still holding a `local:` photo id whose photo was
-     already uploaded gets the server `assetId` first, so a stale local id
-     never overwrites a good one on the server.
-  2. Push: pending households go to `POST /households/sync`, at most 25 per
-     request (the server refuses more than 50).
-  3. Upload: photos of households the server already knows go to the photo
-     route. A 404, 409 `PHOTO_LIMIT`, 413 or 415 is permanent and is not
-     retried; anything else is retried on the next run.
-  4. Re-push: a household whose `local:` id an upload just replaced is pushed
-     again, so a new household with photos reaches the server in two pushes.
+    1. Swap: a household still holding a `local:` photo id whose photo was
+       already uploaded gets the server `assetId` first, so a stale local id
+       never overwrites a good one on the server.
+    2. Push: pending households go to `POST /households/sync`, at most 25 per
+       request (the server refuses more than 50).
+    3. Upload: photos of households the server already knows go to the photo
+       route. A 404, 409 `PHOTO_LIMIT`, 413 or 415 is permanent and is not
+       retried; anything else is retried on the next run.
+    4. Re-push: a household whose `local:` id an upload just replaced is pushed
+       again, so a new household with photos reaches the server in two pushes.
 
-  Only one run happens at a time. A call that arrives during a run gets one
-  more pass (at most 3 in total) before it resolves, so a household saved
-  mid-run is pushed before that caller continues. Reviewer accounts never
-  push: `/sync` is surveyor-only, and their decisions go through the PATCH
-  endpoints. The server accepts only the fields a surveyor owns and ignores
-  server-owned fields such as `review` (except `draft` or `submitted`),
-  `displayCode`, `ownerUserId` and `syncMeta`. Syncing another surveyor's uuid
-  returns the item status `"forbidden"`. See `docs/API.md` for the details.
+    Only one run happens at a time. A call that arrives during a run gets one
+    more pass (at most 3 in total) before it resolves, so a household saved
+    mid-run is pushed before that caller continues. Reviewer accounts never
+    push: `/sync` is surveyor-only, and their decisions go through the PATCH
+    endpoints. The server accepts only the fields a surveyor owns and ignores
+    server-owned fields such as `review` (except `draft` or `submitted`),
+    `displayCode`, `ownerUserId` and `syncMeta`. Syncing another surveyor's uuid
+    returns the item status `"forbidden"`. See `docs/API.md` for the details.
+
 - The app sends only the bearer token; the old `X-User-Id` header is gone. An
   expired access token is refreshed once, and concurrent requests share that
   single refresh.

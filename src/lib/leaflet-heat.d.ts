@@ -3,23 +3,23 @@
 import * as L from "leaflet";
 
 declare module "leaflet" {
-  type HeatLatLngTuple = [number, number, number?];
+	type HeatLatLngTuple = [number, number, number?];
 
-  interface HeatMapOptions {
-    minOpacity?: number;
-    maxZoom?: number;
-    max?: number;
-    radius?: number;
-    blur?: number;
-    gradient?: Record<number, string>;
-  }
+	interface HeatMapOptions {
+		minOpacity?: number;
+		maxZoom?: number;
+		max?: number;
+		radius?: number;
+		blur?: number;
+		gradient?: Record<number, string>;
+	}
 
-  class HeatLayer extends L.Layer {
-    setLatLngs(latlngs: HeatLatLngTuple[]): this;
-    addLatLng(latlng: HeatLatLngTuple): this;
-    setOptions(options: HeatMapOptions): this;
-    redraw(): this;
-  }
+	class HeatLayer extends L.Layer {
+		setLatLngs(latlngs: HeatLatLngTuple[]): this;
+		addLatLng(latlng: HeatLatLngTuple): this;
+		setOptions(options: HeatMapOptions): this;
+		redraw(): this;
+	}
 
-  function heatLayer(latlngs: HeatLatLngTuple[], options?: HeatMapOptions): HeatLayer;
+	function heatLayer(latlngs: HeatLatLngTuple[], options?: HeatMapOptions): HeatLayer;
 }
