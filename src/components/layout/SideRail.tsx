@@ -2,6 +2,7 @@ import { House, Map as MapIcon, SquareCheckBig, Users, type LucideIcon } from "l
 import { useNavigate } from "react-router-dom";
 
 import { getProfile, isReviewer } from "@/services/authProfile";
+import { Clay } from "@/components/ui/Clay";
 
 type Tab = "home" | "heatmap" | "approve" | "admin";
 
@@ -52,14 +53,19 @@ export function SideRail({ active }: { active: Tab }) {
 		: ITEMS.filter((item) => item.key !== "admin" && item.key !== "approve");
 
 	return (
-		<div className="hidden h-full w-[240px] shrink-0 flex-col border-r border-ink-100 bg-ink-50 tablet:flex">
-			<div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
-				<div className="h-8 w-8 shrink-0 rounded-full bg-brand" />
+		<aside
+			className="hidden h-full w-60 shrink-0 flex-col bg-ground tablet:flex"
+			data-app="scf"
+		>
+			<div className="flex items-center gap-3 px-4 pt-5 pb-4">
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-clay-xs bg-accent font-bold text-on-accent">
+					S
+				</div>
 				<div className="min-w-0">
-					<div className="truncate text-[0.9375rem] leading-tight font-bold text-ink-900">
+					<div className="text-[0.9375rem] leading-tight font-bold break-words text-ink">
 						Sukhothaicare
 					</div>
-					<div className="truncate text-[0.65625rem] leading-tight text-ink-400">
+					<div className="text-[0.65625rem] leading-tight break-words text-ink-2">
 						กลุ่มเปราะบาง
 					</div>
 				</div>
@@ -70,11 +76,16 @@ export function SideRail({ active }: { active: Tab }) {
 					const isActive = item.key === active;
 
 					return (
-						<button
+						<Clay
 							key={item.key}
-							className={`flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-left ${
-								isActive ? "bg-primary-tint text-primary" : "text-ink-700"
+							as="button"
+							className={`flex min-h-[var(--tap)] items-center gap-2.5 rounded-clay-xs px-3 py-2 text-left ${
+								isActive ? "text-accent-ink" : "text-ink-2"
 							}`}
+							level={isActive ? "well" : "flat"}
+							pressable={!isActive}
+							radius="xs"
+							slotClassName="w-full"
 							onClick={() => navigate(item.to)}
 						>
 							<item.icon
@@ -87,25 +98,25 @@ export function SideRail({ active }: { active: Tab }) {
 							>
 								{item.label}
 							</span>
-						</button>
+						</Clay>
 					);
 				})}
 			</div>
 
 			<button
-				className="flex shrink-0 items-center gap-2.5 border-t border-ink-100 px-4 py-3 text-left"
+				className="mt-1 flex min-h-[var(--tap)] shrink-0 items-center gap-2.5 px-4 py-3 text-left hover:bg-well"
 				onClick={() => navigate("/register")}
 			>
-				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-[0.6875rem] font-bold text-white">
+				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-bold text-on-accent">
 					{profile?.firstName?.charAt(0) ?? "?"}
 				</div>
 				<div className="min-w-0">
-					<div className="truncate text-[0.78125rem] font-semibold text-ink-900">
+					<div className="truncate text-[0.78125rem] font-semibold text-ink">
 						{profile ? `${profile.firstName} ${profile.lastName}` : "บัญชีของฉัน"}
 					</div>
-					<div className="text-[0.65625rem] text-ink-400">ดูโปรไฟล์</div>
+					<div className="text-[0.65625rem] text-ink-3">ดูโปรไฟล์</div>
 				</div>
 			</button>
-		</div>
+		</aside>
 	);
 }

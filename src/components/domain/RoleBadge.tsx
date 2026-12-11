@@ -1,4 +1,5 @@
 import { getProfile, isReviewer } from "@/services/authProfile";
+import { Pill } from "@/components/ui/Pill";
 
 /**
  * Item 2: "ควรมีการบอกว่ากำลังเข้ามาในสิทธิ์ของอะไร" — a small, always-visible
@@ -12,16 +13,8 @@ export function RoleBadge() {
 	const reviewer = isReviewer(getProfile());
 
 	return (
-		<div
-			className={`flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-1 ${
-				reviewer ? "border-brand/30 bg-brand/10" : "border-ink-100 bg-ink-50"
-			}`}
-		>
-			<span
-				className={`text-[0.59375rem] font-semibold whitespace-nowrap ${reviewer ? "text-brand" : "text-ink-600"}`}
-			>
-				สิทธิ์: {reviewer ? "ผู้ตรวจสอบ" : "ผู้สำรวจ"}
-			</span>
-		</div>
+		<Pill dot={false} tone={reviewer ? "accent" : "neutral"}>
+			สิทธิ์: {reviewer ? "ผู้ตรวจสอบ" : "ผู้สำรวจ"}
+		</Pill>
 	);
 }

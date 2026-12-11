@@ -1,0 +1,97 @@
+/*
+ * Native <dialog> shell for Dialog / BottomSheet. Import from index.css.
+ * The dialog element itself is a transparent frame: the clay face inside
+ * carries the fill, shadow and corners, so a click on the dialog element
+ * itself is a click on the backdrop.
+ *
+ * data-presentation: sheet (bottom sheet), center, auto (sheet under 768px,
+ * centred from 768px).
+ */
+
+.fg-dialog {
+	position: fixed;
+	inset: auto 0 0 0;
+	width: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	overflow: visible;
+}
+
+.fg-dialog:not([open]) {
+	display: none;
+}
+
+.fg-dialog::backdrop {
+	background: rgb(var(--scrim) / 0.4);
+}
+
+.fg-dialog[data-presentation="center"] {
+	inset: 0;
+	width: min(32rem, calc(100% - 2rem));
+	height: fit-content;
+	margin: auto;
+}
+
+.fg-dialog-handle {
+	display: none;
+}
+
+.fg-dialog[data-presentation="sheet"] .fg-dialog-handle,
+.fg-dialog[data-presentation="auto"] .fg-dialog-handle {
+	display: block;
+}
+
+@media (min-width: 768px) {
+	.fg-dialog[data-presentation="auto"] {
+		inset: 0;
+		width: min(32rem, calc(100% - 2rem));
+		height: fit-content;
+		margin: auto;
+	}
+
+	.fg-dialog[data-presentation="auto"] .fg-dialog-handle {
+		display: none;
+	}
+}
+
+@keyframes fg-sheet-up {
+	from {
+		transform: translateY(100%);
+	}
+
+	to {
+		transform: translateY(0);
+	}
+}
+
+@keyframes fg-dialog-in {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.fg-dialog[open] {
+		animation: fg-sheet-up 220ms var(--ease-sheet, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+
+	.fg-dialog[open][data-presentation="center"] {
+		animation: fg-dialog-in 180ms var(--ease-sheet, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+
+	@media (min-width: 768px) {
+		.fg-dialog[open][data-presentation="auto"] {
+			animation: fg-dialog-in 180ms var(--ease-sheet, cubic-bezier(0.16, 1, 0.3, 1));
+		}
+	}
+}

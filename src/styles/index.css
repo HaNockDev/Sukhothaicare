@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./tokens.css";
+@import "./clay.css";
+@import "./dialog.css";
 
 /* Input text never renders below 16px, even when the root font size is 80-90%. */
 @utility text-input {
@@ -7,8 +10,6 @@
 }
 
 @theme {
-	--font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
-
 	--color-brand: #c9972c;
 
 	--color-primary: #0a6cbf;
@@ -18,10 +19,7 @@
 	--color-pending-text: #92400e;
 
 	--color-success-bg: #dcfce7;
-	--color-success: #15803d;
-
 	--color-danger-bg: #fee2e2;
-	--color-danger: #dc2626;
 	--color-danger-text: #c62828;
 
 	--color-riskHigh: #ca8a04;

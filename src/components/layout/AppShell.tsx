@@ -18,7 +18,7 @@ type Tab = "home" | "heatmap" | "approve" | "admin";
  */
 export function AppShell({ active, children }: { active: Tab; children: ReactNode }) {
 	return (
-		<div className="flex h-full">
+		<div className="flex h-full bg-ground">
 			<SideRail active={active} />
 			<div className="flex h-full min-w-0 flex-1 flex-col">
 				{children}

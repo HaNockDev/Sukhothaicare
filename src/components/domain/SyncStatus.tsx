@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 
 import { countPendingHouseholds } from "@/services/localData";
 import { syncAll } from "@/services/sync";
+import { Pill } from "@/components/ui/Pill";
 
 /**
  * Item 10: "ควรมีสถานะบอกว่าตอนนี้เชื่อมต่อ Internet ได้หรือไหม และหากต่อ
@@ -60,18 +61,7 @@ export function SyncStatus() {
 	// still shows in the banner Home.tsx renders just below when it's > 0,
 	// so nothing is lost by leaving it out of this pill.
 	const label = !online ? "ออฟไลน์" : syncing ? "กำลังส่ง" : "ออนไลน์";
-	const dotClass = !online
-		? "bg-ink-400"
-		: syncing || pendingCount > 0
-			? "bg-pending-text"
-			: "bg-success";
+	const tone = !online ? "neutral" : syncing || pendingCount > 0 ? "warning" : "success";
 
-	return (
-		<div className="flex shrink-0 items-center gap-1 rounded-full border border-ink-100 bg-ink-50 px-1.5 py-1">
-			<span className={`h-[6px] w-[6px] shrink-0 rounded-full ${dotClass}`} />
-			<span className="text-ink-600 text-[0.59375rem] font-semibold whitespace-nowrap">
-				{label}
-			</span>
-		</div>
-	);
+	return <Pill tone={tone}>{label}</Pill>;
 }

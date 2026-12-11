@@ -1,0 +1,84 @@
+/*
+ * Clay design tokens, style tile variant A (ดินนวล), approved 2026-12-11.
+ * DESIGN.md is the source of truth. Everything outside the app markers is
+ * identical in floodguard and sukhothaicare; scripts/check-design-sync.mjs
+ * enforces that.
+ */
+@theme {
+	--font-sans: "Anuphan", -apple-system, "Segoe UI", sans-serif;
+
+	/* Clay neutrals: one warm base for both apps. */
+	--color-ground: #ebe6df;
+	--color-surface: #f7f4ef;
+	--color-surface-hi: #fbf9f6;
+	--color-well: #e1dad1;
+	--color-ink: #29241f;
+	--color-ink-2: #574e45;
+	--color-ink-3: #625950;
+
+	/* Status colours, shared by markers, pills and charts. */
+	--color-danger: #c2352a;
+	--color-danger-tint: #f5d9d3;
+	--color-danger-ink: #8f281f;
+	--color-warning: #c98316;
+	--color-warning-tint: #f4e1bd;
+	--color-warning-ink: #7a4d05;
+	--color-success: #2e8049;
+	--color-success-tint: #d5e8d6;
+	--color-success-ink: #1d6032;
+	--color-info: #2f6daa;
+	--color-info-tint: #d7e3ef;
+	--color-info-ink: #22548a;
+
+	/* Squircle radii. Separate names, because pages still use the default rounded-* scale. */
+	--radius-clay-xs: 12px;
+	--radius-clay-sm: 18px;
+	--radius-clay-md: 24px;
+	--radius-clay-lg: 36px;
+	--radius-clay-xl: 48px;
+
+	--text-display-numeral: clamp(5.5rem, 3rem + 14vw, 10rem);
+	--text-display-numeral--line-height: 1;
+
+	--ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-sheet: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* app:start */
+	--font-heading: "Anuphan", -apple-system, BlinkMacSystemFont, sans-serif;
+	--color-accent: #0a6cbf;
+	--color-on-accent: #ffffff;
+	--color-accent-ink: #085596;
+	--color-accent-tint: #d6e4f1;
+	--color-accent-strong: #0a6cbf;
+	--color-focus: #0a6cbf;
+	--color-numeral: #0a6cbf;
+
+	/* app:end */
+}
+
+:root {
+	/* Light comes from the top left: shade falls down and to the right. */
+	--shade: 96 72 48;
+	--hi: 255 255 255;
+	--scrim: 41 36 31;
+
+	--tap: 2.75rem; /* 44px at 100 % */
+	--page-end-space: 1.5rem;
+
+	/* Elevation. sh-* outer shadow, in-* inset light, ds-* the outer shadow as a
+	   drop-shadow filter for the clip-path fallback. */
+	--sh-r1: 4px 6px 14px rgb(var(--shade) / 0.16), 1px 2px 4px rgb(var(--shade) / 0.1);
+	--in-r1: inset 2px 2px 3px rgb(var(--hi) / 0.9), inset -3px -4px 8px rgb(var(--shade) / 0.09);
+	--ds-r1: drop-shadow(4px 6px 7px rgb(var(--shade) / 0.2));
+	--sh-r2: 3px 4px 8px rgb(var(--shade) / 0.2), 1px 1px 2px rgb(var(--shade) / 0.14);
+	--in-r2:
+		inset 1.5px 1.5px 2px rgb(var(--hi) / 0.95), inset -2px -3px 5px rgb(var(--shade) / 0.14);
+	--ds-r2: drop-shadow(3px 4px 4px rgb(var(--shade) / 0.24));
+	--sh-fl: 8px 14px 32px rgb(var(--shade) / 0.22), 2px 4px 8px rgb(var(--shade) / 0.1);
+	--ds-fl: drop-shadow(8px 14px 16px rgb(var(--shade) / 0.24));
+	--in-well: inset 2px 3px 5px rgb(var(--shade) / 0.2), inset -2px -2px 4px rgb(var(--hi) / 0.75);
+	--sh-press: 1px 1px 2px rgb(var(--shade) / 0.18);
+	--in-press:
+		inset 2px 2px 4px rgb(var(--shade) / 0.16), inset -1px -1px 2px rgb(var(--hi) / 0.6);
+	--ds-press: drop-shadow(1px 1px 1px rgb(var(--shade) / 0.2));
+}

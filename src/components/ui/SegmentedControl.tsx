@@ -1,37 +1,100 @@
-/**
- * iOS UISegmentedControl look: a light-gray rounded track with the selected
- * segment rendered as a white pill with a soft shadow sitting on top of it.
- * Used for short, mutually-exclusive filter choices (Home's household
- * filter, Heatmap's data-source toggle) in place of a row of separate pill
- * buttons, which read more like a toolbar than a single control.
- */
+import type { KeyboardEvent, ReactNode } from "react";
+
+import { useRef } from "react";
+
+import { cx } from "@/utils/cx";
+import { Clay } from "@/components/ui/Clay";
+
+export interface SegmentedControlOption<T extends string> {
+	value: T;
+	label: string;
+	icon?: ReactNode;
+	disabled?: boolean;
+	/** Classes for the label text span (e.g. to fold it to icon-only). */
+	labelClassName?: string;
+}
+
+export interface SegmentedControlProps<T extends string> {
+	label: string;
+	options: Array<SegmentedControlOption<T>>;
+	value: T;
+	onChange: (value: T) => void;
+	size?: "sm" | "md";
+	/** Let options wrap onto more lines. Default true. */
+	wrap?: boolean;
+}
+
 export function SegmentedControl<T extends string>({
+	label,
 	options,
 	value,
 	onChange,
-}: {
-	options: { value: T; label: string; disabled?: boolean }[];
-	value: T;
-	onChange: (v: T) => void;
-}) {
+	size = "md",
+	wrap = true,
+}: SegmentedControlProps<T>) {
+	const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+	const enabled = options.flatMap((option, index) => (option.disabled ? [] : [index]));
+	const selectedIndex = options.findIndex((option) => option.value === value && !option.disabled);
+	const tabStop = selectedIndex >= 0 ? selectedIndex : (enabled[0] ?? -1);
+	const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+		if (enabled.length === 0) return;
+		const pos = enabled.indexOf(index);
+		let next: number | undefined;
+
+		if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+			next = enabled[(pos + 1) % enabled.length];
+		} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+			next = enabled[(pos - 1 + enabled.length) % enabled.length];
+		} else if (event.key === "Home") {
+			next = enabled[0];
+		} else if (event.key === "End") {
+			next = enabled[enabled.length - 1];
+		}
+		if (next === undefined) return;
+		event.preventDefault();
+		onChange(options[next]!.value);
+		optionRefs.current[next]?.focus();
+	};
+
 	return (
-		<div className="inline-flex max-w-full gap-[2px] rounded-[10px] bg-ink-100 p-[2px]">
-			{options.map((o) => {
-				const active = o.value === value;
+		<Clay
+			aria-label={label}
+			className={cx("flex gap-1 p-1", wrap && "flex-wrap")}
+			level="raised-2"
+			radius="sm"
+			role="radiogroup"
+		>
+			{options.map((option, index) => {
+				const selected = option.value === value;
 
 				return (
 					<button
-						key={o.value}
-						className={`flex-1 rounded-[8px] px-2 py-1.5 text-[0.78125rem] font-semibold whitespace-nowrap transition-colors disabled:opacity-40 ${
-							active ? "bg-white text-ink-900 shadow-card" : "text-ink-500"
-						}`}
-						disabled={o.disabled}
-						onClick={() => onChange(o.value)}
+						key={option.value}
+						ref={(element) => {
+							optionRefs.current[index] = element;
+						}}
+						aria-checked={selected}
+						aria-disabled={option.disabled ? "true" : undefined}
+						className={cx(
+							"inline-flex min-h-[var(--tap)] items-center justify-center gap-2 rounded-clay-xs px-3 font-medium transition-shadow",
+							size === "sm" ? "text-sm" : "text-base",
+							selected
+								? "bg-well text-accent-ink shadow-[var(--in-well)]"
+								: "text-ink-2",
+							option.disabled && "opacity-50"
+						)}
+						disabled={option.disabled}
+						role="radio"
+						tabIndex={index === tabStop ? 0 : -1}
+						type="button"
+						onClick={() => !option.disabled && onChange(option.value)}
+						onKeyDown={(event) => move(event, index)}
 					>
-						{o.label}
+						{option.icon}
+						<span className={option.labelClassName}>{option.label}</span>
 					</button>
 				);
 			})}
-		</div>
+		</Clay>
 	);
 }

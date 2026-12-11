@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 
 import { getProfile } from "@/services/authProfile";
 import appLogo from "@/assets/login-logo-framed.jpg";
+import { Clay } from "@/components/ui/Clay";
 
 /**
  * App bar, redesigned per the attached reference (a blue, rounded-bottom
@@ -41,15 +42,21 @@ export function PageHeader({
 	const displayTitle = greeting && profile ? `สวัสดี, ${profile.firstName}` : title;
 
 	return (
-		<div className="shrink-0 rounded-b-[28px] bg-primary px-4 pt-4 pb-4 shadow-lg tablet:px-8 tablet:pt-5 tablet:pb-5">
+		<Clay
+			as="header"
+			className="bg-surface px-4 pt-4 pb-4 tablet:px-8 tablet:pt-5 tablet:pb-5"
+			level="raised-1"
+			radius="md"
+			slotClassName="shrink-0"
+		>
 			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div className="flex min-w-0 flex-1 basis-9 items-center gap-2">
 					<img
 						alt=""
-						className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-card"
+						className="h-9 w-9 shrink-0 rounded-clay-xs object-cover"
 						src={appLogo}
 					/>
-					<div className="truncate text-[0.65625rem] font-semibold tracking-wide text-white/70">
+					<div className="text-[0.65625rem] font-semibold tracking-wide text-ink-2">
 						Sukhothaicare
 					</div>
 				</div>
@@ -57,22 +64,22 @@ export function PageHeader({
 					{trailing}
 					<button
 						aria-label="การแจ้งเตือน"
-						className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15"
+						className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center rounded-clay-xs bg-well text-ink"
 					>
-						<Bell color="white" size={16} strokeWidth={2} />
+						<Bell size={16} strokeWidth={2} />
 					</button>
 				</div>
 			</div>
 			<div className="min-w-0">
-				<div className="truncate text-[1.25rem] leading-tight font-bold tracking-tight text-white">
+				<div className="text-[1.25rem] leading-tight font-bold tracking-tight break-words text-ink">
 					{displayTitle}
 				</div>
 				{subtitle && (
-					<div className="mt-0.5 truncate text-[0.78125rem] text-white/75">
+					<div className="mt-0.5 text-[0.78125rem] break-words text-ink-2">
 						{subtitle}
 					</div>
 				)}
 			</div>
-		</div>
+		</Clay>
 	);
 }

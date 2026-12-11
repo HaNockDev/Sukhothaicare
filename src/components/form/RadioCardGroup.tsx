@@ -1,5 +1,7 @@
 import { Check } from "lucide-react";
 
+import { Clay } from "@/components/ui/Clay";
+
 /** rows with a radio-circle on the right, single-select (surveyor role, house type, go-bag) */
 export function RadioCardGroup<T extends string>({
 	options,
@@ -16,25 +18,23 @@ export function RadioCardGroup<T extends string>({
 				const sel = o.value === value;
 
 				return (
-					<button
+					<Clay
 						key={o.value}
-						className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-left ${
-							sel
-								? "border-[1.5px] border-primary bg-primary-tint"
-								: "border-[1.5px] border-ink-100 bg-white"
-						}`}
+						as="button"
+						className={`flex min-h-[var(--tap)] items-center gap-3 rounded-clay-xs px-3.5 py-3 text-left ${sel ? "text-accent-ink" : "text-ink"}`}
+						level={sel ? "well" : "raised-1"}
+						pressable={!sel}
+						radius="sm"
 						type="button"
 						onClick={() => onChange(o.value)}
 					>
-						<div className="flex-1 text-[0.84375rem] font-semibold text-ink-900">
-							{o.label}
-						</div>
+						<div className="flex-1 text-[0.84375rem] font-semibold">{o.label}</div>
 						{sel ? (
-							<Check color="#0A6CBF" size={18} strokeWidth={2.4} />
+							<Check className="text-accent" size={18} strokeWidth={2.4} />
 						) : (
-							<div className="h-[18px] w-[18px] rounded-full border-[1.5px] border-ink-200" />
+							<div className="size-[18px] rounded-full bg-well" />
 						)}
-					</button>
+					</Clay>
 				);
 			})}
 		</div>

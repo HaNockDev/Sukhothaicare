@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { WizardHeader } from "./WizardHeader";
 
 import { useGoBack } from "@/hooks/useGoBack";
+import { Button } from "@/components/ui/Button";
 
 interface Props {
 	title: string;
@@ -53,13 +54,13 @@ export function WizardShell({
 	};
 
 	return (
-		<div className="flex h-full flex-col bg-ink-50">
+		<div className="flex h-full flex-col bg-ground">
 			<WizardHeader backTo={backTo} progress={progress} subtitle={subtitle} title={title} />
 			{extra}
 			{offlineNotice && (
-				<div className="mx-4 mt-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-2.5 py-2 tablet:mx-8">
-					<Check className="shrink-0" color="#15803D" size={15} strokeWidth={2.3} />
-					<span className="text-[0.71875rem] text-success">
+				<div className="mx-4 mt-2.5 flex shrink-0 items-center gap-2 rounded-clay-xs bg-success-tint px-2.5 py-2 tablet:mx-8">
+					<Check className="shrink-0 text-success-ink" size={15} strokeWidth={2.3} />
+					<span className="text-[0.71875rem] text-success-ink">
 						บันทึกในเครื่องแล้ว · ข้อมูลจะไม่หายแม้ไม่มีสัญญาณ
 					</span>
 				</div>
@@ -67,20 +68,14 @@ export function WizardShell({
 			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 				<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">{children}</div>
 			</div>
-			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
+			<div className="shrink-0 bg-surface px-4 py-3 pb-5 tablet:px-8">
 				<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
-					<button
-						className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[0.84375rem] font-semibold text-ink-700"
-						onClick={goBack}
-					>
+					<Button slotClassName="flex-1" variant="secondary" onClick={goBack}>
 						ย้อนกลับ
-					</button>
-					<button
-						className="flex-2 rounded-xl bg-primary py-3 text-[0.84375rem] font-bold text-white"
-						onClick={handleNext}
-					>
+					</Button>
+					<Button slotClassName="flex-2" onClick={handleNext}>
 						{nextLabel}
-					</button>
+					</Button>
 				</div>
 			</div>
 		</div>
