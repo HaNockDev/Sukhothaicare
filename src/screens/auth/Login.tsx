@@ -160,13 +160,13 @@ export default function Login() {
 
 					<div className="mb-1 flex flex-col gap-3">
 						<PhoneInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 outline-hidden focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 focus-visible:outline-primary"
 							placeholder="เบอร์โทรศัพท์"
 							value={phone}
 							onChange={setPhone}
 						/>
 						<PasswordInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 outline-hidden focus:border-primary"
+							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 focus-visible:outline-primary"
 							placeholder="รหัสผ่าน"
 							value={password}
 							onChange={setPassword}

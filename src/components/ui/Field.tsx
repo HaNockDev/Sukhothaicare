@@ -37,10 +37,7 @@ export function FieldWell({
 			)}
 			level="well"
 			radius="sm"
-			slotClassName={cx(
-				"w-full has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-focus",
-				slotClassName
-			)}
+			slotClassName={cx("sq-field w-full", slotClassName)}
 			{...rest}
 		>
 			{children}

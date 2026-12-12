@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CLAY_RADII, initSquircleMode, squirclePath } from "@/utils/squircle";
+import { CLAY_RADII, initSquircleMode, squirclePath, squircleRingPath } from "@/utils/squircle";
 
 const tokensCss = readFileSync(new URL("../styles/tokens.css", import.meta.url), "utf8");
 const countCurves = (p: string) => p.match(/C /g)?.length ?? 0;
@@ -27,6 +27,24 @@ describe("squirclePath", () => {
 
 	it("draws square corners without a curve (sheet with top corners only)", () => {
 		expect(countCurves(squirclePath(100, 100, [24, 24, 0, 0]))).toBe(2);
+	});
+});
+
+describe("squircleRingPath", () => {
+	it("returns an empty string for an element with no size", () => {
+		expect(squircleRingPath(0, 40, 12)).toBe("");
+	});
+
+	it("draws the outer edge 4px out and the inner edge 2px out, even-odd", () => {
+		const p = squircleRingPath(100, 40, 12);
+
+		expect(p.startsWith('path(evenodd, "M 16 0 ')).toBe(true);
+		expect(p).toContain("Z M 16 2 ");
+		expect(countCurves(p)).toBe(8);
+	});
+
+	it("keeps square corners square", () => {
+		expect(countCurves(squircleRingPath(100, 100, [36, 36, 0, 0]))).toBe(4);
 	});
 });
 

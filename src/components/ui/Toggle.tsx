@@ -33,7 +33,6 @@ export function Toggle({ checked, className, label, description, onChange }: Tog
 					)}
 					level="well"
 					radius="lg"
-					slotClassName="peer-focus-visible:outline-2 peer-focus-visible:outline-focus peer-focus-visible:outline-offset-2"
 				/>
 				<span
 					className={cx(

@@ -3,7 +3,8 @@
  *
  * Browsers with `corner-shape: squircle` draw the corners natively. Everywhere
  * else (Safari, Firefox, or `?sq=fallback`), each clay face is clipped with an
- * SVG path whose corners match `superellipse(2)`, the shape of native squircle.
+ * SVG path whose corners match `superellipse(2)`, the shape of native squircle,
+ * and its focus ring is a squircle band drawn with a second path.
  * Shared byte for byte with sukhothaicare.
  */
 
@@ -24,28 +25,62 @@ const handle = (r: number) => 0.091 * r;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Returns a CSS `path("…")` for a box of the given size, or "" when it has no size. */
-export function squirclePath(width: number, height: number, radius: number | Corners): string {
+/** Path data for a squircle in the box at (x, y) of the given size, or "" when it has no size. */
+function squircleData(
+	width: number,
+	height: number,
+	radius: number | Corners,
+	x = 0,
+	y = 0
+): string {
 	if (width <= 0 || height <= 0) return "";
 
 	const max = Math.min(width, height) / 2;
 	const corners = typeof radius === "number" ? [radius, radius, radius, radius] : radius;
-	const [tl, tr, br, bl] = corners.map((r) => Math.min(Math.max(r, 0), max));
-	const w = width;
-	const h = height;
-	const parts = [`M ${tl} 0`, `H ${w - tr}`];
+	const [tl, tr, br, bl] = corners.map((c) => Math.min(Math.max(c, 0), max));
+	const l = x;
+	const t = y;
+	const r = x + width;
+	const b = y + height;
+	const parts = [`M ${l + tl} ${t}`, `H ${r - tr}`];
 
-	if (tr) parts.push(`C ${w - handle(tr)} 0 ${w} ${handle(tr)} ${w} ${tr}`);
-	parts.push(`V ${h - br}`);
-	if (br) parts.push(`C ${w} ${h - handle(br)} ${w - handle(br)} ${h} ${w - br} ${h}`);
-	parts.push(`H ${bl}`);
-	if (bl) parts.push(`C ${handle(bl)} ${h} 0 ${h - handle(bl)} 0 ${h - bl}`);
-	parts.push(`V ${tl}`);
-	if (tl) parts.push(`C 0 ${handle(tl)} ${handle(tl)} 0 ${tl} 0`);
+	if (tr) parts.push(`C ${r - handle(tr)} ${t} ${r} ${t + handle(tr)} ${r} ${t + tr}`);
+	parts.push(`V ${b - br}`);
+	if (br) parts.push(`C ${r} ${b - handle(br)} ${r - handle(br)} ${b} ${r - br} ${b}`);
+	parts.push(`H ${l + bl}`);
+	if (bl) parts.push(`C ${l + handle(bl)} ${b} ${l} ${b - handle(bl)} ${l} ${b - bl}`);
+	parts.push(`V ${t + tl}`);
+	if (tl) parts.push(`C ${l} ${t + handle(tl)} ${l + handle(tl)} ${t} ${l + tl} ${t}`);
 
-	const d = parts.join(" ").replace(/-?\d+(\.\d+)?/g, (n) => String(round(Number(n))));
+	return `${parts.join(" ").replace(/-?\d+(\.\d+)?/g, (n) => String(round(Number(n))))} Z`;
+}
 
-	return `path("${d} Z")`;
+/** Returns a CSS `path("…")` for a box of the given size, or "" when it has no size. */
+export function squirclePath(width: number, height: number, radius: number | Corners): string {
+	const d = squircleData(width, height, radius);
+
+	return d ? `path("${d}")` : "";
+}
+
+/** Focus ring width and its gap from the face, in px. clay.css insets the ring box by their sum. */
+const RING = 2;
+const GAP = 2;
+
+/**
+ * The focus ring of a squircle face: a 2px band 2px outside it, as an even-odd
+ * CSS `path()` for a box that overhangs the face by 4px on every side. Square
+ * corners stay square. Returns "" when the face has no size.
+ */
+export function squircleRingPath(width: number, height: number, radius: number | Corners): string {
+	if (width <= 0 || height <= 0) return "";
+
+	const out = GAP + RING;
+	const grow = (by: number): number | Corners =>
+		typeof radius === "number" ? radius + by : (radius.map((r) => (r ? r + by : 0)) as Corners);
+	const outer = squircleData(width + 2 * out, height + 2 * out, grow(out));
+	const inner = squircleData(width + 2 * GAP, height + 2 * GAP, grow(GAP), RING, RING);
+
+	return `path(evenodd, "${outer} ${inner}")`;
 }
 
 export function supportsNativeSquircle(): boolean {
@@ -83,6 +118,9 @@ function clip(el: HTMLElement, width: number, height: number) {
 
 	if (radius === undefined || width <= 0 || height <= 0) return;
 	el.style.clipPath = squirclePath(width, height, radius);
+	// The slot draws the focus ring with this path (clay.css, .sq-ring).
+	el.parentElement?.classList.add("sq-ring");
+	el.parentElement?.style.setProperty("--sq-ring", squircleRingPath(width, height, radius));
 }
 
 /**
@@ -109,5 +147,7 @@ export function observeSquircle(el: HTMLElement, radius: number | Corners): () =
 		observer?.unobserve(el);
 		radii.delete(el);
 		el.style.clipPath = "";
+		el.parentElement?.classList.remove("sq-ring");
+		el.parentElement?.style.removeProperty("--sq-ring");
 	};
 }
