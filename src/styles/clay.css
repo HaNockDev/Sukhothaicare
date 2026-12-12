@@ -32,7 +32,7 @@
 		position: relative;
 		display: grid;
 		min-width: 0;
-		border-radius: calc(var(--r) + 4px);
+		border-radius: var(--r);
 		corner-shape: squircle;
 	}
 
@@ -88,7 +88,7 @@
 	}
 
 	.sq-fallback .sq-slot {
-		border-radius: calc(var(--r) * 0.54 + 4px);
+		border-radius: calc(var(--r) * 0.54);
 		transition: filter 150ms var(--ease-press);
 	}
 
@@ -114,10 +114,14 @@
 	}
 
 	/* Focus: a 2px accent ring with offset, never a shadow. On a clay face the
-	   ring sits on the slot, so the clip never cuts it. A focusable element inside
-	   a face keeps the global ring; faces pad their content by at least 0.75rem, so
-	   the 3px offset stays inside the clip. */
+	   ring sits on the slot, so the clip never cuts it. It shows when the face is
+	   focused, when the input or textarea of a field well (.sq-field) is focused,
+	   and when a .peer before the slot is focused (Toggle). A focusable element
+	   inside a face keeps the global ring; faces pad their content by at least
+	   0.75rem, so the 3px offset stays inside the clip. */
 	.sq-slot:has(> :focus-visible),
+	.sq-slot.sq-field:has(:is(input, textarea):focus-visible),
+	.peer:focus-visible ~ .sq-slot,
 	.sq-slot.is-focus {
 		outline: 2px solid var(--color-focus);
 		outline-offset: 2px;
@@ -125,6 +129,34 @@
 
 	.sq-slot > :focus-visible {
 		outline: none;
+	}
+
+	/* Fallback: an outline follows border-radius, not the clip, so it would not
+	   hug the squircle. squircle.ts marks the slot of each clipped face with
+	   .sq-ring and sets --sq-ring, a 2px squircle band 2px outside the face; the
+	   ring is drawn with that band instead of the outline. */
+	.sq-fallback .sq-slot.sq-ring::after {
+		content: "";
+		position: absolute;
+		inset: -4px;
+		background: var(--color-focus);
+		clip-path: var(--sq-ring);
+		pointer-events: none;
+		visibility: hidden;
+	}
+
+	.sq-fallback .sq-slot.sq-ring:has(> :focus-visible),
+	.sq-fallback .sq-slot.sq-ring.sq-field:has(:is(input, textarea):focus-visible),
+	.sq-fallback .peer:focus-visible ~ .sq-slot.sq-ring,
+	.sq-fallback .sq-slot.sq-ring.is-focus {
+		outline: none;
+	}
+
+	.sq-fallback .sq-slot.sq-ring:has(> :focus-visible)::after,
+	.sq-fallback .sq-slot.sq-ring.sq-field:has(:is(input, textarea):focus-visible)::after,
+	.sq-fallback .peer:focus-visible ~ .sq-slot.sq-ring::after,
+	.sq-fallback .sq-slot.sq-ring.is-focus::after {
+		visibility: visible;
 	}
 
 	/* Press: the shadow shrinks and the face moves 1px down. */

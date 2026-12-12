@@ -20,7 +20,7 @@ export interface ConfirmSheetProps {
 
 /**
  * A confirm step. It is a bottom sheet on phones and a centred dialog from
- * 768px. The confirm button shows loading while onConfirm runs and the sheet
+ * 768px. Focus starts on the confirm button. The confirm button shows loading while onConfirm runs and the sheet
  * closes when it succeeds; if it throws, the sheet stays open.
  */
 export function ConfirmSheet({
@@ -56,6 +56,7 @@ export function ConfirmSheet({
 						{cancelLabel}
 					</Button>
 					<Button
+						data-autofocus
 						isLoading={isLoading}
 						variant={tone === "danger" ? "danger" : "primary"}
 						onClick={handleConfirm}

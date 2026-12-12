@@ -32,7 +32,8 @@ const getWideServer = (): boolean => false;
 /**
  * A modal on the native <dialog>. showModal() makes the page behind inert and
  * keeps focus inside, so there is no manual trap. Escape and a click on the
- * backdrop call onClose; `open` stays the single source of truth.
+ * backdrop call onClose; `open` stays the single source of truth. Focus starts
+ * on the element marked data-autofocus, else on the first focusable one.
  */
 export function Dialog({
 	open,
@@ -57,6 +58,7 @@ export function Dialog({
 		const previous = document.activeElement as HTMLElement | null;
 
 		if (!el.open) el.showModal();
+		el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
 
 		return () => {
 			if (el.open) el.close();
