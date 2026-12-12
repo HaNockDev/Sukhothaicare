@@ -4,8 +4,10 @@ import { WizardShell } from "@/components/layout/WizardShell";
 import { Section } from "@/components/form/Section";
 import { TextInput } from "@/components/form/TextInput";
 import { PhoneInput } from "@/components/form/PhoneInput";
+import { askConfirm } from "@/stores/confirm";
 import { useDraftStore } from "@/stores/draft";
 import { emptyCaregiver } from "@/utils/household";
+import { Button } from "@/components/ui/Button";
 
 /**
  * "ผู้ดูแล" (caregiver) used to be a free-text name/phone pair typed
@@ -32,7 +34,15 @@ export default function CaregiversStep() {
 		}));
 	};
 
-	const removeCaregiver = (caregiverId: string) => {
+	const removeCaregiver = async (caregiverId: string, n: number) => {
+		const confirmed = await askConfirm({
+			title: `ลบผู้ดูแลคนที่ ${n}`,
+			message: "ชื่อและเบอร์โทรที่กรอกไว้จะถูกลบ",
+			confirmLabel: "ลบ",
+			tone: "danger",
+		});
+
+		if (!confirmed) return;
 		setDraft((h) => ({
 			...h,
 			caregivers: h.caregivers.filter((c) => c.caregiverId !== caregiverId),
@@ -59,12 +69,14 @@ export default function CaregiversStep() {
 								<div className="text-[0.75rem] font-bold text-ink-900">
 									ผู้ดูแลคนที่ {i + 1}
 								</div>
-								<button
-									className="text-[0.71875rem] font-semibold text-danger"
-									onClick={() => removeCaregiver(c.caregiverId)}
+								<Button
+									className="text-danger-ink!"
+									size="sm"
+									variant="secondary"
+									onClick={() => removeCaregiver(c.caregiverId, i + 1)}
 								>
 									ลบ
-								</button>
+								</Button>
 							</div>
 							<div className="grid grid-cols-2 gap-3">
 								<div>
@@ -104,12 +116,9 @@ export default function CaregiversStep() {
 						</div>
 					)}
 
-					<button
-						className="w-full rounded-xl border border-dashed border-primary py-2.5 text-[0.75rem] font-semibold text-primary"
-						onClick={addCaregiver}
-					>
+					<Button slotClassName="w-full" variant="secondary" onClick={addCaregiver}>
 						+ เพิ่มผู้ดูแล
-					</button>
+					</Button>
 				</div>
 			</Section>
 		</WizardShell>

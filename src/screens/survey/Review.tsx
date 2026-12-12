@@ -6,6 +6,7 @@ import { saveHousehold, logChange } from "@/db/households";
 import { syncAll } from "@/services/sync";
 import { StatusPill, RiskDot } from "@/components/domain/StatusPill";
 import { memberFullName, surveyorFullName, householdCaregiverNames } from "@/utils/household";
+import { Button } from "@/components/ui/Button";
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
 	return (
@@ -67,9 +68,14 @@ export default function Review() {
 				<div className="flex flex-col gap-3 tablet:mx-auto tablet:max-w-xl">
 					{/* ผู้สำรวจ info comes from the logged-in account (see Home.tsx's
               startNewSurvey) and is no longer edited per-household — "แก้ไข"
-              goes to the account's own profile screen (/register's approved
-              view), where a correction applies to every future survey too. */}
-					<Card title="ผู้สำรวจ" onEdit={() => navigate("/register")}>
+              opens the account's own edit form (/register), where a correction
+              applies to every future survey too, then comes back here. */}
+					<Card
+						title="ผู้สำรวจ"
+						onEdit={() =>
+							navigate("/register", { state: { editFrom: "/survey/review" } })
+						}
+					>
 						<ReviewRow label="ชื่อ" value={surveyorFullName(draft.surveyor)} />
 						<ReviewRow label="เบอร์โทร" value={draft.surveyor.phone} />
 					</Card>
@@ -120,12 +126,9 @@ export default function Review() {
 			</div>
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
-					<button
-						className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white"
-						onClick={submit}
-					>
+					<Button slotClassName="w-full" onClick={submit}>
 						บันทึกข้อมูลครัวเรือนนี้
-					</button>
+					</Button>
 				</div>
 			</div>
 		</div>

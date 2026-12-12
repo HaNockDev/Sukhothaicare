@@ -6,8 +6,8 @@ import { useNavigate } from "react-router-dom";
 import { db } from "@/db/schema";
 import { pullHouseholdReviewUpdates, pullAllHouseholdsForReviewer } from "@/db/households";
 import { syncAll } from "@/services/sync";
+import { askConfirm } from "@/stores/confirm";
 import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
-import { useSettingsStore } from "@/stores/settings";
 import { getCurrentSurveyor } from "@/services/currentUser";
 import { getProfile, isReviewer } from "@/services/authProfile";
 import {
@@ -20,13 +20,12 @@ import { findDistrict, findSubdistrict } from "@/utils/thaiAddress";
 import { useThaiAddressReady } from "@/hooks/useThaiAddressReady";
 import { StatusPill, RiskDot } from "@/components/domain/StatusPill";
 import { AppShell } from "@/components/layout/AppShell";
-import { SyncStatus } from "@/components/domain/SyncStatus";
-import { RoleBadge } from "@/components/domain/RoleBadge";
 import { HouseIcon } from "@/components/domain/HouseIcon";
-import { SegmentedControl } from "@/components/ui";
+import { Clay, SegmentedControl } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SearchableSelect } from "@/components/form/SearchableSelect";
-import { FontSizeControl } from "@/components/ui/FontSizeControl";
 
 type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved" | "rejected";
 
@@ -36,11 +35,11 @@ type Filter = "all" | "pending_review" | "critical_red" | "unsynced" | "approved
  * Mobile: single scrolling list, FAB to start a new survey, bottom tab bar
  * (via AppShell).
  * Tablet/iPad (>= 768px): AppShell swaps the bottom tab bar for a
- * persistent sidebar, and this screen additionally keeps its own
- * master-detail split — the list stays in a fixed left column and the
- * selected household's summary renders in a detail pane on the right, the
- * same pattern Mail/Notes/Settings use on iPad so the big screen isn't
- * just a stretched phone list.
+ * persistent sidebar; the list still fills the rest of the screen.
+ * When the area beside the sidebar is 42rem or wider (iPad landscape):
+ * master-detail split, with the list on the left and the selected household's
+ * summary in a detail pane on the right. It is a container query because its
+ * rem follows the user's font size, so large text keeps the full-width list.
  */
 export default function Home() {
 	const navigate = useNavigate();
@@ -62,7 +61,6 @@ export default function Home() {
 	// nothing in it to show here at all.
 	const reviewer = isReviewer(getProfile());
 	const { startNewDraft } = useDraftStore();
-	const { fontSize, bumpFontSize } = useSettingsStore();
 	const [filter, setFilter] = useState<Filter>("all");
 	// Item 1: a finer-grained area filter alongside the status/risk one
 	// above — independent dimensions, so both can be active together
@@ -139,6 +137,7 @@ export default function Home() {
 	// approved view — reachable from the ผู้สำรวจ card's "แก้ไข" button in
 	// Review.tsx, or the "บัญชี" tab), not per household.
 	const starting = useRef(false);
+	const paneRef = useRef<HTMLDivElement>(null);
 	const startNewSurvey = async () => {
 		if (starting.current) return;
 		// A draft recovered after a reload/kill is still in the store; let the
@@ -147,9 +146,13 @@ export default function Home() {
 		// nobody changed (including an untouched edit) is replaced silently.
 		if (
 			hasUnsavedDraft() &&
-			window.confirm(
-				"มีแบบสำรวจที่ยังทำไม่เสร็จ กด ตกลง เพื่อทำต่อ หรือ ยกเลิก เพื่อเริ่มแบบใหม่ (แบบเดิมจะถูกลบ)"
-			)
+			!(await askConfirm({
+				title: "มีแบบสำรวจที่ยังทำไม่เสร็จ",
+				message: "ทำแบบเดิมต่อ หรือลบแล้วเริ่มแบบใหม่",
+				confirmLabel: "ลบแล้วเริ่มใหม่",
+				cancelLabel: "ทำต่อ",
+				tone: "danger",
+			}))
 		) {
 			navigate(useDraftStore.getState().mode === "edit" ? "/survey/review" : "/survey/pin");
 
@@ -248,19 +251,6 @@ export default function Home() {
 					greeting
 					subtitle="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
 					title="ระบบเก็บข้อมูลกลุ่มเปราะบาง"
-					trailing={
-						<>
-							<RoleBadge />
-							<SyncStatus />
-							<FontSizeControl
-								max={140}
-								min={80}
-								step={10}
-								value={fontSize}
-								onChange={(next) => bumpFontSize(next > fontSize ? 10 : -10)}
-							/>
-						</>
-					}
 				/>
 
 				{!reviewer && unsyncedCount > 0 && (
@@ -275,13 +265,14 @@ export default function Home() {
 							<span className="flex-1 text-[0.71875rem] text-pending-text">
 								มี {unsyncedCount} ครัวเรือนยังไม่ได้ sync ขึ้นระบบกลาง
 							</span>
-							<button
-								className="shrink-0 rounded-full bg-pending-text px-3 py-1.5 text-[0.6875rem] font-bold text-white disabled:opacity-60"
+							<Button
+								className="shrink-0"
 								disabled={syncing}
+								size="sm"
 								onClick={runSync}
 							>
 								{syncing ? "กำลังซิงค์..." : "ซิงค์ตอนนี้"}
-							</button>
+							</Button>
 						</div>
 						{syncError && (
 							<div className="mt-1.5 text-[0.6875rem] text-danger">
@@ -323,14 +314,14 @@ export default function Home() {
 					</div>
 				)}
 
-				{/* body: list (+ detail pane on tablet) — shared between both
+				{/* body: list (+ detail pane when there is room) — shared between both
             roles; `households` is sourced differently per role (this
             device's own survey work vs. every household in the system,
             pulled in by pullAllHouseholdsForReviewer) but the card UI and
             the "tap to open HouseholdDetail" flow are identical. */}
-				<div className="flex min-h-0 flex-1 overflow-hidden">
+				<div className="@container flex min-h-0 flex-1 overflow-hidden">
 					<div
-						className={`min-w-0 flex-1 overflow-y-auto px-4 ${reviewer ? "pb-6" : "pb-24"} tablet:w-[340px] tablet:flex-none tablet:border-r tablet:border-ink-100 tablet:px-8 tablet:pb-6`}
+						className={`min-w-0 flex-1 overflow-y-auto px-4 ${reviewer ? "pb-[calc(var(--shell-bottom)+1.5rem)]" : "pb-[calc(var(--shell-bottom)+6rem)]"} tablet:px-8 tablet:pb-6 @2xl:w-[min(26rem,50%)] @2xl:flex-none @2xl:border-r @2xl:border-ink-100`}
 					>
 						{filtered.length === 0 && (
 							<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
@@ -339,17 +330,22 @@ export default function Home() {
 						)}
 						<div className="flex flex-col gap-2.5">
 							{filtered.map((h) => (
-								<button
+								<Clay
 									key={h.householdUuid}
-									className={`w-full rounded-xl bg-white px-3.5 py-3 text-left shadow-card ${
+									pressable
+									as="button"
+									className={`min-w-0 border-[1.5px] bg-surface px-3.5 py-3 text-left ${
 										selected?.householdUuid === h.householdUuid
-											? "border-[1.5px] border-primary"
-											: "border border-transparent"
+											? "border-transparent @2xl:border-accent"
+											: "border-transparent"
 									}`}
+									level="raised-1"
+									radius="sm"
+									slotClassName="w-full"
 									onClick={() => {
 										setSelectedId(h.householdUuid);
-										// on mobile there's no detail pane, so go straight to the approve screen
-										if (window.innerWidth < 768)
+										// no detail pane on narrow screens, so go straight to the approve screen
+										if (!paneRef.current?.offsetParent)
 											navigate(`/approve/${h.householdUuid}`);
 									}}
 								>
@@ -377,13 +373,16 @@ export default function Home() {
 											unsynced={h.syncMeta.syncedAt === null}
 										/>
 									</div>
-								</button>
+								</Clay>
 							))}
 						</div>
 					</div>
 
-					{/* tablet detail pane */}
-					<div className="hidden min-w-0 flex-1 overflow-y-auto px-8 py-6 tablet:block">
+					{/* detail pane */}
+					<div
+						ref={paneRef}
+						className="hidden min-w-0 flex-1 overflow-y-auto px-8 py-6 @2xl:block"
+					>
 						{selected ? (
 							<div className="max-w-xl">
 								<div className="mb-1 flex items-center gap-2">
@@ -418,12 +417,13 @@ export default function Home() {
 										))}
 									</div>
 								</div>
-								<button
-									className="rounded-xl bg-primary px-4 py-2.5 text-[0.8125rem] font-bold text-white"
+								<Button
+									className="min-w-0 text-wrap!"
+									slotClassName="max-w-full"
 									onClick={() => navigate(`/approve/${selected.householdUuid}`)}
 								>
 									เปิดดูรายละเอียด / ตรวจสอบ
-								</button>
+								</Button>
 							</div>
 						) : (
 							<div className="text-[0.78125rem] text-ink-400">
@@ -436,14 +436,13 @@ export default function Home() {
 				{/* FAB — surveyor only: a reviewer doesn't survey households, only
             reviews what's already submitted (see `reviewer` above). */}
 				{!reviewer && (
-					<button
-						aria-label="เริ่มสำรวจครัวเรือนใหม่"
-						className="fixed right-5 bottom-20 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg tablet:right-8 tablet:bottom-8"
-						style={{ boxShadow: "0 6px 16px rgba(10,108,191,0.35)" }}
+					<IconButton
+						className="h-14 w-14 rounded-full"
+						icon={<Plus size={24} strokeWidth={2.3} />}
+						label="เริ่มสำรวจครัวเรือนใหม่"
+						slotClassName="fixed right-5 bottom-[calc(var(--shell-bottom)+1rem)] tablet:right-8 tablet:bottom-8"
 						onClick={startNewSurvey}
-					>
-						<Plus size={24} strokeWidth={2.3} />
-					</button>
+					/>
 				)}
 			</div>
 		</AppShell>

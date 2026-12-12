@@ -20,8 +20,10 @@ export interface ConfirmSheetProps {
 
 /**
  * A confirm step. It is a bottom sheet on phones and a centred dialog from
- * 768px. Focus starts on the confirm button. The confirm button shows loading while onConfirm runs and the sheet
- * closes when it succeeds; if it throws, the sheet stays open.
+ * 768px. Focus starts on the confirm button, or on cancel when tone is danger,
+ * so Enter never deletes by accident. The confirm button shows loading while
+ * onConfirm runs and the sheet closes when it succeeds; if it throws, the sheet
+ * stays open.
  */
 export function ConfirmSheet({
 	open,
@@ -52,11 +54,16 @@ export function ConfirmSheet({
 		<Dialog
 			footer={
 				<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
-					<Button disabled={isLoading} variant="secondary" onClick={onClose}>
+					<Button
+						data-autofocus={tone === "danger" || undefined}
+						disabled={isLoading}
+						variant="secondary"
+						onClick={onClose}
+					>
 						{cancelLabel}
 					</Button>
 					<Button
-						data-autofocus
+						data-autofocus={tone !== "danger" || undefined}
 						isLoading={isLoading}
 						variant={tone === "danger" ? "danger" : "primary"}
 						onClick={handleConfirm}

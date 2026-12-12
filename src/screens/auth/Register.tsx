@@ -1,8 +1,9 @@
 import type { SurveyorRole } from "@/types/surveyor";
+import type { ConfirmOptions } from "@/stores/confirm";
 
-import { Clock, X, ChevronLeft } from "lucide-react";
+import { Clock, X, ChevronLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { Section } from "@/components/form/Section";
 import { TextInput } from "@/components/form/TextInput";
@@ -18,6 +19,13 @@ import { useThaiAddressReady } from "@/hooks/useThaiAddressReady";
 import { getProfile, clearProfile, type SurveyorProfile } from "@/services/authProfile";
 import { register, updateProfile } from "@/services/auth";
 import { confirmAndLogout } from "@/services/logoutFlow";
+import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { WizardHeader } from "@/components/layout/WizardHeader";
+import { useGoBack } from "@/hooks/useGoBack";
+import { getCurrentSurveyor } from "@/services/currentUser";
+import { useDraftStore } from "@/stores/draft";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Register / account-status screen. One route (/register), three views
@@ -75,21 +83,35 @@ export default function Register() {
 
 	// "บัญชีของฉัน" edit mode — separate state from the registration-form
 	// fields above (those start empty; these start from the real profile),
-	// populated only when "แก้ไข" is pressed so the read-only view above
+	// populated when "แก้ไข" is pressed so the read-only view above
 	// doesn't need placeholder state on every render.
-	const [editing, setEditing] = useState(false);
-	const [editPrefix, setEditPrefix] = useState<NamePrefix | null>(null);
-	const [editPrefixOtherText, setEditPrefixOtherText] = useState("");
-	const [editFirstName, setEditFirstName] = useState("");
-	const [editLastName, setEditLastName] = useState("");
-	const [editLineId, setEditLineId] = useState("");
-	const [editAddressText, setEditAddressText] = useState("");
-	const [editProvinceCode, setEditProvinceCode] = useState<string | null>(null);
-	const [editDistrictCode, setEditDistrictCode] = useState<string | null>(null);
-	const [editSubdistrictCode, setEditSubdistrictCode] = useState<string | null>(null);
-	const [editPostalCode, setEditPostalCode] = useState("");
-	const [editRole, setEditRole] = useState<SurveyorRole | null>(null);
-	const [editRoleOtherText, setEditRoleOtherText] = useState("");
+	//
+	// The survey's review step sends the user here with `editFrom` to fix the
+	// surveyor details: the form then opens straight away, already filled, and
+	// cancel/save return to that step instead of to the account view.
+	const location = useLocation();
+	const editFrom = (location.state as { editFrom?: string } | null)?.editFrom;
+	const seed = editFrom && profile?.status === "approved" ? profile : null;
+	const returnToEditFrom = useGoBack(editFrom ?? "/");
+	const [editing, setEditing] = useState(seed !== null);
+	const [editPrefix, setEditPrefix] = useState<NamePrefix | null>(seed?.prefix ?? null);
+	const [editPrefixOtherText, setEditPrefixOtherText] = useState(seed?.prefixOtherText ?? "");
+	const [editFirstName, setEditFirstName] = useState(seed?.firstName ?? "");
+	const [editLastName, setEditLastName] = useState(seed?.lastName ?? "");
+	const [editLineId, setEditLineId] = useState(seed?.lineId ?? "");
+	const [editAddressText, setEditAddressText] = useState(seed?.addressText ?? "");
+	const [editProvinceCode, setEditProvinceCode] = useState<string | null>(
+		seed?.provinceCode ?? null
+	);
+	const [editDistrictCode, setEditDistrictCode] = useState<string | null>(
+		seed?.districtCode ?? null
+	);
+	const [editSubdistrictCode, setEditSubdistrictCode] = useState<string | null>(
+		seed?.subdistrictCode ?? null
+	);
+	const [editPostalCode, setEditPostalCode] = useState(seed?.postalCode ?? "");
+	const [editRole, setEditRole] = useState<SurveyorRole | null>(seed?.role ?? null);
+	const [editRoleOtherText, setEditRoleOtherText] = useState(seed?.roleOtherText ?? "");
 	const [editError, setEditError] = useState<string | null>(null);
 	const [editBusy, setEditBusy] = useState(false);
 
@@ -140,8 +162,37 @@ export default function Register() {
 			return;
 		}
 		setProfile(getProfile());
-		setEditing(false);
+		if (!editFrom) {
+			setEditing(false);
+
+			return;
+		}
+		// The survey being reviewed shows its own copy of the surveyor details;
+		// bring it up to date before going back to it.
+		const current = await getCurrentSurveyor();
+
+		if (current) {
+			useDraftStore.getState().setDraft((h) =>
+				h.surveyor.userId === current.userId
+					? {
+							...h,
+							surveyor: {
+								...h.surveyor,
+								firstName: current.firstName,
+								lastName: current.lastName,
+								role: current.defaultRole,
+								phone: current.phone,
+								lineId: current.lineId,
+								address: current.address,
+							},
+						}
+					: h
+			);
+		}
+		returnToEditFrom();
 	};
+
+	const cancelEdit = () => (editFrom ? returnToEditFrom() : setEditing(false));
 
 	const submit = async () => {
 		if (!prefix || !firstName.trim() || !lastName.trim() || !phone || !role) {
@@ -193,8 +244,8 @@ export default function Register() {
 		setProfile(getProfile());
 	};
 
-	const startOver = async () => {
-		if (!(await confirmAndLogout())) return;
+	const startOver = async (question?: ConfirmOptions) => {
+		if (!(await confirmAndLogout(question))) return;
 		clearProfile();
 		setProfile(null);
 		setPrefix(null);
@@ -237,14 +288,17 @@ export default function Register() {
 		// account and every future survey picks it up automatically (see
 		// Home.tsx's startNewSurvey). Phone and email aren't editable here —
 		// see the PATCH /auth/me route's own comment for why.
+		// A sub-page of the account tab, like HouseholdDetail: back button on
+		// top, cancel/save at the bottom, and no tab bar to leave the form by.
 		if (editing) {
 			return (
 				<div className="flex h-full flex-col bg-ink-50">
-					<div className="shrink-0 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
-						<div className="text-[1.375rem] font-bold tracking-tight text-ink-900">
-							แก้ไขข้อมูลส่วนตัว
-						</div>
-					</div>
+					<WizardHeader
+						backTo="/register"
+						subtitle="บัญชีของฉัน"
+						title="แก้ไขข้อมูลส่วนตัว"
+						onBack={cancelEdit}
+					/>
 					<div className="flex-1 overflow-y-auto px-4 py-4 tablet:px-8 tablet:py-6">
 						<div className="flex flex-col gap-4 tablet:mx-auto tablet:max-w-xl">
 							<Section required title="คำนำหน้าชื่อ">
@@ -282,7 +336,7 @@ export default function Register() {
 							</div>
 
 							<Section
-								hint="แก้ไขเบอร์โทรไม่ได้ที่นี่ เพราะใช้เป็นบัญชีเข้าสู่ระบบ — ติดต่อแอดมินหากต้องเปลี่ยน"
+								hint="แก้ไขเบอร์โทรไม่ได้ที่นี่ เพราะใช้เป็นบัญชีเข้าสู่ระบบ ติดต่อแอดมินหากต้องเปลี่ยน"
 								title="เบอร์โทรศัพท์"
 							>
 								<TextInput
@@ -349,19 +403,16 @@ export default function Register() {
 					</div>
 					<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 						<div className="flex gap-2.5 tablet:mx-auto tablet:max-w-xl">
-							<button
-								className="flex-1 rounded-xl border border-ink-100 bg-white py-3 text-[0.84375rem] font-semibold text-ink-700"
-								onClick={() => setEditing(false)}
-							>
+							<Button slotClassName="flex-1" variant="secondary" onClick={cancelEdit}>
 								ยกเลิก
-							</button>
-							<button
-								className="flex-2 rounded-xl bg-primary py-3 text-[0.84375rem] font-bold text-white disabled:opacity-60"
+							</Button>
+							<Button
 								disabled={editBusy}
+								slotClassName="flex-[2]"
 								onClick={saveProfileEdit}
 							>
 								{editBusy ? "กำลังบันทึก..." : "บันทึก"}
-							</button>
+							</Button>
 						</div>
 					</div>
 				</div>
@@ -369,67 +420,77 @@ export default function Register() {
 		}
 
 		return (
-			<div className="flex h-full flex-col bg-ink-50">
-				<div className="flex shrink-0 items-start justify-between gap-2 border-b border-ink-100 bg-white px-4 pt-4 pb-3 tablet:px-8">
-					<div className="text-[1.75rem] font-bold tracking-tight text-ink-900">
-						บัญชีของฉัน
-					</div>
-					<button
-						className="mt-1.5 shrink-0 text-[0.8125rem] font-bold text-primary"
-						onClick={() => startEditing(profile)}
-					>
-						แก้ไข
-					</button>
-				</div>
-				<div className="flex-1 overflow-y-auto px-4 py-4 tablet:mx-auto tablet:w-full tablet:max-w-xl tablet:px-8">
-					<div className="mb-5 flex items-center gap-3">
-						<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
-							{profile.firstName.charAt(0)}
-						</div>
-						<div className="min-w-0">
-							<div className="truncate text-[1.0625rem] font-bold text-ink-900">
-								{prefixLabel(profile)}
-								{profile.firstName} {profile.lastName}
+			<AppShell active="account">
+				<div className="flex min-h-0 flex-1 flex-col bg-ink-50">
+					<PageHeader title="บัญชีของฉัน" />
+					<div className="flex-1 overflow-y-auto px-4 pt-4 pb-[calc(var(--shell-bottom)+1rem)] tablet:mx-auto tablet:w-full tablet:max-w-xl tablet:px-8">
+						<div className="mb-5 flex items-center gap-3">
+							<div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-white">
+								{profile.firstName.charAt(0)}
 							</div>
-							<div className="truncate text-[0.8125rem] text-ink-400">
-								{roleLabel}
+							<div className="min-w-0">
+								<div className="truncate text-[1.0625rem] font-bold text-ink-900">
+									{prefixLabel(profile)}
+									{profile.firstName} {profile.lastName}
+								</div>
+								<div className="truncate text-[0.8125rem] text-ink-400">
+									{roleLabel}
+								</div>
 							</div>
+							<Button
+								leftIcon={<Pencil size={16} />}
+								size="sm"
+								slotClassName="ml-auto shrink-0"
+								variant="secondary"
+								onClick={() => startEditing(profile)}
+							>
+								แก้ไข
+							</Button>
 						</div>
-					</div>
 
-					{/* iOS "insetGrouped" list: uppercase section label above a white rounded card of divided rows */}
-					<div className="mb-1.5 px-1 text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase">
-						ข้อมูลติดต่อ
-					</div>
-					<div className="mb-5 overflow-hidden rounded-xl bg-white shadow-card">
-						<Row label="เบอร์โทรศัพท์" value={profile.phone || "—"} />
-						<Row label="อีเมล" value={profile.email || "—"} />
-						<Row label="LINE ID" value={profile.lineId || "—"} />
-						<Row last label="ที่อยู่" value={addressLabel(profile)} />
-					</div>
+						{/* iOS "insetGrouped" list: uppercase section label above a white rounded card of divided rows */}
+						<div className="mb-1.5 px-1 text-[0.6875rem] font-semibold tracking-wide text-ink-400 uppercase">
+							ข้อมูลติดต่อ
+						</div>
+						<div className="mb-5 overflow-hidden rounded-xl bg-white shadow-card">
+							<Row label="เบอร์โทรศัพท์" value={profile.phone || "—"} />
+							<Row label="อีเมล" value={profile.email || "—"} />
+							<Row label="LINE ID" value={profile.lineId || "—"} />
+							<Row last label="ที่อยู่" value={addressLabel(profile)} />
+						</div>
 
-					<button
-						className="mb-2.5 w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white"
-						onClick={() => navigate("/")}
-					>
-						เข้าสู่แอป
-					</button>
-					<button
-						className="mb-2.5 w-full rounded-xl border border-ink-200 bg-white py-3 text-[0.84375rem] font-bold text-ink-700"
-						onClick={async () => {
-							if (await confirmAndLogout()) navigate("/login");
-						}}
-					>
-						ออกจากระบบ
-					</button>
-					<button
-						className="w-full py-1 text-[0.78125rem] font-semibold text-danger"
-						onClick={startOver}
-					>
-						ล้างข้อมูลในเครื่องนี้ (ไม่ลบบัญชีจริง)
-					</button>
+						<Button
+							slotClassName="mb-2.5 w-full"
+							variant="secondary"
+							onClick={async () => {
+								const done = await confirmAndLogout({
+									title: "ยืนยันการออกจากระบบ",
+									message: "คุณต้องการออกจากระบบใช่หรือไม่?",
+									confirmLabel: "ออกจากระบบ",
+								});
+
+								if (done) navigate("/login");
+							}}
+						>
+							ออกจากระบบ
+						</Button>
+						<button
+							className="mx-auto mt-1 flex min-h-[var(--tap)] items-center gap-1.5 px-2 text-[0.8125rem] font-semibold text-danger-ink underline decoration-1 underline-offset-4"
+							onClick={() =>
+								startOver({
+									title: "ล้างข้อมูลในเครื่องนี้",
+									message: "ข้อมูลในเครื่องนี้จะถูกลบ และต้องเข้าสู่ระบบใหม่ บัญชีจริงไม่ถูกลบ",
+									confirmLabel: "ล้างข้อมูล",
+									tone: "danger",
+								})
+							}
+						>
+							<Trash2 aria-hidden="true" size={16} />
+							ล้างข้อมูลในเครื่องนี้ (ไม่ลบบัญชีจริง)
+						</button>
+					</div>
 				</div>
-			</div>
+			</AppShell>
 		);
 	}
 
@@ -462,21 +523,15 @@ export default function Register() {
 					</div>
 
 					{!pending && (
-						<button
-							className="mb-8 rounded-xl bg-primary px-5 py-3 text-[0.84375rem] font-bold text-white"
-							onClick={startOver}
-						>
+						<Button slotClassName="mb-8" onClick={() => startOver()}>
 							ลงทะเบียนใหม่
-						</button>
+						</Button>
 					)}
 
 					{pending && (
-						<button
-							className="mb-2 rounded-xl bg-primary px-5 py-3 text-[0.84375rem] font-bold text-white"
-							onClick={() => navigate("/login")}
-						>
+						<Button slotClassName="mb-2" onClick={() => navigate("/login")}>
 							ตรวจสอบสถานะอีกครั้ง (เข้าสู่ระบบ)
-						</button>
+						</Button>
 					)}
 				</div>
 			</div>
@@ -603,13 +658,9 @@ export default function Register() {
 			</div>
 			<div className="shrink-0 border-t border-ink-100 bg-white px-4 py-3 pb-5 tablet:px-8">
 				<div className="tablet:mx-auto tablet:max-w-xl">
-					<button
-						className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
-						disabled={busy}
-						onClick={submit}
-					>
+					<Button disabled={busy} slotClassName="w-full" onClick={submit}>
 						{busy ? "กำลังส่งคำขอ..." : "ส่งคำขอลงทะเบียน"}
-					</button>
+					</Button>
 				</div>
 			</div>
 		</div>

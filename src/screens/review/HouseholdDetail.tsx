@@ -2,13 +2,18 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 
+import { Textarea } from "@/components/ui/Textarea";
+import { Clay } from "@/components/ui/Clay";
 import { db } from "@/db/schema";
 import { logChange, saveReviewDecision } from "@/db/households";
 import { patchSection, patchStatus } from "@/services/api";
 import { WizardHeader } from "@/components/layout/WizardHeader";
+import { useGoBack } from "@/hooks/useGoBack";
 import { RiskDot } from "@/components/domain/StatusPill";
 import { InsetList, InsetListRow } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { HouseIcon } from "@/components/domain/HouseIcon";
+import { askConfirm } from "@/stores/confirm";
 import { useDraftStore, hasUnsavedDraft } from "@/stores/draft";
 import { getProfile, isReviewer } from "@/services/authProfile";
 import {
@@ -48,6 +53,8 @@ import {
 export default function HouseholdDetail() {
 	const { id } = useParams();
 	const navigate = useNavigate();
+	// Back to wherever the reviewer opened this from (Home or ตรวจสอบ).
+	const goBack = useGoBack("/approve");
 	const household = useLiveQuery(() => db.households.get(id!), [id]);
 	const [rejectReason, setRejectReason] = useState("");
 	const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
@@ -68,16 +75,33 @@ export default function HouseholdDetail() {
 	// the "แก้ไข"/edit-via-tap links, which is the part they actually need.
 	const canDecide = isReviewer(getProfile());
 
-	const editAt = (route: string, memberIndex?: number) => {
+	const editAt = async (route: string, memberIndex?: number) => {
 		if (
 			hasUnsavedDraft() &&
-			!window.confirm("มีแบบสำรวจที่ยังทำไม่เสร็จ ถ้าแก้ไขครัวเรือนนี้ แบบเดิมจะถูกลบ ดำเนินการต่อไหม?")
+			!(await askConfirm({
+				title: "มีแบบสำรวจที่ยังทำไม่เสร็จ",
+				message: "ถ้าแก้ไขครัวเรือนนี้ แบบสำรวจเดิมจะถูกลบ",
+				confirmLabel: "ลบแบบเดิม",
+				tone: "danger",
+			}))
 		) {
 			return;
 		}
 		loadDraft(household);
 		if (memberIndex !== undefined) setActiveMemberIndex(memberIndex);
 		navigate(route);
+	};
+
+	const rejectMember = async (memberId: string, name: string) => {
+		const reason = rejectReason.trim();
+		const confirmed = await askConfirm({
+			title: `ตีกลับ ${name || "สมาชิกคนนี้"}`,
+			message: reason ? `เหตุผล: ${reason}` : "ยังไม่ได้กรอกเหตุผล ต้องการตีกลับเลยไหม?",
+			confirmLabel: "ตีกลับ",
+			tone: "danger",
+		});
+
+		if (confirmed) await decideMember(memberId, "rejected");
 	};
 
 	const decideMember = async (memberId: string, status: "approved" | "rejected") => {
@@ -153,7 +177,7 @@ export default function HouseholdDetail() {
 
 		setBusyMemberId(null);
 		if (status === "rejected") setRejectReason("");
-		if (derivedStatus !== "pending_review") navigate("/approve");
+		if (derivedStatus !== "pending_review") goBack();
 	};
 
 	const householdTitle = `ครัวเรือนของ ${surveyorFullName(household.surveyor) || "(ไม่ระบุผู้สำรวจ)"}`;
@@ -233,8 +257,12 @@ export default function HouseholdDetail() {
 										key={m.memberId}
 										className="rounded-xl bg-white p-3.5 shadow-card"
 									>
-										<button
-											className="mb-2.5 flex w-full items-center gap-2.5 text-left"
+										<Clay
+											as="button"
+											className="flex min-w-0 items-center gap-2.5 text-left"
+											level="flat"
+											radius="xs"
+											slotClassName="mb-2.5 w-full"
 											onClick={() => editAt("/survey/member/1/info", i)}
 										>
 											<RiskDot level={m.riskLevel} />
@@ -262,35 +290,38 @@ export default function HouseholdDetail() {
 														? "ตีกลับแล้ว"
 														: "รอตัดสินใจ"}
 											</span>
-										</button>
+										</Clay>
 										{canDecide && (
 											<div className="flex gap-2">
-												<button
-													className="flex-1 rounded-xl border border-danger bg-white py-2 text-[0.78125rem] font-bold text-danger disabled:opacity-60"
+												<Button
+													className="text-danger-ink!"
 													disabled={busyMemberId === m.memberId}
+													slotClassName="flex-1"
+													variant="secondary"
 													onClick={() =>
-														decideMember(m.memberId, "rejected")
+														rejectMember(m.memberId, memberFullName(m))
 													}
 												>
 													ตีกลับ
-												</button>
-												<button
-													className="flex-1 rounded-xl bg-success py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
+												</Button>
+												<Button
 													disabled={busyMemberId === m.memberId}
+													slotClassName="flex-1"
 													onClick={() =>
 														decideMember(m.memberId, "approved")
 													}
 												>
 													อนุมัติ
-												</button>
+												</Button>
 											</div>
 										)}
 									</div>
 								);
 							})}
 						</div>
-						<button
-							className="mt-2.5 w-full rounded-xl border border-dashed border-primary py-2.5 text-[0.75rem] font-semibold text-primary"
+						<Button
+							slotClassName="mt-2.5 w-full"
+							variant="secondary"
 							onClick={() =>
 								editAt(
 									"/survey/member/1/info",
@@ -299,7 +330,7 @@ export default function HouseholdDetail() {
 							}
 						>
 							+ แก้ไข/เพิ่มสมาชิกในครัวเรือนนี้
-						</button>
+						</Button>
 					</div>
 
 					{/* Reject-reason box and any error feed only make sense next to
@@ -307,9 +338,8 @@ export default function HouseholdDetail() {
               own household read-only gets neither. */}
 					{canDecide && (
 						<div>
-							<textarea
-								className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input"
-								placeholder="เหตุผลการตีกลับ (ถ้ามี) — กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
+							<Textarea
+								placeholder="เหตุผลการตีกลับ (ถ้ามี) กรอกก่อนกดตีกลับสมาชิกคนที่ต้องการ"
 								rows={2}
 								value={rejectReason}
 								onChange={(e) => setRejectReason(e.target.value)}

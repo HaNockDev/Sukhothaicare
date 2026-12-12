@@ -22,9 +22,9 @@ function readFontSize(): FontSize {
 	}
 }
 
-/** Set the root font size, as a percentage, and save it. */
+/** Set the user's font size, as a percentage, and save it. index.css turns it into the root size. */
 function applyFontSize(size: FontSize): void {
-	document.documentElement.style.fontSize = `${size}%`;
+	document.documentElement.style.setProperty("--font-size-user", `${size}%`);
 	try {
 		localStorage.setItem(FONT_SIZE_KEY, String(size));
 	} catch {
@@ -41,7 +41,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
 	const initial = readFontSize();
 
 	// Hydrate: the root size is set once at startup, before the first render.
-	if (typeof document !== "undefined") document.documentElement.style.fontSize = `${initial}%`;
+	if (typeof document !== "undefined")
+		document.documentElement.style.setProperty("--font-size-user", `${initial}%`);
 
 	return {
 		fontSize: initial,

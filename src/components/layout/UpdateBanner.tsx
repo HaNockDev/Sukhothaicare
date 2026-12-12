@@ -1,5 +1,7 @@
 // Rendered at the top of App's layout in normal flow (not fixed), so it
 // pushes the screen down instead of covering its header.
+import { Button } from "@/components/ui/Button";
+
 export function UpdateBanner({
 	onUpdate,
 	onDismiss,
@@ -15,20 +17,12 @@ export function UpdateBanner({
 		>
 			<span>มีเวอร์ชันใหม่</span>
 			<div className="flex items-center gap-2">
-				<button
-					className="rounded-md px-2 py-1 text-[0.875rem] text-white/90"
-					type="button"
-					onClick={onDismiss}
-				>
+				<Button size="sm" type="button" variant="secondary" onClick={onDismiss}>
 					ภายหลัง
-				</button>
-				<button
-					className="rounded-md bg-white px-3 py-1 text-[0.875rem] font-semibold text-blue-700"
-					type="button"
-					onClick={onUpdate}
-				>
+				</Button>
+				<Button size="sm" type="button" variant="secondary" onClick={onUpdate}>
 					อัปเดต
-				</button>
+				</Button>
 			</div>
 		</div>
 	);

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PhoneInput } from "@/components/form/PhoneInput";
 import { PasswordInput } from "@/components/form/PasswordInput";
+import { Button } from "@/components/ui/Button";
 import loginLogo from "@/assets/login-logo-framed.jpg";
 import { login } from "@/services/auth";
 
@@ -79,8 +80,8 @@ export default function Login() {
 	return (
 		<div className="h-full overflow-y-auto bg-white">
 			{/* Hero: deep-blue gradient with slow, layered, animated S-curve wave bands */}
-			<div className="relative overflow-hidden bg-linear-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-36">
-				{/* three wave bands, each a seamlessly-tiling SVG sliding sideways on its own loop.
+			<div className="relative overflow-hidden bg-linear-to-b from-[#1E6FBF] via-primary to-[#073D6E] pt-10 pb-[144px]">
+				{/* three wave bands, each a repeating SVG sliding sideways on its own loop.
             One cubic bezier spans the *whole* 440-unit tile (one tile ≈ one screen width),
             so each band reads as a single bold S-sweep across the screen rather than a
             busy repeated ripple — the previous version had two humps packed into one tile,
@@ -118,7 +119,7 @@ export default function Login() {
 				</svg>
 
 				<div className="relative flex flex-col items-center px-6">
-					<div className="h-[clamp(180px,48vw,320px)] w-[clamp(180px,48vw,320px)] overflow-hidden rounded-[32px] bg-white shadow-xl">
+					<div className="size-[clamp(160px,min(48vw,24vh),320px)] overflow-hidden rounded-[32px] bg-white shadow-xl">
 						<img
 							alt="Sukhothaicare"
 							className="h-full w-full object-cover"
@@ -159,14 +160,8 @@ export default function Login() {
 					</div>
 
 					<div className="mb-1 flex flex-col gap-3">
-						<PhoneInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 focus-visible:outline-primary"
-							placeholder="เบอร์โทรศัพท์"
-							value={phone}
-							onChange={setPhone}
-						/>
+						<PhoneInput placeholder="เบอร์โทรศัพท์" value={phone} onChange={setPhone} />
 						<PasswordInput
-							className="box-border w-full rounded-full border border-transparent bg-ink-50 px-5 py-3.5 text-input text-ink-900 focus-visible:outline-primary"
 							placeholder="รหัสผ่าน"
 							value={password}
 							onChange={setPassword}
@@ -186,13 +181,9 @@ export default function Login() {
 						<div className="mb-2 text-center text-[0.75rem] text-danger">{error}</div>
 					)}
 
-					<button
-						className="mt-3 w-full rounded-full bg-primary py-3.5 text-[0.875rem] font-bold text-white shadow-lg shadow-primary/30 transition-shadow disabled:opacity-60 disabled:shadow-none"
-						disabled={busy}
-						onClick={submit}
-					>
+					<Button disabled={busy} slotClassName="mt-3 w-full" onClick={submit}>
 						{busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-					</button>
+					</Button>
 
 					<div className="mt-5 flex items-center justify-center gap-1.5 text-[0.8125rem]">
 						<span className="text-ink-400">ยังไม่มีบัญชี?</span>

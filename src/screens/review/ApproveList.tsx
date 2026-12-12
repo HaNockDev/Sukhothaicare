@@ -30,7 +30,7 @@ export default function ApproveList() {
 		<AppShell active="approve">
 			<div className="flex min-h-0 flex-1 flex-col bg-ink-50">
 				<PageHeader subtitle={`${households.length} ครัวเรือนรอดำเนินการ`} title="ตรวจสอบ" />
-				<div className="flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
+				<div className="flex-1 overflow-y-auto px-4 pt-3 pb-[calc(var(--shell-bottom)+0.75rem)] tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					{households.length === 0 ? (
 						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							ไม่มีรายการรอตรวจสอบ

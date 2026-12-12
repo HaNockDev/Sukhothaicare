@@ -1,3 +1,4 @@
+import { Textarea } from "@/components/ui/Textarea";
 import { WizardShell } from "@/components/layout/WizardShell";
 import { Section } from "@/components/form/Section";
 import { CheckboxRow } from "@/components/form/CheckboxRow";
@@ -66,8 +67,7 @@ export default function MemberEvacStep() {
 
 			{m.evacNeeds.types.includes("ต้องพกยาประจำตัวติดตัว") && (
 				<Section title="รายละเอียดยาที่ต้องพกติดตัว">
-					<textarea
-						className="box-border w-full rounded-xl border border-ink-200 px-3 py-2.5 text-input"
+					<Textarea
 						placeholder="ชื่อยา / ขนาด / เวลาที่ต้องกิน"
 						rows={2}
 						value={m.evacNeeds.medicationNote}

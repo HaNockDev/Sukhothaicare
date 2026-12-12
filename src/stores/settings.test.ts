@@ -2,7 +2,14 @@ import type { FontSize } from "@/types/settings";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const root = { style: { fontSize: "" } };
+const root = {
+	fontSizeUser: "",
+	style: {
+		setProperty: (name: string, value: string) => {
+			if (name === "--font-size-user") root.fontSizeUser = value;
+		},
+	},
+};
 
 async function loadFresh() {
 	vi.resetModules();
@@ -11,7 +18,7 @@ async function loadFresh() {
 }
 
 beforeEach(() => {
-	root.style.fontSize = "";
+	root.fontSizeUser = "";
 	vi.stubGlobal("document", { documentElement: root });
 });
 
@@ -25,7 +32,7 @@ describe("settings store", () => {
 		const { useSettingsStore } = await loadFresh();
 
 		expect(useSettingsStore.getState().fontSize).toBe(100);
-		expect(root.style.fontSize).toBe("100%");
+		expect(root.fontSizeUser).toBe("100%");
 	});
 
 	it("bumpFontSize(10) from 140 stays at 140", async () => {
@@ -52,7 +59,7 @@ describe("settings store", () => {
 		const { useSettingsStore } = await loadFresh();
 
 		expect(useSettingsStore.getState().fontSize).toBe(130);
-		expect(root.style.fontSize).toBe("130%");
+		expect(root.fontSizeUser).toBe("130%");
 	});
 
 	it("steps by 10, updates <html> and stores the raw number string", async () => {
@@ -60,7 +67,7 @@ describe("settings store", () => {
 
 		useSettingsStore.getState().bumpFontSize(10);
 		expect(useSettingsStore.getState().fontSize).toBe(110);
-		expect(root.style.fontSize).toBe("110%");
+		expect(root.fontSizeUser).toBe("110%");
 		expect(localStorage.getItem("fontSize")).toBe("110");
 
 		useSettingsStore.getState().bumpFontSize(-10);
@@ -76,7 +83,7 @@ describe("settings store", () => {
 			const { useSettingsStore } = await loadFresh();
 
 			expect(useSettingsStore.getState().fontSize).toBe(100);
-			expect(root.style.fontSize).toBe("100%");
+			expect(root.fontSizeUser).toBe("100%");
 		}
 	);
 
@@ -103,6 +110,6 @@ describe("settings store", () => {
 		expect(useSettingsStore.getState().fontSize).toBe(100);
 		expect(() => useSettingsStore.getState().bumpFontSize(10)).not.toThrow();
 		expect(useSettingsStore.getState().fontSize).toBe(110);
-		expect(root.style.fontSize).toBe("110%");
+		expect(root.fontSizeUser).toBe("110%");
 	});
 });

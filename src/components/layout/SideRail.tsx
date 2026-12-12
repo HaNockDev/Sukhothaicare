@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { getProfile, isReviewer } from "@/services/authProfile";
 import { Clay } from "@/components/ui/Clay";
 
-type Tab = "home" | "heatmap" | "approve" | "admin";
+type Tab = "home" | "heatmap" | "approve" | "admin" | "account";
 
 const ITEMS: { key: Tab; to: string; label: string; icon: LucideIcon }[] = [
 	{
@@ -104,7 +104,8 @@ export function SideRail({ active }: { active: Tab }) {
 			</div>
 
 			<button
-				className="mt-1 flex min-h-[var(--tap)] shrink-0 items-center gap-2.5 px-4 py-3 text-left hover:bg-well"
+				aria-current={active === "account" ? "page" : undefined}
+				className={`mt-1 flex min-h-[var(--tap)] shrink-0 items-center gap-2.5 px-4 py-3 text-left hover:bg-well ${active === "account" ? "bg-well" : ""}`}
 				onClick={() => navigate("/register")}
 			>
 				<div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-bold text-on-accent">

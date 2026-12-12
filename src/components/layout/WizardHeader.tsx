@@ -8,6 +8,8 @@ interface Props {
 	title: string;
 	subtitle: string;
 	backTo: string;
+	/** Replaces the default back navigation, for a view that is a mode of the same page. */
+	onBack?: () => void;
 	/** current step index and total, drawn as a segmented progress bar (omit for static pages) */
 	progress?: { current: number; total: number };
 }
@@ -18,7 +20,7 @@ interface Props {
  * sukhothaicare.in.th. Keeping this one component is what makes "ปรับขนาด
  * ตัวอักษร" apply app-wide instead of being wired per-screen.
  */
-export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
+export function WizardHeader({ title, subtitle, backTo, onBack, progress }: Props) {
 	const goBack = useGoBack(backTo);
 	const { fontSize, bumpFontSize } = useSettingsStore();
 
@@ -28,7 +30,7 @@ export function WizardHeader({ title, subtitle, backTo, progress }: Props) {
 				<button
 					aria-label="ย้อนกลับ"
 					className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center text-ink-900"
-					onClick={goBack}
+					onClick={onBack ?? goBack}
 				>
 					<ChevronLeft size={20} strokeWidth={2} />
 				</button>

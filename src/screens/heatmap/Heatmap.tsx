@@ -1,6 +1,6 @@
 import type { RiskLevel } from "@/types/household";
 
-import { LocateFixed } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import L from "leaflet";
@@ -11,9 +11,11 @@ import { db } from "@/db/schema";
 import { apiConfigured } from "@/services/api";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { SegmentedControl } from "@/components/ui";
+import { IconButton, SegmentedControl } from "@/components/ui";
 
 const SUKHOTHAI_CENTER: [number, number] = [17.0068, 99.8265];
+/** Same square floating clay buttons as Flood Guard's map tools. */
+const MAP_TOOL = "size-13 p-0! shadow-xl";
 
 // Per the design agreed on earlier ("ครัวเรือน (1 หมุด) ⟶ ผู้เปราะบางหลายคน
 // ในบ้านนั้น เพื่อดูความหนาแน่นได้ด้วย") — each household contributes one heat
@@ -145,7 +147,7 @@ export default function Heatmap() {
 	// init map once
 	useEffect(() => {
 		if (!mapElRef.current || mapRef.current) return;
-		const map = L.map(mapElRef.current).setView(SUKHOTHAI_CENTER, 12);
+		const map = L.map(mapElRef.current, { zoomControl: false }).setView(SUKHOTHAI_CENTER, 12);
 
 		L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 			attribution: "&copy; OpenStreetMap contributors",
@@ -189,56 +191,80 @@ export default function Heatmap() {
 
 	return (
 		<AppShell active="heatmap">
-			<div className="flex min-h-0 flex-1 flex-col bg-ink-50">
+			{/* The map fills the whole screen; the header, source switch and map
+			    tools float over it. */}
+			<div className="relative flex min-h-0 flex-1 flex-col">
+				<div ref={mapElRef} className="absolute inset-0 z-0" />
 				<PageHeader
 					subtitle={`${activePoints.length} ครัวเรือน · น้ำหนักจุดตามระดับความเสี่ยง + จำนวนสมาชิก`}
 					title="แผนที่ความหนาแน่น"
 				/>
 
-				<div className="shrink-0 px-4 py-2.5 tablet:px-8">
-					<SegmentedControl
-						label="แหล่งข้อมูลแผนที่"
-						options={[
-							{ value: "local" as const, label: "ข้อมูลในเครื่องนี้" },
-							{
-								value: "server" as const,
-								label: "เฉพาะที่อนุมัติแล้ว",
-								disabled: !apiConfigured,
-							},
-						]}
-						value={showServerApproved ? "server" : "local"}
-						onChange={(v) => setShowServerApproved(v === "server")}
-					/>
-				</div>
-
-				{!apiConfigured && (
-					<div className="mx-4 mb-2 shrink-0 text-[0.6875rem] text-ink-400 tablet:mx-8">
-						ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
+				<div className="pointer-events-none relative z-1000 flex min-h-0 flex-1 flex-col gap-3 px-3 pt-3 tablet:px-4 tablet:pt-4">
+					<div className="pointer-events-auto">
+						<SegmentedControl
+							label="แหล่งข้อมูลแผนที่"
+							options={[
+								{ value: "local" as const, label: "ข้อมูลในเครื่องนี้" },
+								{
+									value: "server" as const,
+									label: "เฉพาะที่อนุมัติแล้ว",
+									disabled: !apiConfigured,
+								},
+							]}
+							value={showServerApproved ? "server" : "local"}
+							onChange={(v) => setShowServerApproved(v === "server")}
+						/>
 					</div>
-				)}
-				{showServerApproved && serverError && (
-					<div className="mx-4 mb-2 shrink-0 text-[0.6875rem] text-danger tablet:mx-8">
-						{serverError}
-					</div>
-				)}
 
-				<div className="relative min-h-0 flex-1">
-					<div ref={mapElRef} className="absolute inset-0" />
-					<button
-						aria-label="ใช้ตำแหน่งปัจจุบัน"
-						className="absolute right-4 bottom-4 z-1000 flex h-11 w-11 items-center justify-center rounded-full border border-ink-100 bg-white text-primary shadow-lg disabled:opacity-60"
-						disabled={locating}
-						type="button"
-						onClick={useCurrentLocation}
-					>
-						<LocateFixed size={20} strokeWidth={2} />
-					</button>
-					{locationError && (
-						<div className="absolute right-4 bottom-[72px] left-4 z-1000 rounded-xl border border-danger/30 bg-white px-3 py-2 text-[0.6875rem] text-danger shadow-card">
-							{locationError}
+					{!apiConfigured && (
+						<div className="pointer-events-auto self-start rounded-clay-xs bg-surface px-3 py-2 text-[0.6875rem] text-ink-2 shadow-card">
+							ยังไม่ได้ตั้งค่า VITE_API_BASE_URL — แสดงได้เฉพาะข้อมูลในเครื่องนี้
 						</div>
 					)}
+					{showServerApproved && serverError && (
+						<div className="pointer-events-auto self-start rounded-clay-xs bg-surface px-3 py-2 text-[0.6875rem] text-danger shadow-card">
+							{serverError}
+						</div>
+					)}
+
+					<div className="flex items-start justify-between">
+						<div className="pointer-events-auto flex flex-col gap-3">
+							<IconButton
+								className={MAP_TOOL}
+								icon={<Plus size={24} />}
+								label="ขยาย"
+								size="lg"
+								variant="secondary"
+								onClick={() => mapRef.current?.zoomIn()}
+							/>
+							<IconButton
+								className={MAP_TOOL}
+								icon={<Minus size={24} />}
+								label="ย่อ"
+								size="lg"
+								variant="secondary"
+								onClick={() => mapRef.current?.zoomOut()}
+							/>
+						</div>
+						<div className="pointer-events-auto">
+							<IconButton
+								className={MAP_TOOL}
+								disabled={locating}
+								icon={<LocateFixed size={24} />}
+								label="ใช้ตำแหน่งปัจจุบัน"
+								size="lg"
+								variant="secondary"
+								onClick={useCurrentLocation}
+							/>
+						</div>
+					</div>
 				</div>
+				{locationError && (
+					<div className="absolute right-4 bottom-[calc(var(--shell-bottom)+0.75rem)] left-4 z-1000 rounded-xl border border-danger/30 bg-white px-3 py-2 text-[0.6875rem] text-danger shadow-card">
+						{locationError}
+					</div>
+				)}
 			</div>
 		</AppShell>
 	);

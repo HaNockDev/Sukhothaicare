@@ -1,85 +1,139 @@
-import type { ReactNode } from "react";
-
-import { Bell } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, Menu, Type, UserRound, X } from "lucide-react";
 
 import { getProfile } from "@/services/authProfile";
+import { useSettingsStore } from "@/stores/settings";
 import appLogo from "@/assets/login-logo-framed.jpg";
-import { Clay } from "@/components/ui/Clay";
+import { RoleBadge } from "@/components/domain/RoleBadge";
+import { SyncStatus } from "@/components/domain/SyncStatus";
+import { Clay, FontSizeControl, IconButton } from "@/components/ui";
+
+/** Bottom-corner radius of the header card; its top edge sits flush with the screen. */
+const HEADER_RADIUS = 24;
 
 /**
- * App bar, redesigned per the attached reference (a blue, rounded-bottom
- * "hero" card — logo, greeting + name, notification bell) — item 3 of the
- * nav/app-bar redesign request, applied app-wide rather than to one
- * screen, since every top-level screen (Home/Heatmap/ApproveList/
- * AdminUsers) already shared this one component for its header.
+ * App bar for every top-level screen (Home, Heatmap, ApproveList,
+ * AdminUsers), laid out like Flood Guard's top bar: brand on the left, the
+ * sync pill, bell and a menu button on the right. The menu holds the
+ * signed-in user's role and the font-size control, so the bar stays one
+ * short row on a phone.
  *
- * `greeting` is home-screen-only ("สวัสดี, <ชื่อ>" instead of a page
- * title) — every other screen keeps showing what screen you're on
- * (title/subtitle) rather than a greeting repeated on every page, while
- * still picking up the same blue hero chrome (logo, bell) for a
- * consistent look across the app. `trailing` keeps carrying whatever
- * small accessory pills a screen needs next to the bell (RoleBadge,
- * SyncStatus, the font-size stepper) — unchanged from before, they
- * already render as light pills that read fine against the blue card.
+ * The card is attached to the top edge of the screen, so only its bottom
+ * corners are rounded.
  *
- * The bell is decorative for now: there's no notifications feature or
- * backend behind it yet, so it carries no badge/count rather than
- * fabricating one — it exists purely to match the reference's visual
- * language, and is a natural place to wire up real notifications later.
+ * `greeting` swaps the title for "สวัสดี, <ชื่อ>" on Home. The bell is
+ * decorative until there is a notifications feature behind it.
  */
 export function PageHeader({
 	title,
 	subtitle,
-	trailing,
 	greeting,
 }: {
 	title: string;
 	subtitle?: string;
-	trailing?: ReactNode;
 	greeting?: boolean;
 }) {
 	const profile = getProfile();
 	const displayTitle = greeting && profile ? `สวัสดี, ${profile.firstName}` : title;
+	const { fontSize, bumpFontSize } = useSettingsStore();
+	const [menuOpen, setMenuOpen] = useState(false);
+
+	useEffect(() => {
+		if (!menuOpen) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setMenuOpen(false);
+		};
+
+		window.addEventListener("keydown", onKey);
+
+		return () => window.removeEventListener("keydown", onKey);
+	}, [menuOpen]);
 
 	return (
-		<Clay
-			as="header"
-			className="bg-surface px-4 pt-4 pb-4 tablet:px-8 tablet:pt-5 tablet:pb-5"
-			level="raised-1"
-			radius="md"
-			slotClassName="shrink-0"
-		>
-			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<div className="flex min-w-0 flex-1 basis-9 items-center gap-2">
-					<img
-						alt=""
-						className="h-9 w-9 shrink-0 rounded-clay-xs object-cover"
-						src={appLogo}
-					/>
-					<div className="text-[0.65625rem] font-semibold tracking-wide text-ink-2">
-						Sukhothaicare
+		<div className="relative z-1100 shrink-0">
+			{menuOpen && (
+				<div
+					aria-hidden="true"
+					className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+					onClick={() => setMenuOpen(false)}
+				/>
+			)}
+			<Clay
+				as="header"
+				className="bg-surface px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-4 tablet:px-8 tablet:pb-5"
+				corners={[0, 0, HEADER_RADIUS, HEADER_RADIUS]}
+				level="raised-1"
+				slotClassName="relative"
+			>
+				<div className="mb-3 flex items-center justify-between gap-2">
+					<div className="flex min-w-0 items-center gap-2">
+						<img
+							alt=""
+							className="size-9 shrink-0 rounded-clay-xs object-cover"
+							src={appLogo}
+						/>
+						<div className="truncate text-sm font-bold text-ink">Sukhothaicare</div>
+					</div>
+					<div className="flex shrink-0 items-center gap-1.5">
+						<SyncStatus />
+						<IconButton
+							icon={<Bell size={20} />}
+							label="การแจ้งเตือน"
+							size="md"
+							variant="secondary"
+						/>
+						<IconButton
+							aria-expanded={menuOpen}
+							icon={menuOpen ? <X size={20} /> : <Menu size={20} />}
+							label={menuOpen ? "ปิดเมนู" : "เปิดเมนู"}
+							size="md"
+							onClick={() => setMenuOpen((open) => !open)}
+						/>
 					</div>
 				</div>
-				<div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5">
-					{trailing}
-					<button
-						aria-label="การแจ้งเตือน"
-						className="flex min-h-[var(--tap)] min-w-[var(--tap)] shrink-0 items-center justify-center rounded-clay-xs bg-well text-ink"
-					>
-						<Bell size={16} strokeWidth={2} />
-					</button>
-				</div>
-			</div>
-			<div className="min-w-0">
-				<div className="text-[1.25rem] leading-tight font-bold tracking-tight break-words text-ink">
-					{displayTitle}
-				</div>
-				{subtitle && (
-					<div className="mt-0.5 text-[0.78125rem] break-words text-ink-2">
-						{subtitle}
+				<div className="min-w-0">
+					<div className="text-[1.25rem] leading-tight font-bold tracking-tight break-words text-ink">
+						{displayTitle}
 					</div>
-				)}
-			</div>
-		</Clay>
+					{subtitle && (
+						<div className="mt-0.5 text-[0.78125rem] break-words text-ink-2">
+							{subtitle}
+						</div>
+					)}
+				</div>
+			</Clay>
+			{menuOpen && (
+				<div className="absolute top-full right-0 left-0 px-3 pt-2 tablet:left-auto tablet:w-md tablet:px-8">
+					<Clay className="flex flex-col gap-1.5 p-1.5" level="floating" radius="md">
+						<div className="flex min-h-14 items-center justify-between gap-2 rounded-clay-sm bg-well p-2 pl-4 [corner-shape:squircle]">
+							<div className="flex min-w-0 items-center gap-2 text-ink-2">
+								<UserRound className="shrink-0" size={20} />
+								<span className="truncate text-base font-medium">
+									{profile
+										? `${profile.firstName} ${profile.lastName}`
+										: "ผู้ใช้งาน"}
+								</span>
+							</div>
+							<RoleBadge />
+						</div>
+						<div className="flex min-h-14 items-center justify-between gap-2 rounded-clay-sm bg-well p-2 pl-4 [corner-shape:squircle]">
+							<div className="flex shrink-0 items-center gap-2 text-ink-2">
+								<Type size={20} />
+								<span className="text-base font-medium whitespace-nowrap">
+									ขนาดตัวอักษร
+								</span>
+							</div>
+							<FontSizeControl
+								max={140}
+								min={80}
+								step={10}
+								value={fontSize}
+								onChange={(next) => bumpFontSize(next > fontSize ? 10 : -10)}
+							/>
+						</div>
+					</Clay>
+				</div>
+			)}
+		</div>
 	);
 }
