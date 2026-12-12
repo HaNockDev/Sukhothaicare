@@ -116,10 +116,12 @@
 	/* Focus: a 2px accent ring with offset, never a shadow. On a clay face the
 	   ring sits on the slot, so the clip never cuts it. It shows when the face is
 	   focused, when the input or textarea of a field well (.sq-field) is focused,
-	   and when a .peer before the slot is focused (Toggle). A focusable element
+	   and when a .peer before the slot is focused (Toggle). The button a dialog
+	   focuses on open ([data-autofocus]) shows it after a mouse click too, so the
+	   user sees what Enter does. A focusable element
 	   inside a face keeps the global ring; faces pad their content by at least
 	   0.75rem, so the 3px offset stays inside the clip. */
-	.sq-slot:has(> :focus-visible),
+	.sq-slot:has(> :is(:focus-visible, [data-autofocus]:focus)),
 	.sq-slot.sq-field:has(:is(input, textarea):focus-visible),
 	.peer:focus-visible ~ .sq-slot,
 	.sq-slot.is-focus {
@@ -145,14 +147,14 @@
 		visibility: hidden;
 	}
 
-	.sq-fallback .sq-slot.sq-ring:has(> :focus-visible),
+	.sq-fallback .sq-slot.sq-ring:has(> :is(:focus-visible, [data-autofocus]:focus)),
 	.sq-fallback .sq-slot.sq-ring.sq-field:has(:is(input, textarea):focus-visible),
 	.sq-fallback .peer:focus-visible ~ .sq-slot.sq-ring,
 	.sq-fallback .sq-slot.sq-ring.is-focus {
 		outline: none;
 	}
 
-	.sq-fallback .sq-slot.sq-ring:has(> :focus-visible)::after,
+	.sq-fallback .sq-slot.sq-ring:has(> :is(:focus-visible, [data-autofocus]:focus))::after,
 	.sq-fallback .sq-slot.sq-ring.sq-field:has(:is(input, textarea):focus-visible)::after,
 	.sq-fallback .peer:focus-visible ~ .sq-slot.sq-ring::after,
 	.sq-fallback .sq-slot.sq-ring.is-focus::after {

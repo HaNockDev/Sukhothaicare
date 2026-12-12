@@ -8,6 +8,7 @@ import { useDraftStore } from "@/stores/draft";
 import { MAX_PHOTOS, addLocalPhoto } from "@/db/photos";
 import { resizeImage } from "@/services/resizeImage";
 import { usePhotoUrl } from "@/hooks/usePhotoUrl";
+import { IconButton } from "@/components/ui/IconButton";
 
 function PhotoTile({ assetId, householdUuid }: { assetId: string; householdUuid: string }) {
 	const url = usePhotoUrl(assetId, householdUuid);
@@ -84,13 +85,15 @@ export default function PhotoStep() {
 						/>
 					))}
 					{draft.photos.length < MAX_PHOTOS && (
-						<button
-							className="flex aspect-square w-full items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400"
+						<IconButton
+							className="aspect-square w-full text-ink-2"
+							icon={<Camera size={22} strokeWidth={2} />}
+							label="เพิ่มรูปถ่าย"
+							slotClassName="w-full"
 							type="button"
+							variant="secondary"
 							onClick={() => inputRef.current?.click()}
-						>
-							<Camera size={22} strokeWidth={2} />
-						</button>
+						/>
 					)}
 				</div>
 				{draft.photos.length >= MAX_PHOTOS && (

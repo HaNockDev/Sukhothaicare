@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { PhoneInput } from "@/components/form/PhoneInput";
 import { TextInput } from "@/components/form/TextInput";
 import { PasswordInput } from "@/components/form/PasswordInput";
+import { Button } from "@/components/ui/Button";
 import { forgotPassword, resetPassword } from "@/services/auth";
 
 /**
@@ -104,13 +105,9 @@ export default function ForgotPassword() {
 							</div>
 							<PhoneInput value={phone} onChange={setPhone} />
 						</div>
-						<button
-							className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
-							disabled={busy}
-							onClick={submitPhone}
-						>
+						<Button disabled={busy} slotClassName="w-full" onClick={submitPhone}>
 							{busy ? "กำลังส่ง..." : "ส่งรหัสไปยังอีเมล"}
-						</button>
+						</Button>
 					</>
 				) : (
 					<>
@@ -138,13 +135,9 @@ export default function ForgotPassword() {
 								onChange={setNewPasswordConfirm}
 							/>
 						</div>
-						<button
-							className="w-full rounded-xl bg-primary py-3.5 text-[0.875rem] font-bold text-white disabled:opacity-60"
-							disabled={busy}
-							onClick={submitReset}
-						>
+						<Button disabled={busy} slotClassName="w-full" onClick={submitReset}>
 							{busy ? "กำลังบันทึก..." : "ตั้งรหัสผ่านใหม่"}
-						</button>
+						</Button>
 					</>
 				)}
 

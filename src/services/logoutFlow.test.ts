@@ -6,24 +6,26 @@ vi.mock("@/services/localData", () => ({
 	countPendingHouseholds: vi.fn(),
 	clearLocalData: vi.fn(),
 }));
+vi.mock("@/stores/confirm", () => ({ askConfirm: vi.fn() }));
 vi.mock("@/stores/draft", () => ({ hasUnsavedDraft: vi.fn(() => false) }));
 
 import { logout } from "@/services/auth";
 import { syncAll } from "@/services/sync";
 import { clearLocalData, countPendingHouseholds } from "@/services/localData";
+import { askConfirm } from "@/stores/confirm";
 import { hasUnsavedDraft } from "@/stores/draft";
 import { confirmAndLogout } from "@/services/logoutFlow";
 
 const count = vi.mocked(countPendingHouseholds);
-const confirmMock = vi.fn();
+const confirmMock = vi.mocked(askConfirm);
 
-const FIRST = "มี 3 ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?";
-const SECOND = "ยังส่งไม่สำเร็จ ถ้าออกจากระบบตอนนี้ ข้อมูลที่ยังไม่ส่งจะถูกลบจากเครื่องนี้ ยืนยันไหม?";
+const FIRST = expect.objectContaining({
+	message: "มี 3 ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?",
+});
+const SECOND = expect.objectContaining({ confirmLabel: "ลบและออก", tone: "danger" });
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	vi.stubGlobal("confirm", confirmMock);
-	vi.stubGlobal("window", { confirm: confirmMock });
 });
 
 describe("confirmAndLogout", () => {
@@ -35,9 +37,20 @@ describe("confirmAndLogout", () => {
 		expect(clearLocalData).toHaveBeenCalledTimes(1);
 	});
 
+	it("asks the given question when nothing is pending, and cancel keeps the session", async () => {
+		const question = { title: "t", message: "m", confirmLabel: "ok" };
+
+		count.mockResolvedValue(0);
+		confirmMock.mockResolvedValue(false);
+		expect(await confirmAndLogout(question)).toBe(false);
+		expect(confirmMock).toHaveBeenCalledWith(question);
+		expect(logout).not.toHaveBeenCalled();
+		expect(clearLocalData).not.toHaveBeenCalled();
+	});
+
 	it("(b) cancelling both confirms aborts and runs nothing", async () => {
 		count.mockResolvedValue(3);
-		confirmMock.mockReturnValue(false);
+		confirmMock.mockResolvedValue(false);
 		expect(await confirmAndLogout()).toBe(false);
 		expect(syncAll).not.toHaveBeenCalled();
 		expect(logout).not.toHaveBeenCalled();
@@ -46,7 +59,7 @@ describe("confirmAndLogout", () => {
 
 	it("(c) skips the second confirm when the sync clears everything", async () => {
 		count.mockResolvedValueOnce(3).mockResolvedValueOnce(0);
-		confirmMock.mockReturnValueOnce(true);
+		confirmMock.mockResolvedValueOnce(true);
 		expect(await confirmAndLogout()).toBe(true);
 		expect(confirmMock).toHaveBeenCalledTimes(1);
 		expect(confirmMock).toHaveBeenCalledWith(FIRST);
@@ -57,7 +70,7 @@ describe("confirmAndLogout", () => {
 
 	it("(d) aborts when the sync fails and the user cancels the second confirm", async () => {
 		count.mockResolvedValue(3);
-		confirmMock.mockReturnValueOnce(true).mockReturnValueOnce(false);
+		confirmMock.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 		expect(await confirmAndLogout()).toBe(false);
 		expect(confirmMock).toHaveBeenNthCalledWith(1, FIRST);
 		expect(confirmMock).toHaveBeenNthCalledWith(2, SECOND);
@@ -67,7 +80,7 @@ describe("confirmAndLogout", () => {
 
 	it("(e) logs out when the sync fails and the user accepts the second confirm", async () => {
 		count.mockResolvedValue(3);
-		confirmMock.mockReturnValue(true);
+		confirmMock.mockResolvedValue(true);
 		expect(await confirmAndLogout()).toBe(true);
 		expect(confirmMock).toHaveBeenNthCalledWith(2, SECOND);
 		expect(logout).toHaveBeenCalledTimes(1);
@@ -76,7 +89,7 @@ describe("confirmAndLogout", () => {
 
 	it("(f) declining to send still warns before deleting, without syncing", async () => {
 		count.mockResolvedValue(3);
-		confirmMock.mockReturnValueOnce(false).mockReturnValueOnce(true);
+		confirmMock.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
 		expect(await confirmAndLogout()).toBe(true);
 		expect(confirmMock).toHaveBeenNthCalledWith(1, FIRST);
 		expect(confirmMock).toHaveBeenNthCalledWith(2, SECOND);
@@ -88,11 +101,13 @@ describe("confirmAndLogout", () => {
 	it("(g) counts a changed draft as pending even with no households", async () => {
 		count.mockResolvedValue(0);
 		vi.mocked(hasUnsavedDraft).mockReturnValue(true);
-		confirmMock.mockReturnValue(false);
+		confirmMock.mockResolvedValue(false);
 		expect(await confirmAndLogout()).toBe(false);
 		expect(confirmMock).toHaveBeenNthCalledWith(
 			1,
-			"มี 1 ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?"
+			expect.objectContaining({
+				message: "มี 1 ครัวเรือนที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ ส่งก่อนออกจากระบบไหม?",
+			})
 		);
 		expect(logout).not.toHaveBeenCalled();
 		vi.mocked(hasUnsavedDraft).mockReturnValue(false);

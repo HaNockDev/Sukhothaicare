@@ -9,6 +9,22 @@
 	font-size: max(1rem, 16px);
 }
 
+/*
+ * Root font size: the user's own choice (--font-size-user, set by the font-size
+ * control), and larger on a desktop screen.
+ * Text in this app is mostly 11-13px, sized for a phone in the hand, and a
+ * desktop screen is viewed from further away: 100% is 20px there, 140% is 24px.
+ * The fixed part keeps the two from multiplying into a size the layout cannot hold.
+ */
+:root {
+	font-size: var(--font-size-user, 100%);
+}
+@media (min-width: 80rem) {
+	:root {
+		font-size: calc(var(--font-size-user, 100%) * 0.625 + 10px);
+	}
+}
+
 @theme {
 	--color-brand: #c9972c;
 
@@ -109,4 +125,14 @@ body {
 	.lw-wave {
 		animation: none;
 	}
+}
+
+/* AppShell sets this to the floating BottomNav's height; 0 outside the shell. */
+:root {
+	--shell-bottom: 0px;
+}
+
+/* Keep Leaflet's attribution and bottom controls above the floating nav. */
+.leaflet-container .leaflet-bottom {
+	bottom: var(--shell-bottom);
 }

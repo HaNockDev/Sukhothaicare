@@ -49,11 +49,11 @@ export function StatusPill({ status, unsynced }: { status: string; unsynced?: bo
 
 export function RiskDot({ level }: { level: string | null }) {
 	if (level === "critical_red")
-		return <span className="inline-block h-2.5 w-2.5 rounded-full bg-danger" />;
+		return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />;
 	if (level === "high_yellow")
-		return <span className="inline-block h-2.5 w-2.5 rounded-full bg-riskHigh" />;
+		return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-riskHigh" />;
 
 	return (
-		<span className="inline-block h-2.5 w-2.5 rounded-full border border-ink-200 bg-white" />
+		<span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-ink-200 bg-white" />
 	);
 }

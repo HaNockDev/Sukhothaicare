@@ -29,15 +29,10 @@ export function ShellSection(): JSX.Element {
 				<PageHeader
 					subtitle="ตรวจสอบสถานะและลองการทำงานของแถบด้านล่าง"
 					title="รายละเอียดพื้นที่"
-					trailing={
-						<Button size="sm" onClick={() => setSaved((value) => !value)}>
-							{saved ? "บันทึกแล้ว" : "บันทึก"}
-						</Button>
-					}
 				/>
 				<Clay className="flex gap-3 rounded-clay-md p-4" level="raised-1" radius="md">
 					<Button variant="secondary">ยกเลิก</Button>
-					<Button onClick={() => setSaved(true)}>ยืนยัน</Button>
+					<Button onClick={() => setSaved(true)}>{saved ? "บันทึกแล้ว" : "ยืนยัน"}</Button>
 				</Clay>
 			</div>
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

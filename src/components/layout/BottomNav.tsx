@@ -54,15 +54,9 @@ const TABS: { key: Tab; to: string; label: string; icon: LucideIcon }[] = [
  * blocks both routes themselves too, this just keeps a surveyor from
  * seeing tabs that would bounce them straight back out.
  *
- * Redesigned as a floating pill per the attached Material reference
- * ("floating toolbar" — a rounded bar with its own elevation, inset from
- * the screen edges, rather than a flush docked bar spanning full-width).
- * Deliberately kept *in normal flow* (flex-shrink-0 on the outer wrapper)
- * rather than `fixed` — it still reserves the same vertical space in
- * AppShell's layout as the old docked bar did, so every screen that
- * relies on that space (Home's FAB clearance, scroll padding on
- * ApproveList/AdminUsers/Heatmap) keeps working unchanged; only the
- * visual shape changed, not the layout contract.
+ * Floats over the bottom of the screen: the screen's own background runs
+ * down behind it. AppShell measures this element (data-shell="bottom") into
+ * --shell-bottom so screens can pad their scroll areas clear of it.
  */
 export function BottomNav({ active }: { active: Tab }) {
 	const navigate = useNavigate();
@@ -71,11 +65,15 @@ export function BottomNav({ active }: { active: Tab }) {
 		: TABS.filter((t) => t.key !== "admin" && t.key !== "approve");
 
 	return (
-		<div className="shrink-0 px-3 pt-1 pb-[max(12px,env(safe-area-inset-bottom))] tablet:hidden">
+		<div
+			className="pointer-events-none absolute inset-x-0 bottom-0 z-1050 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] tablet:hidden"
+			data-shell="bottom"
+		>
 			<Clay
-				className="flex items-center justify-around px-2 py-1.5"
+				className="flex items-stretch gap-1.5 p-1.5"
 				level="floating"
-				radius="lg"
+				radius="md"
+				slotClassName="pointer-events-auto w-full max-w-md"
 			>
 				{visibleTabs.map((t) => {
 					const isActive = t.key === active;
@@ -84,13 +82,17 @@ export function BottomNav({ active }: { active: Tab }) {
 						<button
 							key={t.key}
 							aria-current={isActive ? "page" : undefined}
-							className={`flex min-h-[var(--tap)] flex-1 flex-col items-center justify-center gap-0.5 rounded-clay-xs py-1.5 ${
-								isActive ? "bg-accent-tint text-accent-ink" : "text-ink-2"
+							className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-clay-sm px-1 py-1.5 [corner-shape:squircle] ${
+								isActive
+									? "bg-well text-accent-ink shadow-[var(--in-well)]"
+									: "text-ink-2 hover:bg-surface-hi"
 							}`}
 							onClick={() => navigate(t.to)}
 						>
-							<t.icon size={19} strokeWidth={2} />
-							<span className="text-[0.5625rem] font-semibold">{t.label}</span>
+							<t.icon size={22} strokeWidth={2} />
+							<span className="text-[clamp(11px,0.75rem,14px)] leading-tight font-semibold whitespace-nowrap">
+								{t.label}
+							</span>
 						</button>
 					);
 				})}

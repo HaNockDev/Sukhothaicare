@@ -109,7 +109,8 @@ export function Dialog({
 								</p>
 							)}
 						</div>
-						<div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+						{/* p-1 gives a field's focus ring room inside the scroll clip; -mx-1 and -mb-1 cancel it. */}
+						<div className="-mx-1 mt-3 -mb-1 min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
 							{children}
 						</div>
 						{footer && <div className="mt-5 shrink-0">{footer}</div>}

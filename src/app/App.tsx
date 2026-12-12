@@ -6,6 +6,7 @@ import { syncAll } from "@/services/sync";
 import { hasSession, refreshProfile } from "@/services/auth";
 import { getProfile, isReviewer } from "@/services/authProfile";
 import { AppRoutes } from "@/app/routes";
+import { ConfirmHost } from "@/components/layout/ConfirmHost";
 
 /**
  * Fills the viewport edge to edge on phone, tablet and desktop alike.
@@ -65,6 +66,7 @@ export function App({ banner }: { banner?: ReactNode }) {
 					<AppRoutes />
 				</HashRouter>
 			</div>
+			<ConfirmHost />
 		</div>
 	);
 }

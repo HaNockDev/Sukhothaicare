@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { InsetList, InsetListRow } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { IconButton } from "@/components/ui/IconButton";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { TextInput } from "@/components/form/TextInput";
 import { StatusPill } from "@/components/domain/StatusPill";
+import { askConfirm } from "@/stores/confirm";
 import { NAME_PREFIXES } from "@/utils/namePrefixes";
 import { SURVEYOR_ROLES } from "@/utils/roles";
 import {
@@ -49,7 +56,7 @@ export default function AdminUsers() {
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState<string | null>(null);
 	const [busyId, setBusyId] = useState<string | null>(null);
-	const [rejectingId, setRejectingId] = useState<string | null>(null);
+	const [rejecting, setRejecting] = useState<AdminSurveyor | null>(null);
 	const [rejectReason, setRejectReason] = useState("");
 	const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -92,8 +99,6 @@ export default function AdminUsers() {
 		const res = await rejectSurveyor(s.userId, rejectReason.trim() || undefined);
 
 		setBusyId(null);
-		setRejectingId(null);
-		setRejectReason("");
 		if (!res.ok) {
 			setBanner({ kind: "error", text: res.error });
 
@@ -104,6 +109,14 @@ export default function AdminUsers() {
 	};
 
 	const doResetPassword = async (s: AdminSurveyor) => {
+		const confirmed = await askConfirm({
+			title: "รีเซ็ตรหัสผ่าน",
+			message: `รหัสผ่านเดิมของ ${fullName(s)} จะใช้ไม่ได้ และต้องเข้าสู่ระบบใหม่ทุกเครื่อง`,
+			confirmLabel: "รีเซ็ตรหัสผ่าน",
+			tone: "danger",
+		});
+
+		if (!confirmed) return;
 		setBusyId(s.userId);
 		const res = await resetSurveyorPassword(s.userId);
 
@@ -125,21 +138,12 @@ export default function AdminUsers() {
 				<PageHeader subtitle="คำขอลงทะเบียน อสม./อปพร." title="อนุมัติผู้ใช้งาน" />
 
 				<div className="shrink-0 px-4 pt-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
-					<div className="flex gap-2">
-						{TABS.map((t) => (
-							<button
-								key={t.key}
-								className={`flex-1 rounded-full py-2 text-[0.78125rem] font-bold ${
-									tab === t.key
-										? "bg-primary text-white"
-										: "border border-ink-200 bg-white text-ink-700"
-								}`}
-								onClick={() => setTab(t.key)}
-							>
-								{t.label}
-							</button>
-						))}
-					</div>
+					<SegmentedControl
+						label="สถานะผู้ใช้งาน"
+						options={TABS.map((t) => ({ value: t.key, label: t.label }))}
+						value={tab}
+						onChange={setTab}
+					/>
 
 					{banner && (
 						<div
@@ -150,14 +154,19 @@ export default function AdminUsers() {
 							}`}
 						>
 							<span className="flex-1">{banner.text}</span>
-							<button className="shrink-0 font-bold" onClick={() => setBanner(null)}>
-								✕
-							</button>
+							<IconButton
+								className="shrink-0"
+								icon={<X size={16} />}
+								label="ปิดข้อความ"
+								size="md"
+								variant="ghost"
+								onClick={() => setBanner(null)}
+							/>
 						</div>
 					)}
 				</div>
 
-				<div className="flex-1 overflow-y-auto px-4 py-3 tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
+				<div className="flex-1 overflow-y-auto px-4 pt-3 pb-[calc(var(--shell-bottom)+0.75rem)] tablet:mx-auto tablet:w-full tablet:max-w-2xl tablet:px-8">
 					{loading ? (
 						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
 							กำลังโหลด...
@@ -165,12 +174,13 @@ export default function AdminUsers() {
 					) : loadError ? (
 						<div className="mt-10 text-center text-[0.78125rem] text-danger">
 							โหลดรายชื่อไม่สำเร็จ: {loadError}
-							<button
-								className="mx-auto mt-2 block font-bold text-primary"
+							<Button
+								className="mx-auto mt-2"
+								variant="ghost"
 								onClick={() => load(tab)}
 							>
 								ลองใหม่
-							</button>
+							</Button>
 						</div>
 					) : items.length === 0 ? (
 						<div className="mt-10 text-center text-[0.78125rem] text-ink-400">
@@ -202,72 +212,40 @@ export default function AdminUsers() {
 											</div>
 										)}
 
-										{rejectingId === s.userId ? (
-											<div className="flex flex-col gap-2">
-												<input
-													className="box-border w-full rounded-[9px] border border-ink-200 px-2.5 py-2 text-input text-ink-900"
-													placeholder="เหตุผลที่ตีกลับ (ไม่บังคับ)"
-													value={rejectReason}
-													onChange={(e) =>
-														setRejectReason(e.target.value)
-													}
-												/>
-												<div className="flex gap-2">
-													<button
-														className="flex-1 rounded-lg bg-danger py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
-														disabled={busyId === s.userId}
-														onClick={() => doReject(s)}
-													>
-														{busyId === s.userId
-															? "กำลังบันทึก..."
-															: "ยืนยันตีกลับ"}
-													</button>
-													<button
-														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[0.78125rem] font-bold text-ink-700"
-														onClick={() => {
-															setRejectingId(null);
-															setRejectReason("");
-														}}
-													>
-														ยกเลิก
-													</button>
-												</div>
-											</div>
-										) : (
-											<div className="flex flex-wrap gap-2">
-												{tab === "pending_approval" && (
-													<button
-														className="flex-1 rounded-lg bg-primary py-2 text-[0.78125rem] font-bold text-white disabled:opacity-60"
-														disabled={busyId === s.userId}
-														onClick={() => doApprove(s)}
-													>
-														{busyId === s.userId
-															? "กำลังบันทึก..."
-															: "อนุมัติ"}
-													</button>
-												)}
-												{tab !== "rejected" && (
-													<button
-														className="flex-1 rounded-lg border border-danger bg-white py-2 text-[0.78125rem] font-bold text-danger disabled:opacity-60"
-														disabled={busyId === s.userId}
-														onClick={() => setRejectingId(s.userId)}
-													>
-														ตีกลับ
-													</button>
-												)}
-												{tab === "approved" && (
-													<button
-														className="flex-1 rounded-lg border border-ink-200 bg-white py-2 text-[0.78125rem] font-bold text-ink-700 disabled:opacity-60"
-														disabled={busyId === s.userId}
-														onClick={() => doResetPassword(s)}
-													>
-														{busyId === s.userId
-															? "กำลังสร้าง..."
-															: "รีเซ็ตรหัสผ่าน"}
-													</button>
-												)}
-											</div>
-										)}
+										<div className="flex flex-wrap gap-2">
+											{tab === "pending_approval" && (
+												<Button
+													disabled={busyId === s.userId}
+													slotClassName="flex-1"
+													onClick={() => doApprove(s)}
+												>
+													{busyId === s.userId ? "กำลังบันทึก..." : "อนุมัติ"}
+												</Button>
+											)}
+											{tab !== "rejected" && (
+												<Button
+													className="text-danger-ink!"
+													disabled={busyId === s.userId}
+													slotClassName="flex-1"
+													variant="secondary"
+													onClick={() => setRejecting(s)}
+												>
+													ตีกลับ
+												</Button>
+											)}
+											{tab === "approved" && (
+												<Button
+													disabled={busyId === s.userId}
+													slotClassName="flex-1"
+													variant="secondary"
+													onClick={() => doResetPassword(s)}
+												>
+													{busyId === s.userId
+														? "กำลังสร้าง..."
+														: "รีเซ็ตรหัสผ่าน"}
+												</Button>
+											)}
+										</div>
 									</div>
 								</div>
 							))}
@@ -275,6 +253,26 @@ export default function AdminUsers() {
 					)}
 				</div>
 			</div>
+			{rejecting && (
+				<ConfirmSheet
+					open
+					confirmLabel="ตีกลับ"
+					message={`คำขอลงทะเบียนของ ${fullName(rejecting)} จะถูกตีกลับ`}
+					title="ตีกลับผู้ใช้"
+					tone="danger"
+					onClose={() => {
+						setRejecting(null);
+						setRejectReason("");
+					}}
+					onConfirm={() => doReject(rejecting)}
+				>
+					<TextInput
+						placeholder="เหตุผลที่ตีกลับ (ไม่บังคับ)"
+						value={rejectReason}
+						onChange={setRejectReason}
+					/>
+				</ConfirmSheet>
+			)}
 		</AppShell>
 	);
 }
